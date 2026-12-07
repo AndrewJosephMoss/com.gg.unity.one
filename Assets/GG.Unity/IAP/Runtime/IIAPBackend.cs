@@ -11,11 +11,16 @@ namespace GG.Unity.IAP
         event Action<BackendOrder> PurchaseConfirmed;
         event Action<BackendOrder> PurchaseFailed;
         event Action<BackendOrder> PurchaseDeferred;
-
         /// <summary>Product ids of already-confirmed orders returned by a purchases fetch or restore.</summary>
         event Action<IReadOnlyList<string>> PurchasesFetched;
-
+        event Action<IAPState> StateChanged;
+        IAPState State { get; }
         IReadOnlyList<ProductInfo> Products { get; }
+
+        /// <summary>Throws if failes </summary>
+        Task InitialiseAsync(
+            IAPSettings settings,
+            Func<Task> BeforeInitialisation = null);
 
         /// <summary>Connects to the store. Throws if the connection fails.</summary>
         Task ConnectAsync();

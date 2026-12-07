@@ -10,7 +10,7 @@ namespace GG.Unity.IAP
     /// <summary>
     /// Adapter over Unity IAP 5 (IStoreService / IProductService / IPurchaseService).
     /// </summary>
-    internal sealed class UnityIapBackend : IIapBackend
+    internal sealed class UnityIapBackend : IIapBackend, IDisposable
     {
         private readonly IAPCatalogConfig config;
         private readonly ICatalogProvider catalogProvider = new CatalogProvider();
@@ -21,6 +21,7 @@ namespace GG.Unity.IAP
 
         private bool servicesCreated;
         private bool disposed;
+        private bool initAttemptRunning;
 
         private string connectFailure;
         private TaskCompletionSource<bool> productFetchTcs;
@@ -36,12 +37,62 @@ namespace GG.Unity.IAP
         public event Action<BackendOrder> PurchaseFailed;
         public event Action<BackendOrder> PurchaseDeferred;
         public event Action<IReadOnlyList<string>> PurchasesFetched;
+        public event Action<IAPState> StateChanged;
+
+        private IAPState state = IAPState.Uninitialised;
+        public IAPState State {
+            get => state;
+            private set 
+            {
+                if (value == state)
+                    return;
+                state = value;
+                StateChanged?.Invoke(state);
+            } 
+        }
         public IReadOnlyList<ProductInfo> Products => products;
 
         public UnityIapBackend(IAPCatalogConfig config)
         {
             this.config = config;
         }
+
+        #region Initialisation
+        public async Task InitialiseAsync(
+            IAPSettings settings,
+            Func<Task> BeforeInitialisation = null)
+        {
+            if (initAttemptRunning || disposed || State == IAPState.Ready)
+                return;
+
+            initAttemptRunning = true;
+            State = IAPState.Initialising;
+
+            try
+            {
+                if (BeforeInitialisation != null)
+                    await BeforeInitialisation();
+
+                await ConnectAsync();
+                // TODO Can these be attempted in parrallel?
+                await FetchProductsAsync(settings.FetchTimeoutSeconds);
+                await FetchPurchasesAsync(settings.FetchTimeoutSeconds);
+            }
+            catch(Exception e)
+            {
+                IAPLog.Warn($"IAPService initialisation attempt failed: {e.Message}");
+                State = IAPState.WaitingToRetry;
+            }
+            finally
+            {
+                initAttemptRunning = false;
+            }
+
+            if (disposed)
+                return;
+            State = IAPState.Ready;
+        }
+        #endregion
 
         #region Connecting
         public async Task ConnectAsync()
@@ -232,6 +283,7 @@ namespace GG.Unity.IAP
 
             disposed = true;
             productFetchTcs?.TrySetCanceled();
+            purchasesFetchTcs?.TrySetCanceled();
 
             if (!servicesCreated)
                 return;
