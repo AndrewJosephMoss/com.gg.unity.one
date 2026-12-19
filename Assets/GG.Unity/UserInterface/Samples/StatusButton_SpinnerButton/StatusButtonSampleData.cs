@@ -17,6 +17,7 @@ namespace GG.Unity.UserInterface.Samples
         // --- Save demo -------------------------------------------------------
 
         private ButtonStatus saveStatus;
+
         [CreateProperty]
         public ButtonStatus SaveStatus
         {
@@ -25,6 +26,7 @@ namespace GG.Unity.UserInterface.Samples
         }
 
         private string saveMessage = "Not saved yet";
+
         [CreateProperty]
         public string SaveMessage
         {
@@ -35,6 +37,7 @@ namespace GG.Unity.UserInterface.Samples
         // --- Blocking demo ---------------------------------------------------
 
         private bool counterBusy;
+
         /// <summary>Two-way bound to a Toggle; drives CounterStatus.</summary>
         [CreateProperty]
         public bool CounterBusy
@@ -52,6 +55,7 @@ namespace GG.Unity.UserInterface.Samples
         }
 
         private ButtonStatus counterStatus;
+
         [CreateProperty]
         public ButtonStatus CounterStatus
         {
@@ -60,6 +64,7 @@ namespace GG.Unity.UserInterface.Samples
         }
 
         private int clickCount;
+
         [CreateProperty]
         public int ClickCount
         {

@@ -10,8 +10,11 @@ namespace GG.Unity.ClickToMove
         private const float IsMovingThreshold = 0.05f;
         private static readonly int IsMovingHash = Animator.StringToHash("IsMoving");
 
-        [SerializeField] private NavMeshAgent agent;
-        [SerializeField] private Animator animator;
+        [SerializeField]
+        private NavMeshAgent agent;
+
+        [SerializeField]
+        private Animator animator;
 
         private bool isMoving = false;
         public bool IsMoving
@@ -33,7 +36,10 @@ namespace GG.Unity.ClickToMove
             {
                 clickablesContext.RemoveClickableFromContext(this);
             }
-            else if (!clickablesContext.HasSelection || clickablesContext.ContextClickables.All(c => c is IMobile))
+            else if (
+                !clickablesContext.HasSelection
+                || clickablesContext.ContextClickables.All(c => c is IMobile)
+            )
             {
                 clickablesContext.AddClickableToContext(this);
             }
@@ -47,9 +53,7 @@ namespace GG.Unity.ClickToMove
 
         private void Update()
         {
-            float normalizedSpeed = agent.speed > 0f
-                ? agent.velocity.magnitude / agent.speed
-                : 0f;
+            float normalizedSpeed = agent.speed > 0f ? agent.velocity.magnitude / agent.speed : 0f;
             IsMoving = normalizedSpeed > IsMovingThreshold;
         }
 

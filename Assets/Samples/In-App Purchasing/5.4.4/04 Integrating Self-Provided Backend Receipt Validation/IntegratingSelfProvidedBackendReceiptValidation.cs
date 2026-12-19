@@ -24,6 +24,7 @@ namespace Samples.Purchasing.Core.IntegratingSelfProvidedBackendReceiptValidatio
         {
             InitializeIAP();
         }
+
         void Start()
         {
             UpdateUI();
@@ -130,9 +131,11 @@ namespace Samples.Purchasing.Core.IntegratingSelfProvidedBackendReceiptValidatio
                 Debug.Log("Could not find product in failed order.");
             }
 
-            Debug.Log($"Purchase failed - Product: '{GetIdFromProduct(product)}'," +
-                      $"PurchaseFailureReason: {order.FailureReason.ToString()},"
-                      + $"Purchase Failure Details: {order.Details}");
+            Debug.Log(
+                $"Purchase failed - Product: '{GetIdFromProduct(product)}',"
+                    + $"PurchaseFailureReason: {order.FailureReason.ToString()},"
+                    + $"Purchase Failure Details: {order.Details}"
+            );
         }
 
         Product GetFirstProductInOrder(Order order)
@@ -166,19 +169,25 @@ namespace Samples.Purchasing.Core.IntegratingSelfProvidedBackendReceiptValidatio
 
         void OnProductsFetchedFailed(ProductFetchFailed failure)
         {
-            Debug.Log($"Products fetch failed for {failure.FailedFetchProducts.Count} products: {failure.FailureReason}");
+            Debug.Log(
+                $"Products fetch failed for {failure.FailedFetchProducts.Count} products: {failure.FailureReason}"
+            );
         }
 
         // Calling StoreController.Purchase without listeners on StoreController.OnPurchaseDeferred will result in warnings.
         void OnPurchaseDeferred(DeferredOrder order)
         {
-            Debug.Log($"Purchase deferred - Product: {GetIdFromProduct(GetFirstProductInOrder(order))}");
+            Debug.Log(
+                $"Purchase deferred - Product: {GetIdFromProduct(GetFirstProductInOrder(order))}"
+            );
         }
 
         YieldInstruction MockServerSideValidation(PendingOrder order)
         {
             const int waitSeconds = 3;
-            Debug.Log($"Purchase Pending, Waiting for confirmation for {waitSeconds} seconds - Product: {GetIdFromProduct(GetFirstProductInOrder(order))}");
+            Debug.Log(
+                $"Purchase Pending, Waiting for confirmation for {waitSeconds} seconds - Product: {GetIdFromProduct(GetFirstProductInOrder(order))}"
+            );
             return new WaitForSeconds(waitSeconds);
         }
 

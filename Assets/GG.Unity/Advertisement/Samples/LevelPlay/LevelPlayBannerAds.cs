@@ -21,14 +21,26 @@ namespace GG.Unity.Advertisement.LevelPlay
             Debug.Log("LevelPlay: BannerAds initialisation");
             string topBannerId = bannerIdsProvider.Ref.TopBannerAdUnitId;
             string bottomBannerId = bannerIdsProvider.Ref.BottomBannerAdUnitId;
-            topBanner = InitialiseBanner(topBannerId, LevelPlayAdSize.BANNER, LevelPlayBannerPosition.TopCenter);
-            bottomBanner = InitialiseBanner(bottomBannerId, LevelPlayAdSize.BANNER, LevelPlayBannerPosition.BottomCenter);
+            topBanner = InitialiseBanner(
+                topBannerId,
+                LevelPlayAdSize.BANNER,
+                LevelPlayBannerPosition.TopCenter
+            );
+            bottomBanner = InitialiseBanner(
+                bottomBannerId,
+                LevelPlayAdSize.BANNER,
+                LevelPlayBannerPosition.BottomCenter
+            );
 
             // Show any banners whose opportunities were declared before init (e.g. during the consent popup).
             RefreshBanners();
         }
 
-        private ILevelPlayBannerAd InitialiseBanner(string bannerId, LevelPlayAdSize size, LevelPlayBannerPosition position)
+        private ILevelPlayBannerAd InitialiseBanner(
+            string bannerId,
+            LevelPlayAdSize size,
+            LevelPlayBannerPosition position
+        )
         {
             var adConfig = new LevelPlayBannerAd.Config.Builder()
                 .SetSize(size)

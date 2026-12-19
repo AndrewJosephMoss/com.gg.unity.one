@@ -6,7 +6,11 @@ using UnityEngine.UIElements;
 
 namespace GG.Unity.UserInterface.Buttons
 {
-    public enum ButtonStatus { None, Loading }
+    public enum ButtonStatus
+    {
+        None,
+        Loading,
+    }
 
     [UxmlElement]
     public partial class StatusButton : Button
@@ -15,16 +19,20 @@ namespace GG.Unity.UserInterface.Buttons
         public const string ButtonStatusClassFormat = BaseClass + "--{0}";
         public static readonly BindingId StatusProperty = (BindingId)nameof(Status);
 
-        private static readonly Dictionary<ButtonStatus, string> statusClasses =
-            Enum.GetValues(typeof(ButtonStatus))
-                .Cast<ButtonStatus>()
-                .ToDictionary(
-                    status => status,
-                    status => string.Format(ButtonStatusClassFormat, status.ToString().ToLowerInvariant()));
+        private static readonly Dictionary<ButtonStatus, string> statusClasses = Enum.GetValues(
+                typeof(ButtonStatus)
+            )
+            .Cast<ButtonStatus>()
+            .ToDictionary(
+                status => status,
+                status =>
+                    string.Format(ButtonStatusClassFormat, status.ToString().ToLowerInvariant())
+            );
 
         public static IReadOnlyDictionary<ButtonStatus, string> StatusClasses => statusClasses;
 
         private ButtonStatus status;
+
         [UxmlAttribute("status"), CreateProperty]
         public ButtonStatus Status
         {

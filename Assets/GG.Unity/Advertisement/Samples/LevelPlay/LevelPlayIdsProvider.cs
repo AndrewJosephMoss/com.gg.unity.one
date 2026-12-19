@@ -1,11 +1,17 @@
 using UnityEngine;
 
-
 namespace GG.Unity.Advertisement.LevelPlay
 {
-    [CreateAssetMenu(fileName = "LevelPlayIdsProvider", menuName = "GG.Unity/Advertisement/LevelPlay/LevelPlayIdsProvider")]
-    public class LevelPlayIdsProvider : ScriptableObject,
-        ILevelPlayAppIdProvider, ILevelPlayBannerAdUnitIdProvider, ILevelPlayInterstitialAdUnitIdProvider, ILevelPlayRewardedAdUnitIdProvider
+    [CreateAssetMenu(
+        fileName = "LevelPlayIdsProvider",
+        menuName = "GG.Unity/Advertisement/LevelPlay/LevelPlayIdsProvider"
+    )]
+    public class LevelPlayIdsProvider
+        : ScriptableObject,
+            ILevelPlayAppIdProvider,
+            ILevelPlayBannerAdUnitIdProvider,
+            ILevelPlayInterstitialAdUnitIdProvider,
+            ILevelPlayRewardedAdUnitIdProvider
     {
 #if UNITY_ANDROID
         [SerializeField]
@@ -39,7 +45,7 @@ namespace GG.Unity.Advertisement.LevelPlay
 
         [SerializeField]
         private string iosRewardAdId = "ns232vyphanew4ks";
-#endif 
+#endif
 
         public string AppId
         {

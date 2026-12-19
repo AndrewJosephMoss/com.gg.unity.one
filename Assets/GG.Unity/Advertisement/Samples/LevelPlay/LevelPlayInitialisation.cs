@@ -83,7 +83,10 @@ namespace GG.Unity.Advertisement.LevelPlay
         {
             if (appIdProvider.Ref == null)
             {
-                Debug.LogError($"{GetType().Name}: appIdProvider is not set or does not implement ILevelPlayAppIdProvider.", this);
+                Debug.LogError(
+                    $"{GetType().Name}: appIdProvider is not set or does not implement ILevelPlayAppIdProvider.",
+                    this
+                );
             }
         }
         #endregion

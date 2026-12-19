@@ -10,26 +10,29 @@ namespace GG.Unity.IAP
 {
     public class UnityIAPPurchaseService : IIAPPurchasingService, IDisposable
     {
-        private const string NoPurcaseServiceError = "Unity Purchase Service not created. Connect first.";
+        private const string NoPurcaseServiceError =
+            "Unity Purchase Service not created. Connect first.";
         private const string NoGrantHandlerError = "No Grant Handler in purchase service";
         private const string TimeoutErrorFormat = "Purchases fetch timed out after {0}ms.";
         private const string FetchErrorFormat = "Purchases fetch failed: {0}";
         private const string FetchAlreadyInProcessError = "A purchases fetch is already in process";
         private const string UnknownFetchError = "Unknown fetch error";
-        private const string PurchaseAttemptedWhileOneInFlightError = "Purchase attempted while a purchase is inflight";
+        private const string PurchaseAttemptedWhileOneInFlightError =
+            "Purchase attempted while a purchase is inflight";
         private const string PurchaseFailedErrorFormat = "Attempted purchase of {0} failed: {1}";
         private const string PurcahseCancelledError = "Purchase wait cancelled";
         private const string UnknownPurchaseError = "Unknown purchase error";
-        private const string PendingPurchaseReceivedWithoutGrantHandlerError = "Pending purchase received without GrantHandler";
+        private const string PendingPurchaseReceivedWithoutGrantHandlerError =
+            "Pending purchase received without GrantHandler";
         private const string UnexpectedGrantStatusReceived = "Unexpected grant status received";
         private const string DisposedError = "Purchase service has been disposed";
-        private const string OrderMissingTransactionIdError = "Order has null or empty transaction ID";
+        private const string OrderMissingTransactionIdError =
+            "Order has null or empty transaction ID";
         private const string GrantErrorFormat = "Error occurred during granting {0}";
 
         private IPurchaseService purchaseService;
         private IGrantHandler grantHandler;
         private bool disposed;
-
 
         // --- Fetching ---
         // List of ids for fetched owned NonConsumable items
@@ -83,17 +86,15 @@ namespace GG.Unity.IAP
 
                 var timeoutTask = Task.Delay(TimeSpan.FromMilliseconds(timeoutMilliseconds));
 
-                var finished = await Task.WhenAny(
-                    tcs.Task,
-                    timeoutTask
-                );
+                var finished = await Task.WhenAny(tcs.Task, timeoutTask);
 
                 if (finished == timeoutTask)
                 {
                     tcs.TrySetResult(
                         new FetchResult(
                             status: FetchStatus.Failed,
-                            error: string.Format(TimeoutErrorFormat, timeoutMilliseconds))
+                            error: string.Format(TimeoutErrorFormat, timeoutMilliseconds)
+                        )
                     );
                 }
 
@@ -106,7 +107,6 @@ namespace GG.Unity.IAP
                     fetchTcs = null;
                 }
             }
-
         }
 
         private void HandlePurchasesFetchFailed(PurchasesFetchFailureDescription description)
@@ -114,21 +114,25 @@ namespace GG.Unity.IAP
             fetchTcs?.TrySetResult(
                 new FetchResult(
                     status: FetchStatus.Failed,
-                    error: string.Format(FetchErrorFormat, description?.ToString() ?? UnknownFetchError))
+                    error: string.Format(
+                        FetchErrorFormat,
+                        description?.ToString() ?? UnknownFetchError
+                    )
+                )
             );
         }
 
         private void HandlePurchasesFetched(Orders orders)
         {
-            var owned = orders.ConfirmedOrders
-                .SelectMany(o => ItemsOf(o))
+            var owned = orders
+                .ConfirmedOrders.SelectMany(o => ItemsOf(o))
                 .Where(i => i.Product.definition.type != ProductType.Consumable)
                 .Select(i => i.Product.definition.id)
                 .Distinct()
                 .ToList();
 
-            var deferred = orders.DeferredOrders
-                .SelectMany(o => ItemsOf(o))
+            var deferred = orders
+                .DeferredOrders.SelectMany(o => ItemsOf(o))
                 .Select(i => i.Product.definition.id)
                 .Distinct()
                 .ToList();
@@ -139,7 +143,8 @@ namespace GG.Unity.IAP
                 new FetchResult(
                     FetchStatus.Success,
                     ownedProducts: owned,
-                    deferredProducts: deferred)
+                    deferredProducts: deferred
+                )
             );
             PurchasesFetched?.Invoke(owned);
             DeferredFetched?.Invoke(deferred);
@@ -147,7 +152,8 @@ namespace GG.Unity.IAP
 
         public async Task<PurchaseResult> PurchaseAsync(
             string productId,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default
+        )
         {
             if (disposed)
             {
@@ -157,9 +163,10 @@ namespace GG.Unity.IAP
             if (purchaseService == null)
             {
                 return PurchaseResult.FromSingleId(
-                        PurchaseStatus.NotReady,
-                        productId,
-                        error: NoPurcaseServiceError);
+                    PurchaseStatus.NotReady,
+                    productId,
+                    error: NoPurcaseServiceError
+                );
             }
 
             if (grantHandler == null)
@@ -167,7 +174,8 @@ namespace GG.Unity.IAP
                 return PurchaseResult.FromSingleId(
                     PurchaseStatus.NotReady,
                     productId,
-                    error: NoGrantHandlerError);
+                    error: NoGrantHandlerError
+                );
             }
 
             if (purchaseTcs != null)
@@ -175,20 +183,27 @@ namespace GG.Unity.IAP
                 return PurchaseResult.FromSingleId(
                     PurchaseStatus.Busy,
                     productId,
-                    error: PurchaseAttemptedWhileOneInFlightError);
+                    error: PurchaseAttemptedWhileOneInFlightError
+                );
             }
 
-            var tcs = new TaskCompletionSource<PurchaseResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+            var tcs = new TaskCompletionSource<PurchaseResult>(
+                TaskCreationOptions.RunContinuationsAsynchronously
+            );
             purchaseTcs = tcs;
             requestedProductId = productId;
 
-            using (cancellationToken.Register(() => tcs.TrySetResult(
-                PurchaseResult.FromSingleId(
-                    PurchaseStatus.Cancelled,
-                    productId,
-                    error: PurcahseCancelledError
+            using (
+                cancellationToken.Register(() =>
+                    tcs.TrySetResult(
+                        PurchaseResult.FromSingleId(
+                            PurchaseStatus.Cancelled,
+                            productId,
+                            error: PurcahseCancelledError
+                        )
+                    )
                 )
-            )))
+            )
             {
                 try
                 {
@@ -199,9 +214,10 @@ namespace GG.Unity.IAP
                 {
                     IAPLog.Error(string.Format(PurchaseFailedErrorFormat, productId, e.Message));
                     return PurchaseResult.FromSingleId(
-                            PurchaseStatus.Failed,
-                            productId,
-                            error: e.Message);
+                        PurchaseStatus.Failed,
+                        productId,
+                        error: e.Message
+                    );
                 }
                 finally
                 {
@@ -217,10 +233,10 @@ namespace GG.Unity.IAP
         private void HandlePurchaseDeferred(DeferredOrder order)
         {
             PurchaseResult result = new PurchaseResult(
-                        PurchaseStatus.Deferred,
-                        productIds: ProductIdsOf(order),
-                        transactionId: TransactionIdOf(order)
-                    );
+                PurchaseStatus.Deferred,
+                productIds: ProductIdsOf(order),
+                transactionId: TransactionIdOf(order)
+            );
 
             if (IsCurrentRequestedOrder(order))
             {
@@ -235,11 +251,11 @@ namespace GG.Unity.IAP
         private void HandlePurchaseFailed(FailedOrder order)
         {
             PurchaseResult result = new PurchaseResult(
-                    PurchaseStatus.Failed,
-                    productIds: ProductIdsOf(order),
-                    transactionId: TransactionIdOf(order),
-                    error: order.FailureReason.ToString() ?? UnknownPurchaseError
-                );
+                PurchaseStatus.Failed,
+                productIds: ProductIdsOf(order),
+                transactionId: TransactionIdOf(order),
+                error: order.FailureReason.ToString() ?? UnknownPurchaseError
+            );
 
             if (IsCurrentRequestedOrder(order))
             {
@@ -274,9 +290,11 @@ namespace GG.Unity.IAP
             // Is there a small chance that a prior order for the same product is received whilst
             // the actual current request is in flight? Since we cannot assign an Id to an order when it is created
             // is this solvable? Should a different approach be considered?
-            if (purchaseTcs != null
+            if (
+                purchaseTcs != null
                 && requestedTransactionId == null
-                && ContainsProduct(order, requestedProductId))
+                && ContainsProduct(order, requestedProductId)
+            )
             {
                 requestedTransactionId = transactionId;
             }
@@ -299,7 +317,8 @@ namespace GG.Unity.IAP
             try
             {
                 GrantResult grantResult = await grantHandler.GrantProductsAsync(
-                    ProductIdsOf(order));
+                    ProductIdsOf(order)
+                );
 
                 if (grantResult.Status == GrantStatus.Failed)
                 {
@@ -325,7 +344,6 @@ namespace GG.Unity.IAP
             {
                 string error = string.Format(GrantErrorFormat, e.Message);
                 IAPLog.Error(error);
-
             }
         }
 
@@ -389,14 +407,12 @@ namespace GG.Unity.IAP
 
         private static bool ContainsProduct(Order order, string productId)
         {
-            return ItemsOf(order)
-                .Any(i => i.Product.definition.id == productId);
+            return ItemsOf(order).Any(i => i.Product.definition.id == productId);
         }
 
         private IEnumerable<string> ProductIdsOf(Order order)
         {
-            return ItemsOf(order)
-                .Select(i => i.Product.definition.id);
+            return ItemsOf(order).Select(i => i.Product.definition.id);
         }
 
         private IEnumerable<string> CollectionFrom(params string[] productIds)

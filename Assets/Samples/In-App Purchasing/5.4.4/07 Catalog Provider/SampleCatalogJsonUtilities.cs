@@ -18,9 +18,29 @@ namespace Samples.Purchasing.Core.CatalogProvider
             var jsonCatalog = new List<SampleCatalogProduct>
             {
                 new SampleCatalogProduct("com.example.consumable.skuid", ProductType.Consumable),
-                new SampleCatalogProduct("com.example.consumable.generic.skuid", ProductType.Consumable, new StoreSpecificIds {{"com.example.consumable.google.skuid", UnityEngine.Purchasing.GooglePlay.Name}, {"com.example.consumable.ios.skuid", UnityEngine.Purchasing.AppleAppStore.Name}}),
-                new SampleCatalogProduct("com.example.non-consumable.skuid", ProductType.NonConsumable),
-                new SampleCatalogProduct("com.example.subscription.skuid", ProductType.Subscription)
+                new SampleCatalogProduct(
+                    "com.example.consumable.generic.skuid",
+                    ProductType.Consumable,
+                    new StoreSpecificIds
+                    {
+                        {
+                            "com.example.consumable.google.skuid",
+                            UnityEngine.Purchasing.GooglePlay.Name
+                        },
+                        {
+                            "com.example.consumable.ios.skuid",
+                            UnityEngine.Purchasing.AppleAppStore.Name
+                        },
+                    }
+                ),
+                new SampleCatalogProduct(
+                    "com.example.non-consumable.skuid",
+                    ProductType.NonConsumable
+                ),
+                new SampleCatalogProduct(
+                    "com.example.subscription.skuid",
+                    ProductType.Subscription
+                ),
             };
             SampleCatalog catalog = new SampleCatalog(jsonCatalog);
 

@@ -37,7 +37,8 @@ namespace GG.Unity.UserInterface.Samples
             RegisterCallback<DetachFromPanelEvent>(_ => spin.Pause());
         }
 
-        protected override void OnStatusChanged(ButtonStatus previous, ButtonStatus current) => UpdateSpin();
+        protected override void OnStatusChanged(ButtonStatus previous, ButtonStatus current) =>
+            UpdateSpin();
 
         private void UpdateSpin()
         {

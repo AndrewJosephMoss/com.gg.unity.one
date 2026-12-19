@@ -31,10 +31,7 @@ namespace GG.Unity.Advertisement
 
                 return new DateTime(ticks, DateTimeKind.Utc);
             }
-            set
-            {
-                PlayerPrefs.SetString(LastAdShowTimeKeyForDevice, value.Ticks.ToString());
-            }
+            set { PlayerPrefs.SetString(LastAdShowTimeKeyForDevice, value.Ticks.ToString()); }
         }
 
         private TimeSpan SpanSinceLastAd => DateTime.UtcNow - LastAdShowTimeUtc;
@@ -72,7 +69,10 @@ namespace GG.Unity.Advertisement
         {
             if (interstitialAds == null)
             {
-                Debug.LogWarning($"{gameObject.name}:{GetType()} has no interstitialAds assigned.", this);
+                Debug.LogWarning(
+                    $"{gameObject.name}:{GetType()} has no interstitialAds assigned.",
+                    this
+                );
                 return;
             }
 
@@ -89,7 +89,10 @@ namespace GG.Unity.Advertisement
         {
             if (interstitialAds == null)
             {
-                Debug.LogWarning($"{gameObject.name}:{GetType()} has null interstitialAds, attempting to assign it.", this);
+                Debug.LogWarning(
+                    $"{gameObject.name}:{GetType()} has null interstitialAds, attempting to assign it.",
+                    this
+                );
                 interstitialAds = GetComponent<InterstitialAds>();
             }
         }

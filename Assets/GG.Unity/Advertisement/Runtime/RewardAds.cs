@@ -7,9 +7,14 @@ namespace GG.Unity.Advertisement
     public abstract class RewardAds : MonoBehaviour
     {
         [Header("Load retry (exponential backoff)")]
-        [SerializeField] private float baseRetryDelaySeconds = 2f;
-        [SerializeField] private float maxRetryDelaySeconds = 60f;
-        [SerializeField, Range(0f, 0.5f)] private float jitterFraction = 0.2f;
+        [SerializeField]
+        private float baseRetryDelaySeconds = 2f;
+
+        [SerializeField]
+        private float maxRetryDelaySeconds = 60f;
+
+        [SerializeField, Range(0f, 0.5f)]
+        private float jitterFraction = 0.2f;
 
         public event Action AdLoaded;
         public event Action LoadFailed;
@@ -42,7 +47,8 @@ namespace GG.Unity.Advertisement
                 LoadRewardAd,
                 baseRetryDelaySeconds,
                 maxRetryDelaySeconds,
-                jitterFraction);
+                jitterFraction
+            );
 
             InitialiseProvider();
             LoadRewardAd();
@@ -146,8 +152,14 @@ namespace GG.Unity.Advertisement
 
             foreach (Delegate handler in handlers.GetInvocationList())
             {
-                try { ((Action)handler)(); }
-                catch (Exception e) { Debug.LogException(e); }
+                try
+                {
+                    ((Action)handler)();
+                }
+                catch (Exception e)
+                {
+                    Debug.LogException(e);
+                }
             }
         }
 
@@ -160,8 +172,14 @@ namespace GG.Unity.Advertisement
 
             foreach (Delegate handler in handlers.GetInvocationList())
             {
-                try { ((Action<object>)handler)(requester); }
-                catch (Exception e) { Debug.LogException(e); }
+                try
+                {
+                    ((Action<object>)handler)(requester);
+                }
+                catch (Exception e)
+                {
+                    Debug.LogException(e);
+                }
             }
         }
 

@@ -24,8 +24,8 @@ namespace GG.Unity.IAP
                 definitions.Add(new ProductDefinition(entry.id, ToProductType(entry.type)));
 
                 bool hasOverride =
-                    !string.IsNullOrWhiteSpace(entry.googlePlayId) ||
-                    !string.IsNullOrWhiteSpace(entry.appleAppStoreId);
+                    !string.IsNullOrWhiteSpace(entry.googlePlayId)
+                    || !string.IsNullOrWhiteSpace(entry.appleAppStoreId);
 
                 if (!hasOverride)
                 {
@@ -35,7 +35,7 @@ namespace GG.Unity.IAP
                 storeSpecific[entry.id] = new StoreSpecificIds
                 {
                     { PickId(entry.googlePlayId, entry.id), GooglePlay.Name },
-                    { PickId(entry.appleAppStoreId, entry.id), AppleAppStore.Name }
+                    { PickId(entry.appleAppStoreId, entry.id), AppleAppStore.Name },
                 };
             }
 

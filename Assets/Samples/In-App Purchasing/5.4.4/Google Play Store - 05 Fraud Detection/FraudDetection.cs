@@ -49,17 +49,21 @@ namespace Samples.Purchasing.GooglePlay.FraudDetection
         {
             var initialProductsToFetch = new List<ProductDefinition>
             {
-                new(goldProductId, goldType)
+                new(goldProductId, goldType),
             };
 
             m_StoreController.FetchProducts(initialProductsToFetch);
         }
 
-        void ConfigureGoogleFraudDetection(IGooglePlayStoreExtendedService googlePlayStoreExtendedService)
+        void ConfigureGoogleFraudDetection(
+            IGooglePlayStoreExtendedService googlePlayStoreExtendedService
+        )
         {
             if (googlePlayStoreExtendedService == null)
             {
-                Debug.Log("Google Play Store Extended Service is not available. Please make sure the project is being built for Android and the Google Play Store.");
+                Debug.Log(
+                    "Google Play Store Extended Service is not available. Please make sure the project is being built for Android and the Google Play Store."
+                );
                 return;
             }
             //To make sure the account id and profile id do not contain personally identifiable information, we obfuscate this information by hashing it.
@@ -129,9 +133,11 @@ namespace Samples.Purchasing.GooglePlay.FraudDetection
                 Debug.Log("Could not find product in failed order.");
             }
 
-            Debug.Log($"Purchase failed - Product: '{GetIdFromProduct(product)}'," +
-                      $"PurchaseFailureReason: {order.FailureReason.ToString()},"
-                      + $"Purchase Failure Details: {order.Details}");
+            Debug.Log(
+                $"Purchase failed - Product: '{GetIdFromProduct(product)}',"
+                    + $"PurchaseFailureReason: {order.FailureReason.ToString()},"
+                    + $"Purchase Failure Details: {order.Details}"
+            );
         }
 
         void UnlockContent(Product product)

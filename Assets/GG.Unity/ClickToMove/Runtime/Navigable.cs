@@ -8,7 +8,8 @@ namespace GG.Unity.ClickToMove
     public class Navigable : MonoBehaviour, IClickable
     {
         [Header("Nav settings")]
-        [SerializeField] private float sampleDistance = 0.5f;
+        [SerializeField]
+        private float sampleDistance = 0.5f;
 
         public void Clicked(RaycastHit hit, IClickablesContext clickablesContext)
         {
@@ -19,7 +20,14 @@ namespace GG.Unity.ClickToMove
                 return;
             }
 
-            if (!NavMesh.SamplePosition(hit.point, out NavMeshHit navMeshHit, sampleDistance, NavMesh.AllAreas))
+            if (
+                !NavMesh.SamplePosition(
+                    hit.point,
+                    out NavMeshHit navMeshHit,
+                    sampleDistance,
+                    NavMesh.AllAreas
+                )
+            )
             {
                 return;
             }
@@ -34,4 +42,3 @@ namespace GG.Unity.ClickToMove
         }
     }
 }
-

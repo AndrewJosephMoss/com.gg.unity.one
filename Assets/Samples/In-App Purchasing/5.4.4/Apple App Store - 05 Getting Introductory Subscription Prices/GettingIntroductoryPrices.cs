@@ -40,7 +40,7 @@ namespace Samples.Purchasing.AppleAppStore.GettingIntroductoryPrices
         {
             var initialProductsToFetch = new List<ProductDefinition>
             {
-                new(subscriptionProductId, subscriptionType)
+                new(subscriptionProductId, subscriptionType),
             };
 
             m_StoreController.FetchProducts(initialProductsToFetch);
@@ -53,7 +53,10 @@ namespace Samples.Purchasing.AppleAppStore.GettingIntroductoryPrices
 
         void OnPurchaseConfirmed(Order order)
         {
-            if (order.CartOrdered.Items().FirstOrDefault()?.Product.definition.id == subscriptionProductId)
+            if (
+                order.CartOrdered.Items().FirstOrDefault()?.Product.definition.id
+                == subscriptionProductId
+            )
             {
                 Debug.Log($"Purchase confirmed for product: {subscriptionProductId}");
                 isSubscribed = true;
@@ -62,9 +65,11 @@ namespace Samples.Purchasing.AppleAppStore.GettingIntroductoryPrices
 
         public void OnPurchaseFailed(FailedOrder order)
         {
-            Debug.Log($"Purchase failed - Product: '{order.CartOrdered.Items().FirstOrDefault()?.Product.definition.id}'," +
-                $" Purchase failure reason: {order.FailureReason}," +
-                $" Purchase failure details: {order.Details}");
+            Debug.Log(
+                $"Purchase failed - Product: '{order.CartOrdered.Items().FirstOrDefault()?.Product.definition.id}',"
+                    + $" Purchase failure reason: {order.FailureReason},"
+                    + $" Purchase failure details: {order.Details}"
+            );
         }
 
         void OnCheckEntitlement(Entitlement entitlement)
@@ -97,7 +102,9 @@ namespace Samples.Purchasing.AppleAppStore.GettingIntroductoryPrices
 
         void CheckSubscription()
         {
-            var product = m_StoreController.GetProducts().FirstOrDefault(p => p.definition.id == subscriptionProductId);
+            var product = m_StoreController
+                .GetProducts()
+                .FirstOrDefault(p => p.definition.id == subscriptionProductId);
             if (product != null)
             {
                 m_StoreController.CheckEntitlement(product);
@@ -107,12 +114,14 @@ namespace Samples.Purchasing.AppleAppStore.GettingIntroductoryPrices
         void UpdateUI()
         {
             isSubscribedText.text = isSubscribed ? "You are subscribed" : "You are not subscribed";
-            isSubscribedText.text += $"\nIntroductory Price Information for {subscriptionProductId}:\n{GetIntroductoryPriceForProductId(subscriptionProductId)}";
+            isSubscribedText.text +=
+                $"\nIntroductory Price Information for {subscriptionProductId}:\n{GetIntroductoryPriceForProductId(subscriptionProductId)}";
         }
 
         string GetIntroductoryPriceForProductId(string productId)
         {
-            var introductoryPrices = m_StoreController.AppleStoreExtendedProductService?.GetIntroductoryPriceDictionary();
+            var introductoryPrices =
+                m_StoreController.AppleStoreExtendedProductService?.GetIntroductoryPriceDictionary();
             var subscriptionIntroductionPriceInfo = introductoryPrices?[productId];
 
             return subscriptionIntroductionPriceInfo;

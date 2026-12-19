@@ -42,7 +42,6 @@ namespace Samples.Purchasing.AppleAppStore.HandlingDeferredPurchases
             FetchProducts();
         }
 
-
         void SetupAskToBuy()
         {
             if (Application.platform == RuntimePlatform.IPhonePlayer)
@@ -60,7 +59,7 @@ namespace Samples.Purchasing.AppleAppStore.HandlingDeferredPurchases
         {
             var initialProductsToFetch = new List<ProductDefinition>
             {
-                new(goldProductId, goldType)
+                new(goldProductId, goldType),
             };
 
             m_StoreController.FetchProducts(initialProductsToFetch);
@@ -74,7 +73,9 @@ namespace Samples.Purchasing.AppleAppStore.HandlingDeferredPurchases
 
         void OnPurchaseDeferred(DeferredOrder order)
         {
-            Debug.Log($"Purchase of {order.CartOrdered.Items().FirstOrDefault()?.Product.definition.id} is deferred");
+            Debug.Log(
+                $"Purchase of {order.CartOrdered.Items().FirstOrDefault()?.Product.definition.id} is deferred"
+            );
             UpdateUI();
         }
 
@@ -88,9 +89,11 @@ namespace Samples.Purchasing.AppleAppStore.HandlingDeferredPurchases
 
         void OnPurchaseFailed(FailedOrder failedOrder)
         {
-            Debug.Log($"Purchase failed - Product: '{failedOrder.CartOrdered.Items().FirstOrDefault()?.Product.definition.id}'," +
-                $" Purchase failure reason: {failedOrder.FailureReason}," +
-                $" Purchase failure details: {failedOrder.Details}");
+            Debug.Log(
+                $"Purchase failed - Product: '{failedOrder.CartOrdered.Items().FirstOrDefault()?.Product.definition.id}',"
+                    + $" Purchase failure reason: {failedOrder.FailureReason},"
+                    + $" Purchase failure details: {failedOrder.Details}"
+            );
         }
 
         public void BuyGold()

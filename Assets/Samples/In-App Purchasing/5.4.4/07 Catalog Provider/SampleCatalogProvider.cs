@@ -11,8 +11,10 @@ namespace Samples.Purchasing.Core.CatalogProvider
         /// Here we create a CatalogProvider for each Catalog that we want to manage.
         /// We also declare a store, and product service needed to link our remote store with our list of products.
         /// </summary>
-        UnityEngine.Purchasing.CatalogProvider m_DefaultCatalogProvider = new UnityEngine.Purchasing.CatalogProvider();
-        UnityEngine.Purchasing.CatalogProvider m_SeasonalCatalogProvider = new UnityEngine.Purchasing.CatalogProvider();
+        UnityEngine.Purchasing.CatalogProvider m_DefaultCatalogProvider =
+            new UnityEngine.Purchasing.CatalogProvider();
+        UnityEngine.Purchasing.CatalogProvider m_SeasonalCatalogProvider =
+            new UnityEngine.Purchasing.CatalogProvider();
 
         /// <summary>
         /// Here is an example of hard coded definitions of each product that will end up in the default catalog.
@@ -24,7 +26,6 @@ namespace Samples.Purchasing.Core.CatalogProvider
         const string k_SubscriptionDoubleXpSkuID = "com.example.double.xp";
 
         public SampleCatalog catalog;
-
 
         void Awake()
         {
@@ -44,9 +45,11 @@ namespace Samples.Purchasing.Core.CatalogProvider
 
             FetchProducts();
             FakeFetchProducts();
-
         }
-        void OnStoreDisconnected(StoreConnectionFailureDescription storeConnectionFailureDescription)
+
+        void OnStoreDisconnected(
+            StoreConnectionFailureDescription storeConnectionFailureDescription
+        )
         {
             Debug.Log($"Store disconnected. Reason: {storeConnectionFailureDescription}");
             // Optionally, update UI
@@ -67,14 +70,22 @@ namespace Samples.Purchasing.Core.CatalogProvider
                 new ProductDefinition(k_Consumable1000GemsSkuID, ProductType.Consumable),
                 new ProductDefinition(k_NonConsumableNoAdsSkuID, ProductType.NonConsumable),
                 new ProductDefinition(k_SubscriptionAdventurePassSkuID, ProductType.Subscription),
-                new ProductDefinition(k_SubscriptionDoubleXpSkuID, ProductType.Subscription)
+                new ProductDefinition(k_SubscriptionDoubleXpSkuID, ProductType.Subscription),
             };
             var storeSpecificIdsByProductId = new Dictionary<string, StoreSpecificIds>();
             //Here we declare each SkuID specific to each store we need
-            var adventurePassIds = new StoreSpecificIds { { "com.example.google.adventure.pass", UnityEngine.Purchasing.GooglePlay.Name }, { "com.example.adventure.ios.pass", UnityEngine.Purchasing.AppleAppStore.Name }, { "com.example.adventure.macos.pass", MacAppStore.Name } };
+            var adventurePassIds = new StoreSpecificIds
+            {
+                { "com.example.google.adventure.pass", UnityEngine.Purchasing.GooglePlay.Name },
+                { "com.example.adventure.ios.pass", UnityEngine.Purchasing.AppleAppStore.Name },
+                { "com.example.adventure.macos.pass", MacAppStore.Name },
+            };
             storeSpecificIdsByProductId.Add(k_SubscriptionAdventurePassSkuID, adventurePassIds);
             //Finally we add everything to the Catalog Provider
-            m_DefaultCatalogProvider.AddProducts(initialProductsToFetch, storeSpecificIdsByProductId);
+            m_DefaultCatalogProvider.AddProducts(
+                initialProductsToFetch,
+                storeSpecificIdsByProductId
+            );
 
             // Build SampleCatalogProducts from initialProductsToFetch
             var sampleCatalogProducts = new List<SampleCatalogProduct>();
@@ -106,7 +117,11 @@ namespace Samples.Purchasing.Core.CatalogProvider
             var seasonalProducts = SampleCatalogJsonUtilities.LoadCatalogFromJson(jsonFilePath);
             foreach (var product in seasonalProducts.Products)
             {
-                m_SeasonalCatalogProvider.AddProduct(product.ProductId, product.ProductType, product.StoreSpecificIds);
+                m_SeasonalCatalogProvider.AddProduct(
+                    product.ProductId,
+                    product.ProductType,
+                    product.StoreSpecificIds
+                );
             }
         }
 
@@ -126,8 +141,12 @@ namespace Samples.Purchasing.Core.CatalogProvider
         /// </summary>
         void FetchProducts()
         {
-            m_DefaultCatalogProvider.FetchProducts(UnityIAPServices.DefaultProduct().FetchProductsWithNoRetries);
-            m_SeasonalCatalogProvider.FetchProducts(UnityIAPServices.DefaultProduct().FetchProductsWithNoRetries);
+            m_DefaultCatalogProvider.FetchProducts(
+                UnityIAPServices.DefaultProduct().FetchProductsWithNoRetries
+            );
+            m_SeasonalCatalogProvider.FetchProducts(
+                UnityIAPServices.DefaultProduct().FetchProductsWithNoRetries
+            );
         }
 
         /// <summary>
@@ -151,11 +170,21 @@ namespace Samples.Purchasing.Core.CatalogProvider
             {
                 if (productDefinition.storeSpecificId != null)
                 {
-                    Debug.Log("StoreSpecificID: " + productDefinition.storeSpecificId + "; Product Type: " + productDefinition.type);
+                    Debug.Log(
+                        "StoreSpecificID: "
+                            + productDefinition.storeSpecificId
+                            + "; Product Type: "
+                            + productDefinition.type
+                    );
                 }
                 else
                 {
-                    Debug.Log("Product ID: " + productDefinition.id + "; Product Type: " + productDefinition.type);
+                    Debug.Log(
+                        "Product ID: "
+                            + productDefinition.id
+                            + "; Product Type: "
+                            + productDefinition.type
+                    );
                 }
             }
         }

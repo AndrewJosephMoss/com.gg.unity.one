@@ -18,7 +18,8 @@ namespace GG.Unity.UserInterface.Samples
         private readonly CancellationTokenSource lifetime = new();
         private Panel panel;
 
-        public SampleMenuController(SampleMenuPanelDefinition definition) => this.definition = definition;
+        public SampleMenuController(SampleMenuPanelDefinition definition) =>
+            this.definition = definition;
 
         public void OnOpen(Panel panel)
         {
@@ -94,9 +95,10 @@ namespace GG.Unity.UserInterface.Samples
                         Title = "Delete save?",
                         Message = "This removes your save file and can't be undone.",
                         ConfirmText = "Delete",
-                        CancelText = "Keep it"
+                        CancelText = "Keep it",
                     },
-                    lifetime.Token);
+                    lifetime.Token
+                );
 
                 Debug.Log(confirmed ? "[Menu] Save deleted" : "[Menu] Delete cancelled");
                 if (confirmed)

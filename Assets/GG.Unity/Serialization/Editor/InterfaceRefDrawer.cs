@@ -24,7 +24,8 @@ namespace GG.Unity.Serialization.Editor
                 new GUIContent($"{label.text} ({iface.Name})", label.tooltip),
                 target.objectReferenceValue,
                 typeof(UnityEngine.Object),
-                true);
+                true
+            );
 
             if (EditorGUI.EndChangeCheck())
             {

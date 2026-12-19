@@ -14,9 +14,7 @@ namespace GG.Unity.Advertisement.LevelPlay
         {
             UnityEngine.Debug.Log($"{GetType()}:Initialise Provider");
             string rewardAdId = rewardAdIdsProvider.Ref.RewardedAdUnitId;
-            var config = new LevelPlayRewardedAd.Config.Builder()
-                .SetBidFloor(0.4)
-                .Build();
+            var config = new LevelPlayRewardedAd.Config.Builder().SetBidFloor(0.4).Build();
             rewardAd = new LevelPlayRewardedAd(rewardAdId, config);
 
             rewardAd.OnAdLoaded += HandleAdLoaded;
@@ -31,8 +29,12 @@ namespace GG.Unity.Advertisement.LevelPlay
         protected override void ShowAd() => rewardAd.ShowAd();
 
         private void HandleAdLoaded(LevelPlayAdInfo _) => NotifyLoadSucceeded();
+
         private void HandleAdLoadFailed(LevelPlayAdError _) => NotifyLoadFailed();
-        private void HandleAdDisplayFailed(LevelPlayAdInfo _, LevelPlayAdError __) => NotifyShowFailed();
+
+        private void HandleAdDisplayFailed(LevelPlayAdInfo _, LevelPlayAdError __) =>
+            NotifyShowFailed();
+
         private void HandleAdClosed(LevelPlayAdInfo _) => NotifyAdClosed();
 
         private void HandleAdRewarded(LevelPlayAdInfo info, LevelPlayReward reward)

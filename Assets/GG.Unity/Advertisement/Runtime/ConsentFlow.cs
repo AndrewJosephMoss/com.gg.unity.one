@@ -15,22 +15,52 @@ namespace GG.Unity.Advertisement
     {
         public event Action<AdConsent> ConsentResolved;
 
-        [SerializeField, Tooltip("How the player is asked. E.g. PanelConsentProvider for your own popup.")]
+        [
+            SerializeField,
+            Tooltip("How the player is asked. E.g. PanelConsentProvider for your own popup.")
+        ]
         private ConsentProvider provider;
 
-        [SerializeField, Min(1), Tooltip("Bump to ask everyone again, e.g. when your privacy policy or ad partners change.")]
+        [
+            SerializeField,
+            Min(1),
+            Tooltip(
+                "Bump to ask everyone again, e.g. when your privacy policy or ad partners change."
+            )
+        ]
         private int policyVersion = 1;
 
-        [SerializeField, Min(0), Tooltip("Ask again after this many days. 0 = a decision never expires. Check the right value with your legal counsel.")]
+        [
+            SerializeField,
+            Min(0),
+            Tooltip(
+                "Ask again after this many days. 0 = a decision never expires. Check the right value with your legal counsel."
+            )
+        ]
         private int reaskAfterDays = 365;
 
-        [SerializeField, Tooltip("Treat every player as a child (COPPA / Google Play Families). Skips the prompt; personalised ads are always off.")]
+        [
+            SerializeField,
+            Tooltip(
+                "Treat every player as a child (COPPA / Google Play Families). Skips the prompt; personalised ads are always off."
+            )
+        ]
         private bool childDirected;
 
-        [SerializeField, Tooltip("On iOS, show the App Tracking Transparency prompt after the player accepts personalised ads.")]
+        [
+            SerializeField,
+            Tooltip(
+                "On iOS, show the App Tracking Transparency prompt after the player accepts personalised ads."
+            )
+        ]
         private bool requestIosTrackingAuthorisation = true;
 
-        [SerializeField, Tooltip("Resolve consent (and so initialise ads) in Start. Turn off if another script calls ResolveConsent().")]
+        [
+            SerializeField,
+            Tooltip(
+                "Resolve consent (and so initialise ads) in Start. Turn off if another script calls ResolveConsent()."
+            )
+        ]
         private bool resolveOnStart = true;
 
         private CancellationTokenSource lifetime;
@@ -107,7 +137,9 @@ namespace GG.Unity.Advertisement
             }
 
             bool? decision;
-            if (!forcePrompt && ConsentStore.TryLoad(policyVersion, reaskAfterDays, out bool stored))
+            if (
+                !forcePrompt && ConsentStore.TryLoad(policyVersion, reaskAfterDays, out bool stored)
+            )
             {
                 decision = stored;
             }
@@ -129,17 +161,25 @@ namespace GG.Unity.Advertisement
             }
 
             bool personalised = decision == true;
-            bool tracking = personalised
+            bool tracking =
+                personalised
                 && await TrackingAuthorisation.ResolveAsync(requestIosTrackingAuthorisation, token);
 
-            return new AdConsent(personalised, isChildDirected: false, trackingAuthorised: tracking);
+            return new AdConsent(
+                personalised,
+                isChildDirected: false,
+                trackingAuthorised: tracking
+            );
         }
 
         private async Task<bool?> AskAsync(CancellationToken token)
         {
             if (provider == null)
             {
-                Debug.LogError($"{name}:{GetType().Name} has no ConsentProvider; treating as declined.", this);
+                Debug.LogError(
+                    $"{name}:{GetType().Name} has no ConsentProvider; treating as declined.",
+                    this
+                );
                 return null;
             }
             return await provider.RequestConsentAsync(token);
@@ -161,8 +201,14 @@ namespace GG.Unity.Advertisement
                 ads.SetConsent(consent);
             }
 
-            try { ConsentResolved?.Invoke(consent); }
-            catch (Exception e) { Debug.LogException(e, this); }
+            try
+            {
+                ConsentResolved?.Invoke(consent);
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e, this);
+            }
         }
     }
 }

@@ -9,8 +9,11 @@ namespace GG.Unity.Clickable
         private const string ClickActionName = "Click";
         private const string PointerActionName = "Pointer";
 
-        [SerializeField] private LayerMask clickableMask;
-        [SerializeField] private InputActionAsset inputActions;
+        [SerializeField]
+        private LayerMask clickableMask;
+
+        [SerializeField]
+        private InputActionAsset inputActions;
         private InputAction clickAction;
         private InputAction pointerAction;
 
@@ -21,9 +24,9 @@ namespace GG.Unity.Clickable
         private void Awake()
         {
             mainCamera = Camera.main;
-            clickAction = inputActions.FindActionMap(ClickActionMap)
-                .FindAction(ClickActionName);
-            pointerAction = inputActions.FindActionMap(ClickActionMap)
+            clickAction = inputActions.FindActionMap(ClickActionMap).FindAction(ClickActionName);
+            pointerAction = inputActions
+                .FindActionMap(ClickActionMap)
                 .FindAction(PointerActionName);
         }
 
@@ -63,4 +66,3 @@ namespace GG.Unity.Clickable
         }
     }
 }
-

@@ -8,4 +8,3 @@ namespace GG.Unity.Timers
         void Cancel();
     }
 }
-

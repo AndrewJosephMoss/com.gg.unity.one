@@ -22,7 +22,8 @@ namespace GG.Unity.UserInterface.Panels
 
         private readonly MessagePanelDefinition definition;
 
-        public MessagePanelController(MessagePanelDefinition definition) => this.definition = definition;
+        public MessagePanelController(MessagePanelDefinition definition) =>
+            this.definition = definition;
 
         public void OnOpen(Panel panel)
         {

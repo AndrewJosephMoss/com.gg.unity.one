@@ -52,7 +52,7 @@ namespace Samples.Purchasing.Core.FetchingAdditionalProducts
         {
             var additionalProductsToFetch = new List<ProductDefinition>
             {
-                new ProductDefinition(diamondProductId, diamondType)
+                new ProductDefinition(diamondProductId, diamondType),
             };
 
             Debug.Log($"Fetching additional products in progress");
@@ -99,17 +99,20 @@ namespace Samples.Purchasing.Core.FetchingAdditionalProducts
             m_StoreController.PurchaseProduct(diamondProductId);
         }
 
-
         public void OnPurchaseFailed(Product product, PurchaseFailureReason failureReason)
         {
-            Debug.Log($"Purchase failed - Product: '{product.definition.id}', PurchaseFailureReason: {failureReason}");
+            Debug.Log(
+                $"Purchase failed - Product: '{product.definition.id}', PurchaseFailureReason: {failureReason}"
+            );
         }
 
         public void OnPurchaseFailed(Product product, PurchaseFailureDescription failureDescription)
         {
-            Debug.Log($"Purchase failed - Product: '{product.definition.id}'," +
-                $" Purchase failure reason: {failureDescription.reason}," +
-                $" Purchase failure details: {failureDescription.message}");
+            Debug.Log(
+                $"Purchase failed - Product: '{product.definition.id}',"
+                    + $" Purchase failure reason: {failureDescription.reason},"
+                    + $" Purchase failure details: {failureDescription.message}"
+            );
         }
 
         void OnStoreConnected()
@@ -117,7 +120,9 @@ namespace Samples.Purchasing.Core.FetchingAdditionalProducts
             Debug.Log($"Store connected.");
         }
 
-        void OnStoreDisconnected(StoreConnectionFailureDescription storeConnectionFailureDescription)
+        void OnStoreDisconnected(
+            StoreConnectionFailureDescription storeConnectionFailureDescription
+        )
         {
             Debug.Log($"Store disconnected. Reason: {storeConnectionFailureDescription}");
             // Optionally, update UI

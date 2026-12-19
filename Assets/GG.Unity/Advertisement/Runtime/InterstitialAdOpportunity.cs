@@ -20,7 +20,9 @@ namespace GG.Unity.Advertisement
 
         public void DeclareInterstitialAdOpportunity()
         {
-            AdsManager.Instance?.InterstitialAdsController.DeclareInterstitialAdOpportunity(overrideMinWaitTime);
+            AdsManager.Instance?.InterstitialAdsController.DeclareInterstitialAdOpportunity(
+                overrideMinWaitTime
+            );
         }
     }
 }

@@ -7,9 +7,14 @@ namespace GG.Unity.Advertisement
     public abstract class InterstitialAds : MonoBehaviour
     {
         [Header("Load retry (exponential backoff)")]
-        [SerializeField] private float baseRetryDelaySeconds = 2f;
-        [SerializeField] private float maxRetryDelaySeconds = 60f;
-        [SerializeField, Range(0f, 0.5f)] private float jitterFraction = 0.2f;
+        [SerializeField]
+        private float baseRetryDelaySeconds = 2f;
+
+        [SerializeField]
+        private float maxRetryDelaySeconds = 60f;
+
+        [SerializeField, Range(0f, 0.5f)]
+        private float jitterFraction = 0.2f;
 
         public event Action AdDisplayed;
 
@@ -33,7 +38,8 @@ namespace GG.Unity.Advertisement
                 LoadInterstitialAd,
                 baseRetryDelaySeconds,
                 maxRetryDelaySeconds,
-                jitterFraction);
+                jitterFraction
+            );
 
             InitialiseProvider();
             LoadInterstitialAd();
@@ -111,8 +117,14 @@ namespace GG.Unity.Advertisement
 
             foreach (Delegate handler in handlers.GetInvocationList())
             {
-                try { ((Action)handler)(); }
-                catch (Exception e) { Debug.LogException(e); }
+                try
+                {
+                    ((Action)handler)();
+                }
+                catch (Exception e)
+                {
+                    Debug.LogException(e);
+                }
             }
         }
 

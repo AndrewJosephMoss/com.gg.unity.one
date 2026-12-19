@@ -7,14 +7,14 @@ namespace GG.Unity.IAP
         Uninitialised,
         Initialising,
         WaitingToRetry,
-        Ready
+        Ready,
     }
 
     public enum IAPProductType
     {
         Consumable,
         NonConsumable,
-        Subscription
+        Subscription,
     }
 
     public enum PurchaseStatus
@@ -25,13 +25,13 @@ namespace GG.Unity.IAP
         Deferred,
         NotReady,
         UnknownProduct,
-        Busy
+        Busy,
     }
 
     public enum FetchStatus
     {
         Success,
-        Failed
+        Failed,
     }
 
     /// <summary>Immutable snapshot of a store product. Safe to cache and bind to UI.</summary>
@@ -54,7 +54,8 @@ namespace GG.Unity.IAP
             string localisedPrice,
             decimal price,
             string currencyCode,
-            bool availableToPurchase)
+            bool availableToPurchase
+        )
         {
             Id = id;
             Kind = kind;
@@ -80,7 +81,8 @@ namespace GG.Unity.IAP
             PurchaseStatus status,
             IEnumerable<string> productIds,
             string transactionId = null,
-            string error = null)
+            string error = null
+        )
         {
             Status = status;
             ProductIds = productIds;
@@ -92,13 +94,15 @@ namespace GG.Unity.IAP
             PurchaseStatus status,
             string productId,
             string transactionId = null,
-            string error = null)
+            string error = null
+        )
         {
             return new PurchaseResult(
                 status,
                 new List<string>() { productId },
                 transactionId,
-                error);
+                error
+            );
         }
 
         public override string ToString() =>
@@ -116,7 +120,8 @@ namespace GG.Unity.IAP
             FetchStatus status,
             string error = null,
             IReadOnlyList<string> ownedProducts = null,
-            IReadOnlyList<string> deferredProducts = null)
+            IReadOnlyList<string> deferredProducts = null
+        )
         {
             Status = status;
             Error = error;

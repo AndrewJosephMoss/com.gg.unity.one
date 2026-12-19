@@ -49,7 +49,7 @@ namespace Samples.Purchasing.AppleAppStore.FraudDetection
         {
             var initialProductsToFetch = new List<ProductDefinition>
             {
-                new(goldProductId, goldType)
+                new(goldProductId, goldType),
             };
 
             m_StoreController.FetchProducts(initialProductsToFetch);
@@ -78,7 +78,9 @@ namespace Samples.Purchasing.AppleAppStore.FraudDetection
             //To make sure the account id and profile id do not contain personally identifiable information, we obfuscate this information by hashing it.
             var hashedUsername = HashString(user.Username);
 
-            m_StoreController.AppleStoreExtendedService?.SetAppAccountToken(new Guid(hashedUsername));
+            m_StoreController.AppleStoreExtendedService?.SetAppAccountToken(
+                new Guid(hashedUsername)
+            );
         }
 
         static string HashString(string input)
@@ -117,9 +119,11 @@ namespace Samples.Purchasing.AppleAppStore.FraudDetection
 
         public void OnPurchaseFailed(FailedOrder order)
         {
-            Debug.Log($"Purchase failed - Product: '{order.CartOrdered.Items().FirstOrDefault()?.Product.definition.id}'," +
-                $" Purchase failure reason: {order.FailureReason}," +
-                $" Purchase failure details: {order.Details}");
+            Debug.Log(
+                $"Purchase failed - Product: '{order.CartOrdered.Items().FirstOrDefault()?.Product.definition.id}',"
+                    + $" Purchase failure reason: {order.FailureReason},"
+                    + $" Purchase failure details: {order.Details}"
+            );
         }
     }
 }

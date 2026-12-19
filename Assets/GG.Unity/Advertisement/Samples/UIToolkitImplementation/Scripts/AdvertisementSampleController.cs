@@ -8,18 +8,31 @@ namespace GG.Unity.Advertisement.Samples
     [RequireComponent(typeof(PanelRenderer))]
     public class AdvertisementSampleController : MonoBehaviour
     {
-        [SerializeField] private PanelManager panelManager;
+        [SerializeField]
+        private PanelManager panelManager;
 
         [Header("Panels")]
-        [SerializeField] private MessagePanelDefinition noInternetPanel;
-        [SerializeField] private MessagePanelDefinition rewardGrantedPanel;
-        [SerializeField] private MessagePanelDefinition rewardedDueToFailedAdAttempsPanel;
-        [SerializeField] private MessagePanelDefinition adFailed;
+        [SerializeField]
+        private MessagePanelDefinition noInternetPanel;
+
+        [SerializeField]
+        private MessagePanelDefinition rewardGrantedPanel;
+
+        [SerializeField]
+        private MessagePanelDefinition rewardedDueToFailedAdAttempsPanel;
+
+        [SerializeField]
+        private MessagePanelDefinition adFailed;
 
         [Header("Banner Ad Opportunity Dummy Objects")]
-        [SerializeField] private BannerAdOpportunity topBannerOpportunity;
-        [SerializeField] private BannerAdOpportunity bottomBannerOpportunity;
-        [SerializeField] private BannerAdOpportunity bothBannerOpportunity;
+        [SerializeField]
+        private BannerAdOpportunity topBannerOpportunity;
+
+        [SerializeField]
+        private BannerAdOpportunity bottomBannerOpportunity;
+
+        [SerializeField]
+        private BannerAdOpportunity bothBannerOpportunity;
 
         private PanelRenderer panelRenderer;
         private IPanelService service;
@@ -69,10 +82,18 @@ namespace GG.Unity.Advertisement.Samples
 
         private void OnUIReload(PanelRenderer _, VisualElement root, int version)
         {
-            WireButton(root, "show-interstitial", () => AdsManager.Instance.InterstitialAds.ShowInterstitialAd());
-            WireToggle(root, "top-banner-opportunity", (bool x) => topBannerOpportunity.gameObject.SetActive(x));
-            WireToggle(root, "bottom-banner-opportunity", (bool x) => bottomBannerOpportunity.gameObject.SetActive(x));
-            WireToggle(root, "both-banner-opportunity", (bool x) => bothBannerOpportunity.gameObject.SetActive(x));
+            WireButton(root, "show-interstitial", () =>
+                AdsManager.Instance.InterstitialAds.ShowInterstitialAd()
+            );
+            WireToggle(root, "top-banner-opportunity", (bool x) =>
+                topBannerOpportunity.gameObject.SetActive(x)
+            );
+            WireToggle(root, "bottom-banner-opportunity", (bool x) =>
+                bottomBannerOpportunity.gameObject.SetActive(x)
+            );
+            WireToggle(root, "both-banner-opportunity", (bool x) =>
+                bothBannerOpportunity.gameObject.SetActive(x)
+            );
         }
 
         public void OnBackUnhandled() =>
@@ -89,10 +110,14 @@ namespace GG.Unity.Advertisement.Samples
         }
 
         private void OnPanelOpened(Panel panel) =>
-            Debug.Log($"[AdvertisementSample] Opened '{panel.Definition.name}' on {panel.Definition.Layer} (open: {service.OpenPanels.Count})");
+            Debug.Log(
+                $"[AdvertisementSample] Opened '{panel.Definition.name}' on {panel.Definition.Layer} (open: {service.OpenPanels.Count})"
+            );
 
         private void OnPanelClosed(Panel panel) =>
-            Debug.Log($"[AdvertisementSample] Closed '{panel.Definition.name}' (open: {service.OpenPanels.Count})");
+            Debug.Log(
+                $"[AdvertisementSample] Closed '{panel.Definition.name}' (open: {service.OpenPanels.Count})"
+            );
 
         private void Report(string message)
         {
@@ -104,18 +129,28 @@ namespace GG.Unity.Advertisement.Samples
             var button = root.Q<Button>(elementName);
             if (button == null)
             {
-                Debug.LogWarning($"[AdvertisementSample] Button '{elementName}' not found in UXML.", this);
+                Debug.LogWarning(
+                    $"[AdvertisementSample] Button '{elementName}' not found in UXML.",
+                    this
+                );
                 return;
             }
             button.clicked += onClick;
         }
 
-        private void WireToggle(VisualElement root, string elementName, Action<bool> onToggleChanged)
+        private void WireToggle(
+            VisualElement root,
+            string elementName,
+            Action<bool> onToggleChanged
+        )
         {
             var toggle = root.Q<Toggle>(elementName);
             if (toggle == null)
             {
-                Debug.LogWarning($"[AdvertisementSample] Toggle '{elementName}' not found in UXML.", this);
+                Debug.LogWarning(
+                    $"[AdvertisementSample] Toggle '{elementName}' not found in UXML.",
+                    this
+                );
                 return;
             }
             toggle.RegisterValueChangedCallback(evt => onToggleChanged(evt.newValue));

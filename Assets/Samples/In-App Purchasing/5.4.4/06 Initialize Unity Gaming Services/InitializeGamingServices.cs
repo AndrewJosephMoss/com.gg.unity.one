@@ -51,9 +51,9 @@ namespace Samples.Purchasing.Core.InitializeGamingServices
             if (UnityServices.State == ServicesInitializationState.Uninitialized)
             {
                 var text =
-                    "Error: Unity Gaming Services not initialized.\n" +
-                    "To initialize Unity Gaming Services, open the file \"InitializeGamingServices.cs\" " +
-                    "and uncomment the line \"Initialize(OnSuccess, OnError);\" in the \"Awake\" method.";
+                    "Error: Unity Gaming Services not initialized.\n"
+                    + "To initialize Unity Gaming Services, open the file \"InitializeGamingServices.cs\" "
+                    + "and uncomment the line \"Initialize(OnSuccess, OnError);\" in the \"Awake\" method.";
                 informationText.text = text;
                 Debug.LogError(text);
             }

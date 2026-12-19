@@ -13,7 +13,8 @@ namespace GG.Unity.UserInterface.Samples
     [RequireComponent(typeof(PanelRenderer))]
     public class StatusButtonSampleController : MonoBehaviour
     {
-        [SerializeField, Min(0.1f)] private float saveDuration = 2f;
+        [SerializeField, Min(0.1f)]
+        private float saveDuration = 2f;
 
         private readonly StatusButtonSampleData data = new();
         private PanelRenderer panelRenderer;

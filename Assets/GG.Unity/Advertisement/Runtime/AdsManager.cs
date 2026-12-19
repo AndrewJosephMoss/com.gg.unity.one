@@ -93,7 +93,10 @@ namespace GG.Unity.Advertisement
 
             if (initialisation == null)
             {
-                Debug.LogError($"{gameObject.name}:{GetType().Name} has no AdvertisementInitialisation; ads will not initialise.", this);
+                Debug.LogError(
+                    $"{gameObject.name}:{GetType().Name} has no AdvertisementInitialisation; ads will not initialise.",
+                    this
+                );
                 return;
             }
 
@@ -130,27 +133,42 @@ namespace GG.Unity.Advertisement
         {
             if (initialisation == null)
             {
-                Debug.LogWarning($"{gameObject.name}:{GetType()} has null initialisation, attempting to assign it.", this);
+                Debug.LogWarning(
+                    $"{gameObject.name}:{GetType()} has null initialisation, attempting to assign it.",
+                    this
+                );
                 initialisation = GetComponent<AdvertisementInitialisation>();
             }
             if (bannerAds == null)
             {
-                Debug.LogWarning($"{gameObject.name}:{GetType()} has null bannerAds, attempting to assign it.", this);
+                Debug.LogWarning(
+                    $"{gameObject.name}:{GetType()} has null bannerAds, attempting to assign it.",
+                    this
+                );
                 bannerAds = GetComponent<BannerAds>();
             }
             if (interstitialAds == null)
             {
-                Debug.LogWarning($"{gameObject.name}:{GetType()} has null interstitialAds, attempting to assign it.", this);
+                Debug.LogWarning(
+                    $"{gameObject.name}:{GetType()} has null interstitialAds, attempting to assign it.",
+                    this
+                );
                 interstitialAds = GetComponent<InterstitialAds>();
             }
             if (rewardAds == null)
             {
-                Debug.LogWarning($"{gameObject.name}:{GetType()} has null rewardAds, attempting to assign it.", this);
+                Debug.LogWarning(
+                    $"{gameObject.name}:{GetType()} has null rewardAds, attempting to assign it.",
+                    this
+                );
                 rewardAds = GetComponent<RewardAds>();
             }
             if (interstitialAdsController == null)
             {
-                Debug.LogWarning($"{gameObject.name}:{GetType()} has null interstitialAdsController, attempting to assign it.", this);
+                Debug.LogWarning(
+                    $"{gameObject.name}:{GetType()} has null interstitialAdsController, attempting to assign it.",
+                    this
+                );
                 interstitialAdsController = GetComponent<InterstitialAdsController>();
             }
         }

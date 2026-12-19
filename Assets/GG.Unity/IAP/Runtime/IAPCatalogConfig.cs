@@ -22,7 +22,8 @@ namespace GG.Unity.IAP
             public string appleAppStoreId;
         }
 
-        [SerializeField] private List<Product> products = new List<Product>();
+        [SerializeField]
+        private List<Product> products = new List<Product>();
 
         public IReadOnlyList<Product> Products => products;
 
@@ -34,7 +35,10 @@ namespace GG.Unity.IAP
             {
                 if (string.IsNullOrWhiteSpace(entry.id))
                 {
-                    Debug.LogWarning("[GG.IAP] Catalog entry with an empty id will be ignored.", this);
+                    Debug.LogWarning(
+                        "[GG.IAP] Catalog entry with an empty id will be ignored.",
+                        this
+                    );
                     continue;
                 }
 

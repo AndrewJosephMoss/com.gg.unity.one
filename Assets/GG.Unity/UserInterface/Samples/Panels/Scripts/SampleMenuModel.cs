@@ -15,6 +15,7 @@ namespace GG.Unity.UserInterface.Samples
         public event EventHandler<BindablePropertyChangedEventArgs> propertyChanged;
 
         private ButtonStatus saveStatus;
+
         [CreateProperty]
         public ButtonStatus SaveStatus
         {
@@ -23,6 +24,7 @@ namespace GG.Unity.UserInterface.Samples
         }
 
         private string saveText = "Save";
+
         [CreateProperty]
         public string SaveText
         {
@@ -31,6 +33,7 @@ namespace GG.Unity.UserInterface.Samples
         }
 
         private ButtonStatus syncStatus;
+
         [CreateProperty]
         public ButtonStatus SyncStatus
         {
@@ -39,6 +42,7 @@ namespace GG.Unity.UserInterface.Samples
         }
 
         private string syncText = "Sync to cloud";
+
         [CreateProperty]
         public string SyncText
         {

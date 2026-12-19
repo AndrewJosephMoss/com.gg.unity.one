@@ -28,7 +28,8 @@ namespace GG.Unity.Timers
             Action onComplete,
             float baseDelaySeconds = 2f,
             float maxDelaySeconds = 45f,
-            float jitterFraction = 0.2f)
+            float jitterFraction = 0.2f
+        )
         {
             this.anchor = anchor;
             this.onComplete = onComplete;

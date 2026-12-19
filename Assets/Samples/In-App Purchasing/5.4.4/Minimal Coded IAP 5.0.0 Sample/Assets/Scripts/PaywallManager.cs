@@ -42,10 +42,14 @@ namespace Samples.Purchasing.IAP5.Minimal
             switch (order)
             {
                 case FailedOrder failedOrder:
-                    LogConsole($"Purchase confirmation failed: {failedOrder.CartOrdered.Items().First().Product.definition.id}, {failedOrder.FailureReason.ToString()}, {failedOrder.Details}");
+                    LogConsole(
+                        $"Purchase confirmation failed: {failedOrder.CartOrdered.Items().First().Product.definition.id}, {failedOrder.FailureReason.ToString()}, {failedOrder.Details}"
+                    );
                     break;
                 case ConfirmedOrder:
-                    LogConsole($"Purchase completed:  {order.CartOrdered.Items().First().Product.definition.id}");
+                    LogConsole(
+                        $"Purchase completed:  {order.CartOrdered.Items().First().Product.definition.id}"
+                    );
                     break;
             }
         }
@@ -56,7 +60,7 @@ namespace Samples.Purchasing.IAP5.Minimal
             {
                 new("com.unity.iap.test.30.gems", ProductType.Consumable),
                 new("com.unity.iap.test.no.ads", ProductType.NonConsumable),
-                new("com.unity.iap.test.adventure.pass", ProductType.Subscription)
+                new("com.unity.iap.test.adventure.pass", ProductType.Subscription),
             };
 
             m_StoreController.FetchProducts(initialProductsToFetch);
@@ -64,7 +68,9 @@ namespace Samples.Purchasing.IAP5.Minimal
 
         public void InitiatePurchase(string productId)
         {
-            var product = m_StoreController?.GetProducts().FirstOrDefault(product => product.definition.id == productId);
+            var product = m_StoreController
+                ?.GetProducts()
+                .FirstOrDefault(product => product.definition.id == productId);
 
             if (product != null)
             {

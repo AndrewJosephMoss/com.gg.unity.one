@@ -14,7 +14,8 @@ namespace GG.Unity.UserInterface.Samples
         private readonly ToastPanelDefinition definition;
         private readonly CancellationTokenSource lifetime = new();
 
-        public ToastPanelController(ToastPanelDefinition definition) => this.definition = definition;
+        public ToastPanelController(ToastPanelDefinition definition) =>
+            this.definition = definition;
 
         public void OnOpen(Panel panel)
         {
@@ -28,7 +29,8 @@ namespace GG.Unity.UserInterface.Samples
             var toast = panel.Root.Q("toast");
             if (toast != null && panel.Root.parent != null)
             {
-                toast.style.bottom = BaseOffset + StackOffset * panel.Root.parent.IndexOf(panel.Root);
+                toast.style.bottom =
+                    BaseOffset + StackOffset * panel.Root.parent.IndexOf(panel.Root);
             }
 
             AutoClose(panel);

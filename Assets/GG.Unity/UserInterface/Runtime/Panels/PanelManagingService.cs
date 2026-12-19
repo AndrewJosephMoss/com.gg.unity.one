@@ -24,8 +24,8 @@ namespace GG.Unity.UserInterface.Panels
         private readonly VisualElement container;
         private readonly Dictionary<PanelLayer, VisualElement> layers = new();
         private readonly Dictionary<PanelDefinition, Panel> singletons = new();
-        private readonly List<Panel> stack = new();       // bottom → top, by layer then open order
-        private readonly HashSet<Panel> closing = new();  // logically closed, transition still playing
+        private readonly List<Panel> stack = new(); // bottom → top, by layer then open order
+        private readonly HashSet<Panel> closing = new(); // logically closed, transition still playing
 
         private VisualElement attachedRoot;
         private bool disposed;
@@ -42,7 +42,11 @@ namespace GG.Unity.UserInterface.Panels
 
         public PanelManagingService(StyleSheet styleSheet = null)
         {
-            container = new VisualElement { name = ContainerName, pickingMode = PickingMode.Ignore };
+            container = new VisualElement
+            {
+                name = ContainerName,
+                pickingMode = PickingMode.Ignore,
+            };
             Panel.Stretch(container);
 
             if (styleSheet != null)
@@ -50,10 +54,18 @@ namespace GG.Unity.UserInterface.Panels
                 container.styleSheets.Add(styleSheet);
             }
 
-            foreach (var layer in Enum.GetValues(typeof(PanelLayer)).Cast<PanelLayer>().OrderBy(l => (int)l))
+            foreach (
+                var layer in Enum.GetValues(typeof(PanelLayer))
+                    .Cast<PanelLayer>()
+                    .OrderBy(l => (int)l)
+            )
             {
                 string layerName = LayerPrefix + layer.ToString().ToLowerInvariant();
-                var element = new VisualElement { name = layerName, pickingMode = PickingMode.Ignore };
+                var element = new VisualElement
+                {
+                    name = layerName,
+                    pickingMode = PickingMode.Ignore,
+                };
                 element.AddToClassList(layerName);
                 Panel.Stretch(element);
                 container.Add(element);
@@ -108,7 +120,10 @@ namespace GG.Unity.UserInterface.Panels
             }
             if (definition.Tree == null)
             {
-                Debug.LogError($"Cannot open '{definition.name}': no VisualTreeAsset assigned.", definition);
+                Debug.LogError(
+                    $"Cannot open '{definition.name}': no VisualTreeAsset assigned.",
+                    definition
+                );
                 return null;
             }
 
@@ -184,8 +199,11 @@ namespace GG.Unity.UserInterface.Panels
             return panel;
         }
 
-        public async Task<T> OpenAsync<T>(PanelDefinition definition, object args = null,
-            CancellationToken cancellationToken = default)
+        public async Task<T> OpenAsync<T>(
+            PanelDefinition definition,
+            object args = null,
+            CancellationToken cancellationToken = default
+        )
         {
             cancellationToken.ThrowIfCancellationRequested();
 
@@ -224,7 +242,11 @@ namespace GG.Unity.UserInterface.Panels
 
             stack.RemoveAt(index);
             var definition = panel.Definition;
-            if (definition.Singleton && singletons.TryGetValue(definition, out var single) && single == panel)
+            if (
+                definition.Singleton
+                && singletons.TryGetValue(definition, out var single)
+                && single == panel
+            )
             {
                 singletons.Remove(definition);
             }
@@ -262,8 +284,8 @@ namespace GG.Unity.UserInterface.Panels
             else
             {
                 closing.Add(panel);
-                panel.Root.schedule
-                    .Execute(() => Release(panel))
+                panel
+                    .Root.schedule.Execute(() => Release(panel))
                     .ExecuteLater((long)(definition.CloseDuration * 1000f));
             }
         }
@@ -359,10 +381,14 @@ namespace GG.Unity.UserInterface.Panels
         private void BringToFront(Panel panel)
         {
             stack.Remove(panel);
-            Insert(panel);              // keep the logical stack in sync with draw order
-            panel.Root.BringToFront();  // within its layer element
+            Insert(panel); // keep the logical stack in sync with draw order
+            panel.Root.BringToFront(); // within its layer element
 
-            if (panel.State == PanelState.Open && panel.Definition.FocusOnOpen && IsFocusAllowed(panel.Root))
+            if (
+                panel.State == PanelState.Open
+                && panel.Definition.FocusOnOpen
+                && IsFocusAllowed(panel.Root)
+            )
             {
                 FocusFirst(panel.Root);
             }

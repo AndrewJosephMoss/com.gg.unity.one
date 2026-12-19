@@ -13,7 +13,11 @@ namespace GG.Unity.Advertisement
         /// Loads a stored decision. Fails if there is none, it was given for a different policy
         /// version, or it is older than <paramref name="maxAgeDays"/> (0 = never expires).
         /// </summary>
-        public static bool TryLoad(int policyVersion, int maxAgeDays, out bool personalisedAdsAllowed)
+        public static bool TryLoad(
+            int policyVersion,
+            int maxAgeDays,
+            out bool personalisedAdsAllowed
+        )
         {
             personalisedAdsAllowed = false;
 

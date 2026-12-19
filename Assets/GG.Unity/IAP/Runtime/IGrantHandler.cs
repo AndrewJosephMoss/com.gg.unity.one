@@ -14,20 +14,14 @@ namespace GG.Unity.IAP
         public GrantStatus Status { get; private set; }
         public string Error { get; private set; }
 
-        private GrantResult(
-            string productId,
-            GrantStatus status,
-            string error = null)
+        private GrantResult(string productId, GrantStatus status, string error = null)
         {
             ProductId = productId;
             Status = status;
             Error = error;
         }
 
-        public static GrantResult From(
-            string productId,
-            GrantStatus status,
-            string error = null)
+        public static GrantResult From(string productId, GrantStatus status, string error = null)
         {
             return new GrantResult(productId, status, error);
         }
@@ -36,9 +30,6 @@ namespace GG.Unity.IAP
     public enum GrantStatus
     {
         Success,
-        Failed
+        Failed,
     }
 }
-
-
-

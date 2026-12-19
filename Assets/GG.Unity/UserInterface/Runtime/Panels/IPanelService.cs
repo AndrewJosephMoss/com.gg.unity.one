@@ -25,7 +25,11 @@ namespace GG.Unity.UserInterface.Panels
         Panel Open(PanelDefinition definition, object args = null);
 
         /// <summary>Open a panel and wait for it to close. Returns the close result cast to T, or default.</summary>
-        Task<T> OpenAsync<T>(PanelDefinition definition, object args = null, CancellationToken cancellationToken = default);
+        Task<T> OpenAsync<T>(
+            PanelDefinition definition,
+            object args = null,
+            CancellationToken cancellationToken = default
+        );
 
         void Close(Panel panel, object result = null);
 

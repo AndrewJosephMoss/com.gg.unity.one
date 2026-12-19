@@ -12,11 +12,20 @@ namespace GG.Unity.Advertisement.UIToolkit
     public class ConsentPanelDefinition : PanelDefinition
     {
         [Header("Text overrides (leave empty to use the text in the UXML)")]
-        [SerializeField] private string title;
-        [SerializeField, TextArea(3, 10)] private string message;
-        [SerializeField] private string acceptText;
-        [SerializeField] private string declineText;
-        [SerializeField] private string privacyPolicyText;
+        [SerializeField]
+        private string title;
+
+        [SerializeField, TextArea(3, 10)]
+        private string message;
+
+        [SerializeField]
+        private string acceptText;
+
+        [SerializeField]
+        private string declineText;
+
+        [SerializeField]
+        private string privacyPolicyText;
 
         [Header("Privacy policy")]
         [SerializeField, Tooltip("Opened in the browser. Leave empty to hide the link.")]
@@ -37,8 +46,11 @@ namespace GG.Unity.Advertisement.UIToolkit
 
             if (CloseOnBack || CloseOnBackdropClick)
             {
-                Debug.LogWarning($"ConsentPanelDefinition '{name}': turn off Close On Back and Close On Backdrop Click " +
-                                 "so the player makes an explicit choice. Dismissing counts as 'no choice' and they'll be asked again next launch.", this);
+                Debug.LogWarning(
+                    $"ConsentPanelDefinition '{name}': turn off Close On Back and Close On Backdrop Click "
+                        + "so the player makes an explicit choice. Dismissing counts as 'no choice' and they'll be asked again next launch.",
+                    this
+                );
             }
 
             if (!Modal)
@@ -46,9 +58,15 @@ namespace GG.Unity.Advertisement.UIToolkit
                 Debug.LogWarning($"ConsentPanelDefinition '{name}' should be modal.", this);
             }
 
-            if (string.IsNullOrWhiteSpace(privacyPolicyUrl) || privacyPolicyUrl.Contains("example.com"))
+            if (
+                string.IsNullOrWhiteSpace(privacyPolicyUrl)
+                || privacyPolicyUrl.Contains("example.com")
+            )
             {
-                Debug.LogWarning($"ConsentPanelDefinition '{name}' needs your real privacy policy URL. Stores and GDPR expect one.", this);
+                Debug.LogWarning(
+                    $"ConsentPanelDefinition '{name}' needs your real privacy policy URL. Stores and GDPR expect one.",
+                    this
+                );
             }
         }
     }

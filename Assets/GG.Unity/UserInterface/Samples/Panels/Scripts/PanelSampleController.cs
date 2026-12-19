@@ -12,13 +12,21 @@ namespace GG.Unity.UserInterface.Samples
     [RequireComponent(typeof(PanelRenderer))]
     public class PanelSampleController : MonoBehaviour
     {
-        [SerializeField] private PanelManager panelManager;
+        [SerializeField]
+        private PanelManager panelManager;
 
         [Header("Panels")]
-        [SerializeField] private PanelDefinition menuPanel;
-        [SerializeField] private MessagePanelDefinition messagePanel;
-        [SerializeField] private PanelDefinition confirmPanel;
-        [SerializeField] private PanelDefinition toastPanel;
+        [SerializeField]
+        private PanelDefinition menuPanel;
+
+        [SerializeField]
+        private MessagePanelDefinition messagePanel;
+
+        [SerializeField]
+        private PanelDefinition confirmPanel;
+
+        [SerializeField]
+        private PanelDefinition toastPanel;
 
         private PanelRenderer panelRenderer;
         private IPanelService service;
@@ -68,13 +76,24 @@ namespace GG.Unity.UserInterface.Samples
 
             Wire(root, "open-menu", () => Open(menuPanel));
             Wire(root, "show-message", () => Open(messagePanel));
-            Wire(root, "show-message-args", () => Open(messagePanel,
-                new MessageArgs($"This text was passed at runtime ({DateTime.Now:HH:mm:ss}).", "Runtime arguments")));
+            Wire(root, "show-message-args", () =>
+                Open(
+                    messagePanel,
+                    new MessageArgs(
+                        $"This text was passed at runtime ({DateTime.Now:HH:mm:ss}).",
+                        "Runtime arguments"
+                    )
+                )
+            );
             Wire(root, "ask-confirm", AskConfirm);
             Wire(root, "show-toast", () => Open(toastPanel, $"Toast #{++toastCount}"));
-            Wire(root, "back", () => Report(panelManager.CloseTopPanel()
-                ? "Back: consumed by the panel stack"
-                : "Back: nothing to close"));
+            Wire(root, "back", () =>
+                Report(
+                    panelManager.CloseTopPanel()
+                        ? "Back: consumed by the panel stack"
+                        : "Back: nothing to close"
+                )
+            );
             Wire(root, "close-all", () =>
             {
                 panelManager.CloseAllPanels();
@@ -92,10 +111,18 @@ namespace GG.Unity.UserInterface.Samples
             {
                 bool confirmed = await panelManager.OpenPanelAsync<bool>(
                     confirmPanel,
-                    new ConfirmArgs { Title = "Quit to title?", Message = "Unsaved progress will be lost.", ConfirmText = "Quit" },
-                    destroyCancellationToken);
+                    new ConfirmArgs
+                    {
+                        Title = "Quit to title?",
+                        Message = "Unsaved progress will be lost.",
+                        ConfirmText = "Quit",
+                    },
+                    destroyCancellationToken
+                );
 
-                Report(confirmed ? "Confirm dialog returned: true" : "Confirm dialog returned: false");
+                Report(
+                    confirmed ? "Confirm dialog returned: true" : "Confirm dialog returned: false"
+                );
             }
             catch (OperationCanceledException)
             {
@@ -114,10 +141,14 @@ namespace GG.Unity.UserInterface.Samples
         }
 
         private void OnPanelOpened(Panel panel) =>
-            Debug.Log($"[PanelSample] Opened '{panel.Definition.name}' on {panel.Definition.Layer} (open: {service.OpenPanels.Count})");
+            Debug.Log(
+                $"[PanelSample] Opened '{panel.Definition.name}' on {panel.Definition.Layer} (open: {service.OpenPanels.Count})"
+            );
 
         private void OnPanelClosed(Panel panel) =>
-            Debug.Log($"[PanelSample] Closed '{panel.Definition.name}' (open: {service.OpenPanels.Count})");
+            Debug.Log(
+                $"[PanelSample] Closed '{panel.Definition.name}' (open: {service.OpenPanels.Count})"
+            );
 
         private void Report(string message)
         {

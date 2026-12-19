@@ -8,7 +8,8 @@ namespace GG.Unity.UserInterface.Panels
         [SerializeField, FormerlySerializedAs("service")]
         private PanelManager manager;
 
-        [SerializeField] private PanelDefinition panelDefinition;
+        [SerializeField]
+        private PanelDefinition panelDefinition;
 
         private void Awake()
         {

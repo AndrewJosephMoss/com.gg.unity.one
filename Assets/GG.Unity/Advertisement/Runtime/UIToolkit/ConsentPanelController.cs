@@ -18,7 +18,8 @@ namespace GG.Unity.Advertisement.UIToolkit
         private Button privacyPolicy;
         private Panel panel;
 
-        public ConsentPanelController(ConsentPanelDefinition definition) => this.definition = definition;
+        public ConsentPanelController(ConsentPanelDefinition definition) =>
+            this.definition = definition;
 
         public void OnOpen(Panel panel)
         {
@@ -34,7 +35,10 @@ namespace GG.Unity.Advertisement.UIToolkit
 
             if (accept == null || decline == null)
             {
-                Debug.LogError($"Consent panel '{definition.name}' needs Buttons named 'accept' and 'decline'.", definition);
+                Debug.LogError(
+                    $"Consent panel '{definition.name}' needs Buttons named 'accept' and 'decline'.",
+                    definition
+                );
             }
 
             if (accept != null)

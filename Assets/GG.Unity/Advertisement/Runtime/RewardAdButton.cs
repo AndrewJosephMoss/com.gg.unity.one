@@ -31,19 +31,16 @@ namespace GG.Unity.Advertisement
         {
             get
             {
-                return string.Concat(attemptsBasePath, UnityEngine.Device.SystemInfo.deviceUniqueIdentifier);
+                return string.Concat(
+                    attemptsBasePath,
+                    UnityEngine.Device.SystemInfo.deviceUniqueIdentifier
+                );
             }
         }
         private int Attempts
         {
-            get
-            {
-                return PlayerPrefs.GetInt(AttemptsPath, 0);
-            }
-            set
-            {
-                PlayerPrefs.SetInt(AttemptsPath, value);
-            }
+            get { return PlayerPrefs.GetInt(AttemptsPath, 0); }
+            set { PlayerPrefs.SetInt(AttemptsPath, value); }
         }
 
         protected virtual void OnEnable()
@@ -116,7 +113,8 @@ namespace GG.Unity.Advertisement
 
         private bool TryShowAd()
         {
-            bool shown = AdsManager.Instance != null && AdsManager.Instance.RewardAds.ShowRewardAd(this);
+            bool shown =
+                AdsManager.Instance != null && AdsManager.Instance.RewardAds.ShowRewardAd(this);
             if (shown)
             {
                 CancelWait();

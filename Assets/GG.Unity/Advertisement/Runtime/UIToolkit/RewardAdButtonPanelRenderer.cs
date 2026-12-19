@@ -12,12 +12,16 @@ namespace GG.Unity.Advertisement.UIToolkit
         public event EventHandler<BindablePropertyChangedEventArgs> propertyChanged;
 
         [Tooltip("The 'name' attribute of the StatusButton in your UXML")]
-        [SerializeField] private string buttonName;
-        [SerializeField] private PanelRenderer panelRenderer;
+        [SerializeField]
+        private string buttonName;
+
+        [SerializeField]
+        private PanelRenderer panelRenderer;
 
         private StatusButton button;
 
         private ButtonStatus rewardButtonStatus;
+
         [CreateProperty]
         public ButtonStatus RewardButtonStatus
         {
@@ -58,16 +62,22 @@ namespace GG.Unity.Advertisement.UIToolkit
             button = root.Q<StatusButton>(buttonName);
             if (button == null)
             {
-                Debug.LogWarning($"StatusButton '{buttonName}' not found in {panelRenderer.name}", this);
+                Debug.LogWarning(
+                    $"StatusButton '{buttonName}' not found in {panelRenderer.name}",
+                    this
+                );
                 return;
             }
 
             button.dataSource = this;
-            button.SetBinding(StatusButton.StatusProperty, new DataBinding
-            {
-                dataSourcePath = new PropertyPath(nameof(RewardButtonStatus)),
-                bindingMode = BindingMode.ToTarget
-            });
+            button.SetBinding(
+                StatusButton.StatusProperty,
+                new DataBinding
+                {
+                    dataSourcePath = new PropertyPath(nameof(RewardButtonStatus)),
+                    bindingMode = BindingMode.ToTarget,
+                }
+            );
             button.clicked += ShowRewardAd;
         }
 

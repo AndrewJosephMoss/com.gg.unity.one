@@ -38,7 +38,7 @@ namespace Samples.Purchasing.AppleAppStore.RetrievingJwsRepresentation
         {
             var initialProductsToFetch = new List<ProductDefinition>
             {
-                new(goldProductId, goldType)
+                new(goldProductId, goldType),
             };
 
             m_StoreController.FetchProducts(initialProductsToFetch);

@@ -39,7 +39,7 @@ namespace Samples.Purchasing.Core.BuyingSubscription
         {
             var products = new List<ProductDefinition>
             {
-                new(subscriptionProductId, ProductType.Subscription)
+                new(subscriptionProductId, ProductType.Subscription),
             };
             m_StoreController.OnProductsFetched += OnProductsFetched;
             m_StoreController.OnProductsFetchFailed += OnProductsFetchFailed;
@@ -58,7 +58,9 @@ namespace Samples.Purchasing.Core.BuyingSubscription
 
         void CheckSubscription()
         {
-            var product = m_StoreController.GetProducts().FirstOrDefault(p => p.definition.id == subscriptionProductId);
+            var product = m_StoreController
+                .GetProducts()
+                .FirstOrDefault(p => p.definition.id == subscriptionProductId);
             m_StoreController.CheckEntitlement(product);
         }
 
@@ -68,7 +70,9 @@ namespace Samples.Purchasing.Core.BuyingSubscription
             FetchProducts();
         }
 
-        void OnStoreDisconnected(StoreConnectionFailureDescription storeConnectionFailureDescription)
+        void OnStoreDisconnected(
+            StoreConnectionFailureDescription storeConnectionFailureDescription
+        )
         {
             Debug.Log($"Store disconnected. Reason: {storeConnectionFailureDescription}");
             // Optionally, update UI

@@ -14,9 +14,14 @@ namespace GG.Unity.Advertisement
         public UnityEvent<AdvertisementInitialisation> InitialisationComplete;
         public UnityEvent<AdvertisementInitialisation> InitialisationFailed;
 
-        [SerializeField] private float baseRetryDelaySeconds = 2f;
-        [SerializeField] private float maxRetryDelaySeconds = 60f;
-        [SerializeField, Range(0f, 0.5f)] private float jitterFraction = 0.2f;
+        [SerializeField]
+        private float baseRetryDelaySeconds = 2f;
+
+        [SerializeField]
+        private float maxRetryDelaySeconds = 60f;
+
+        [SerializeField, Range(0f, 0.5f)]
+        private float jitterFraction = 0.2f;
 
         private BackOffTimer retryTimer;
         private bool isInitialising;
@@ -44,7 +49,8 @@ namespace GG.Unity.Advertisement
                 AttemptInitialise,
                 baseRetryDelaySeconds,
                 maxRetryDelaySeconds,
-                jitterFraction);
+                jitterFraction
+            );
 
             // Privacy flags must reach the SDK before its init call.
             ApplyConsent(consent);

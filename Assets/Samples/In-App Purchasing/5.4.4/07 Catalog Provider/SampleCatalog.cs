@@ -15,6 +15,5 @@ namespace Samples.Purchasing.Core.CatalogProvider
         {
             Products = products;
         }
-
     }
 }

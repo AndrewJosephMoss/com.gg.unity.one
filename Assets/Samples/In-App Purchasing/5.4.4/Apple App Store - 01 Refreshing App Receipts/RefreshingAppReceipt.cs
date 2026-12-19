@@ -72,7 +72,7 @@ namespace Samples.Purchasing.AppleAppStore.RefreshingAppReceipt
         {
             var initialProductsToFetch = new List<ProductDefinition>
             {
-                new ProductDefinition(noAdsProductId, ProductType.NonConsumable)
+                new ProductDefinition(noAdsProductId, ProductType.NonConsumable),
             };
 
             m_StoreController.FetchProducts(initialProductsToFetch);
@@ -80,7 +80,10 @@ namespace Samples.Purchasing.AppleAppStore.RefreshingAppReceipt
 
         public void Refresh()
         {
-            m_StoreController.AppleStoreExtendedPurchaseService?.RefreshAppReceipt(OnRefreshSuccess, OnRefreshFailure);
+            m_StoreController.AppleStoreExtendedPurchaseService?.RefreshAppReceipt(
+                OnRefreshSuccess,
+                OnRefreshFailure
+            );
         }
 
         void OnRefreshSuccess(string receipt)
@@ -112,16 +115,23 @@ namespace Samples.Purchasing.AppleAppStore.RefreshingAppReceipt
         {
             hasNoAdsText.text = hasNoAds ? "No ads will be shown" : "Ads will be shown";
         }
+
         void HasNoAds()
         {
-            m_StoreController.CheckEntitlement(m_StoreController.GetProducts().FirstOrDefault(product => product.definition.id == noAdsProductId));
+            m_StoreController.CheckEntitlement(
+                m_StoreController
+                    .GetProducts()
+                    .FirstOrDefault(product => product.definition.id == noAdsProductId)
+            );
         }
 
         void OnPurchaseFailed(FailedOrder failedOrder)
         {
-            Debug.Log($"Purchase failed - Product: '{failedOrder.CartOrdered.Items().FirstOrDefault()?.Product.definition.id}'," +
-                $" Purchase failure reason: {failedOrder.FailureReason}," +
-                $" Purchase failure details: {failedOrder.Details}");
+            Debug.Log(
+                $"Purchase failed - Product: '{failedOrder.CartOrdered.Items().FirstOrDefault()?.Product.definition.id}',"
+                    + $" Purchase failure reason: {failedOrder.FailureReason},"
+                    + $" Purchase failure details: {failedOrder.Details}"
+            );
             HasNoAds();
         }
     }

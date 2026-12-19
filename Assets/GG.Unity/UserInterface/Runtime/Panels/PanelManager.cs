@@ -13,9 +13,15 @@ namespace GG.Unity.UserInterface.Panels
     [DefaultExecutionOrder(-100)]
     public class PanelManager : MonoBehaviour
     {
-        [SerializeField] private PanelRenderer panelRenderer;
+        [SerializeField]
+        private PanelRenderer panelRenderer;
 
-        [SerializeField, Tooltip("Optional base styles for panel hosts, the modal backdrop and transitions (e.g. PanelSystem.uss).")]
+        [
+            SerializeField,
+            Tooltip(
+                "Optional base styles for panel hosts, the modal backdrop and transitions (e.g. PanelSystem.uss)."
+            )
+        ]
         private StyleSheet styleSheet;
 
         private PanelManagingService service;
@@ -71,8 +77,11 @@ namespace GG.Unity.UserInterface.Panels
             return service.Open(definition, args);
         }
 
-        public Task<T> OpenPanelAsync<T>(PanelDefinition definition, object args = null,
-            CancellationToken cancellationToken = default)
+        public Task<T> OpenPanelAsync<T>(
+            PanelDefinition definition,
+            object args = null,
+            CancellationToken cancellationToken = default
+        )
         {
             if (service == null)
             {

@@ -10,7 +10,7 @@ namespace GG.Unity.UserInterface.Panels
         Opening,
         Open,
         Closing,
-        Closed
+        Closed,
     }
 
     /// <summary>One open instance of a <see cref="PanelDefinition"/>.</summary>
@@ -24,8 +24,9 @@ namespace GG.Unity.UserInterface.Panels
 
         private readonly PanelManagingService owner;
         private readonly List<Button> closeButtons = new();
-        private readonly TaskCompletionSource<object> completion =
-            new(TaskCreationOptions.RunContinuationsAsynchronously);
+        private readonly TaskCompletionSource<object> completion = new(
+            TaskCreationOptions.RunContinuationsAsynchronously
+        );
 
         public PanelDefinition Definition { get; }
 
@@ -65,7 +66,7 @@ namespace GG.Unity.UserInterface.Panels
             if (definition.Modal)
             {
                 Root.AddToClassList(ModalClass);
-                Root.pickingMode = PickingMode.Position;  // swallows clicks on empty areas
+                Root.pickingMode = PickingMode.Position; // swallows clicks on empty areas
 
                 if (definition.CloseOnBackdropClick)
                 {
@@ -74,14 +75,15 @@ namespace GG.Unity.UserInterface.Panels
             }
             else
             {
-                Root.pickingMode = PickingMode.Ignore;    // children still receive input
+                Root.pickingMode = PickingMode.Ignore; // children still receive input
             }
 
-            Root.Query<Button>(className: CloseButtonClass).ForEach(button =>
-            {
-                button.clicked += OnCloseClicked;
-                closeButtons.Add(button);
-            });
+            Root.Query<Button>(className: CloseButtonClass)
+                .ForEach(button =>
+                {
+                    button.clicked += OnCloseClicked;
+                    closeButtons.Add(button);
+                });
         }
 
         public void Close(object result = null) => owner.Close(this, result);

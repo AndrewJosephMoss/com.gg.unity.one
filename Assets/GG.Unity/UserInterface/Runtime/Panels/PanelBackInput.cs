@@ -11,12 +11,18 @@ namespace GG.Unity.UserInterface.Panels
     /// </summary>
     public class PanelBackInput : MonoBehaviour
     {
-        [SerializeField] private PanelManager manager;
+        [SerializeField]
+        private PanelManager manager;
 
         [SerializeField, Tooltip("Typically UI/Cancel (Escape, gamepad B/East).")]
         private InputActionReference backAction;
 
-        [SerializeField, Tooltip("Invoked when Back was pressed but no panel consumed it, e.g. to open a pause menu.")]
+        [
+            SerializeField,
+            Tooltip(
+                "Invoked when Back was pressed but no panel consumed it, e.g. to open a pause menu."
+            )
+        ]
         private UnityEvent unhandledBack;
 
         private InputAction action;

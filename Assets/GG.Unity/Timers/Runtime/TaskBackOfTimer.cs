@@ -33,7 +33,8 @@ namespace GG.Unity.Timers
             float baseDelaySeconds = 2f,
             float maxDelaySeconds = 45f,
             float jitterFraction = 0.2f,
-            Func<TimeSpan, CancellationToken, Task> delay = null)
+            Func<TimeSpan, CancellationToken, Task> delay = null
+        )
         {
             this.onComplete = onComplete;
             this.baseDelaySeconds = baseDelaySeconds;

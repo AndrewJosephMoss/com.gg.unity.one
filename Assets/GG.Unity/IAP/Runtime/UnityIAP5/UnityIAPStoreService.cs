@@ -29,7 +29,9 @@ namespace GG.Unity.IAP
 
             if (connectionFailure != null)
             {
-                throw new InvalidOperationException("Store connection failed: " + connectionFailure);
+                throw new InvalidOperationException(
+                    "Store connection failed: " + connectionFailure
+                );
             }
         }
 

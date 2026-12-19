@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+
 namespace GG.Unity.Clickable
 {
     public interface IClickablesContext
@@ -12,4 +13,3 @@ namespace GG.Unity.Clickable
         void RemoveClickableFromContext(IClickable clickable);
     }
 }
-

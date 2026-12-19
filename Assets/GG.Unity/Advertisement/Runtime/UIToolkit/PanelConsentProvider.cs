@@ -11,10 +11,16 @@ namespace GG.Unity.Advertisement.UIToolkit
     /// </summary>
     public class PanelConsentProvider : ConsentProvider
     {
-        [SerializeField, Tooltip("Optional. If empty or destroyed (e.g. after a scene change), the PanelManager in the current scene is used.")]
+        [
+            SerializeField,
+            Tooltip(
+                "Optional. If empty or destroyed (e.g. after a scene change), the PanelManager in the current scene is used."
+            )
+        ]
         private PanelManager panelManager;
 
-        [SerializeField] private ConsentPanelDefinition consentPanel;
+        [SerializeField]
+        private ConsentPanelDefinition consentPanel;
 
         public override async Task<bool?> RequestConsentAsync(CancellationToken cancellationToken)
         {
@@ -25,11 +31,18 @@ namespace GG.Unity.Advertisement.UIToolkit
 
             if (panelManager == null || consentPanel == null)
             {
-                Debug.LogError($"{name}:{GetType().Name} needs a PanelManager in the scene and a ConsentPanelDefinition.", this);
+                Debug.LogError(
+                    $"{name}:{GetType().Name} needs a PanelManager in the scene and a ConsentPanelDefinition.",
+                    this
+                );
                 return null;
             }
 
-            object result = await panelManager.OpenPanelAsync<object>(consentPanel, null, cancellationToken);
+            object result = await panelManager.OpenPanelAsync<object>(
+                consentPanel,
+                null,
+                cancellationToken
+            );
             return result is bool choice ? choice : (bool?)null;
         }
     }

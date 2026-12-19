@@ -1,4 +1,5 @@
 using System;
+
 namespace Samples.Purchasing.AppleAppStore.FraudDetection
 {
     [Serializable]

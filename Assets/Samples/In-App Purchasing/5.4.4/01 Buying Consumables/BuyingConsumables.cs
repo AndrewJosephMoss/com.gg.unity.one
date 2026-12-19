@@ -53,7 +53,7 @@ namespace Samples.Purchasing.Legacy.Core.BuyingConsumables
             var initialProductsToFetch = new List<ProductDefinition>
             {
                 new(goldProductId, ProductType.Consumable),
-                new(diamondProductId, ProductType.Consumable)
+                new(diamondProductId, ProductType.Consumable),
             };
 
             m_StoreController.FetchProducts(initialProductsToFetch);
@@ -77,9 +77,11 @@ namespace Samples.Purchasing.Legacy.Core.BuyingConsumables
                 Debug.Log("Could not find product in failed order.");
             }
 
-            Debug.Log($"Purchase failed - Product: '{product?.definition.id}'," +
-                      $"PurchaseFailureReason: {order.FailureReason.ToString()},"
-                      + $"Purchase Failure Details: {order.Details}");
+            Debug.Log(
+                $"Purchase failed - Product: '{product?.definition.id}',"
+                    + $"PurchaseFailureReason: {order.FailureReason.ToString()},"
+                    + $"Purchase Failure Details: {order.Details}"
+            );
         }
 
         void OnPurchasePending(PendingOrder order)
@@ -141,9 +143,11 @@ namespace Samples.Purchasing.Legacy.Core.BuyingConsumables
                 Debug.Log("Could not find product in failed confirmation.");
             }
 
-            Debug.Log($"Confirmation failed - Product: '{product?.definition.id}'," +
-                      $"PurchaseFailureReason: {order.FailureReason.ToString()},"
-                      + $"Confirmation Failure Details: {order.Details}");
+            Debug.Log(
+                $"Confirmation failed - Product: '{product?.definition.id}',"
+                    + $"PurchaseFailureReason: {order.FailureReason.ToString()},"
+                    + $"Confirmation Failure Details: {order.Details}"
+            );
         }
 
         Product GetFirstProductInOrder(Order order)
@@ -172,7 +176,9 @@ namespace Samples.Purchasing.Legacy.Core.BuyingConsumables
 
         void OnProductsFetchedFailed(ProductFetchFailed failure)
         {
-            Debug.Log($"Products fetch failed for {failure.FailedFetchProducts.Count} products: {failure.FailureReason}");
+            Debug.Log(
+                $"Products fetch failed for {failure.FailedFetchProducts.Count} products: {failure.FailureReason}"
+            );
         }
 
         void AddGold()

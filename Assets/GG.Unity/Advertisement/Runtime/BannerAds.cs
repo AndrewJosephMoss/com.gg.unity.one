@@ -7,12 +7,17 @@ namespace GG.Unity.Advertisement
     [DefaultExecutionOrder(-50)]
     public abstract class BannerAds : MonoBehaviour
     {
-        public enum Placement { Top, Bottom };
+        public enum Placement
+        {
+            Top,
+            Bottom,
+        };
 
         public static BannerAds Instance = null;
 
         private HashSet<BannerAdOpportunity> TopOpportunities = new HashSet<BannerAdOpportunity>();
-        private HashSet<BannerAdOpportunity> BottomOpportunities = new HashSet<BannerAdOpportunity>();
+        private HashSet<BannerAdOpportunity> BottomOpportunities =
+            new HashSet<BannerAdOpportunity>();
 
         void Awake()
         {

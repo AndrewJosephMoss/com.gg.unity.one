@@ -1,0 +1,3 @@
+dotnet csharpier format Assets/
+
+dotnet format com.gg.unity.one.slnx --include Assets/

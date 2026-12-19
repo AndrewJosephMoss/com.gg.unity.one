@@ -25,7 +25,10 @@ namespace GG.Unity.UserInterface.Panels.Editor
 
             if (!Application.isPlaying)
             {
-                EditorGUILayout.HelpBox("Enter Play mode to open panels. The PanelManager is created at runtime.", MessageType.Info);
+                EditorGUILayout.HelpBox(
+                    "Enter Play mode to open panels. The PanelManager is created at runtime.",
+                    MessageType.Info
+                );
             }
         }
     }

@@ -16,7 +16,8 @@ namespace GG.Unity.UserInterface.Panels
     {
         private readonly ConfirmPanelDefinition definition;
 
-        public ConfirmPanelController(ConfirmPanelDefinition definition) => this.definition = definition;
+        public ConfirmPanelController(ConfirmPanelDefinition definition) =>
+            this.definition = definition;
 
         public void OnOpen(Panel panel)
         {
@@ -51,7 +52,9 @@ namespace GG.Unity.UserInterface.Panels
             }
 
             label.text = text ?? string.Empty;
-            label.style.display = string.IsNullOrEmpty(text) ? DisplayStyle.None : DisplayStyle.Flex;
+            label.style.display = string.IsNullOrEmpty(text)
+                ? DisplayStyle.None
+                : DisplayStyle.Flex;
         }
     }
 }
