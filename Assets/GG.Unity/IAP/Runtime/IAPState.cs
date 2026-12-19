@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Threading.Tasks;
 
 namespace GG.Unity.IAP
 {
@@ -11,7 +10,7 @@ namespace GG.Unity.IAP
         Ready
     }
 
-    public enum IAPProductKind
+    public enum IAPProductType
     {
         Consumable,
         NonConsumable,
@@ -29,11 +28,17 @@ namespace GG.Unity.IAP
         Busy
     }
 
+    public enum FetchStatus
+    {
+        Success,
+        Failed
+    }
+
     /// <summary>Immutable snapshot of a store product. Safe to cache and bind to UI.</summary>
     public sealed class ProductInfo
     {
         public string Id { get; }
-        public IAPProductKind Kind { get; }
+        public IAPProductType Kind { get; }
         public string Title { get; }
         public string Description { get; }
         public string LocalisedPrice { get; }
@@ -43,7 +48,7 @@ namespace GG.Unity.IAP
 
         public ProductInfo(
             string id,
-            IAPProductKind kind,
+            IAPProductType kind,
             string title,
             string description,
             string localisedPrice,
@@ -65,65 +70,58 @@ namespace GG.Unity.IAP
     public readonly struct PurchaseResult
     {
         public PurchaseStatus Status { get; }
-        public string ProductId { get; }
+        public IEnumerable<string> ProductIds { get; }
         public string TransactionId { get; }
         public string Error { get; }
 
         public bool IsSuccess => Status == PurchaseStatus.Success;
 
-        public PurchaseResult(PurchaseStatus status, string productId, string transactionId = null, string error = null)
+        public PurchaseResult(
+            PurchaseStatus status, 
+            IEnumerable<string> productIds, 
+            string transactionId = null, 
+            string error = null)
         {
             Status = status;
-            ProductId = productId;
+            ProductIds = productIds;
             TransactionId = transactionId;
             Error = error;
+        }
+
+        public static PurchaseResult FromSingleId(
+            PurchaseStatus status, 
+            string productId, 
+            string transactionId = null, 
+            string error = null)
+        {
+            return new PurchaseResult(
+                status,
+                new List<string>(){productId},
+                transactionId,
+                error);
         }
 
         public override string ToString() =>
-            $"{Status} (product: {ProductId}, txn: {TransactionId ?? "-"}{(Error != null ? ", error: " + Error : string.Empty)})";
+            $"{Status} (products: {string.Join(",", ProductIds)}, txn: {TransactionId ?? "-"}{(Error != null ? ", error: " + Error : string.Empty)})";
     }
 
-    public readonly struct RestoreResult
+    public readonly struct FetchResult
     {
-        public bool Success { get; }
+        public FetchStatus Status { get; }
         public string Error { get; }
+        public IReadOnlyList<string> OwnedProducts { get; }
+        public IReadOnlyList<string> DeferredProducts { get; }
 
-        public RestoreResult(bool success, string error)
+        public FetchResult(
+            FetchStatus status, 
+            string error = null,
+            IReadOnlyList<string> ownedProducts = null,
+            IReadOnlyList<string> deferredProducts = null)
         {
-            Success = success;
+            Status = status;
             Error = error;
+            OwnedProducts = ownedProducts;
+            DeferredProducts = deferredProducts;
         }
     }
-
-    /// <summary>
-    /// Describes a paid order that is waiting for the game to deliver it.
-    /// </summary>
-    public sealed class PurchaseContext
-    {
-        public IReadOnlyList<string> ProductIds { get; }
-        public string TransactionId { get; }
-        public string Receipt { get; }
-
-        /// <summary>
-        /// True when this order answers a PurchaseAsync call made in this session.
-        /// False for restored, interrupted, deferred-then-approved, or externally made purchases.
-        /// </summary>
-        public bool IsUserInitiated { get; }
-
-        public PurchaseContext(IReadOnlyList<string> productIds, string transactionId, string receipt, bool isUserInitiated)
-        {
-            ProductIds = productIds;
-            TransactionId = transactionId;
-            Receipt = receipt;
-            IsUserInitiated = isUserInitiated;
-        }
-    }
-
-    /// <summary>
-    /// Grant the entitlement and PERSIST it, then return true. Returning true makes the wrapper
-    /// confirm the purchase with the store. Return false (or throw) to leave it unconfirmed so
-    /// Unity IAP re-delivers it later.
-    /// Must be idempotent: the same transaction can be delivered more than once.
-    /// </summary>
-    public delegate Task<bool> PurchaseGrantHandler(PurchaseContext context);
 }

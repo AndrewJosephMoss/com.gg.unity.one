@@ -8,12 +8,12 @@ namespace GG.Unity.IAP
     public sealed class IAPCatalogConfig : ScriptableObject
     {
         [Serializable]
-        public sealed class Entry
+        public sealed class Product
         {
             [Tooltip("Cross-store product id your game code uses.")]
             public string id;
 
-            public IAPProductKind kind;
+            public IAPProductType type;
 
             [Tooltip("Optional. Leave empty to use 'id' on Google Play.")]
             public string googlePlayId;
@@ -22,9 +22,9 @@ namespace GG.Unity.IAP
             public string appleAppStoreId;
         }
 
-        [SerializeField] private List<Entry> products = new List<Entry>();
+        [SerializeField] private List<Product> products = new List<Product>();
 
-        public IReadOnlyList<Entry> Products => products;
+        public IReadOnlyList<Product> Products => products;
 
 #if UNITY_EDITOR
         private void OnValidate()
