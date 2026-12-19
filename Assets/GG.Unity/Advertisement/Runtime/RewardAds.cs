@@ -1,5 +1,5 @@
-using GG.Unity.Timers;
 using System;
+using GG.Unity.Timers;
 using UnityEngine;
 
 namespace GG.Unity.Advertisement
@@ -31,7 +31,9 @@ namespace GG.Unity.Advertisement
         public void InitialiseRewardAds()
         {
             if (isInitialised)
+            {
                 return;
+            }
 
             isInitialised = true;
 
@@ -49,7 +51,9 @@ namespace GG.Unity.Advertisement
         public void LoadRewardAd()
         {
             if (!isInitialised || isLoading || IsReady)
+            {
                 return;
+            }
 
             // An explicit load supersedes any pending scheduled retry.
             loadRetryTimer.Cancel();
@@ -65,7 +69,9 @@ namespace GG.Unity.Advertisement
         public bool ShowRewardAd(object requester)
         {
             if (!isInitialised)
+            {
                 return false;
+            }
 
             if (IsReady)
             {
@@ -134,7 +140,9 @@ namespace GG.Unity.Advertisement
         private static void SafeInvoke(Action handlers)
         {
             if (handlers == null)
+            {
                 return;
+            }
 
             foreach (Delegate handler in handlers.GetInvocationList())
             {
@@ -146,7 +154,9 @@ namespace GG.Unity.Advertisement
         private static void SafeInvoke(Action<object> handlers, object requester)
         {
             if (handlers == null)
+            {
                 return;
+            }
 
             foreach (Delegate handler in handlers.GetInvocationList())
             {
@@ -159,7 +169,9 @@ namespace GG.Unity.Advertisement
         {
             loadRetryTimer?.Cancel();
             if (isInitialised)
+            {
                 DisposeProvider();
+            }
 
             activeRequester = null;
             AdLoaded = null;

@@ -19,7 +19,9 @@ namespace GG.Unity.Advertisement.UIToolkit
         public override async Task<bool?> RequestConsentAsync(CancellationToken cancellationToken)
         {
             if (panelManager == null)
+            {
                 panelManager = FindAnyObjectByType<PanelManager>();
+            }
 
             if (panelManager == null || consentPanel == null)
             {

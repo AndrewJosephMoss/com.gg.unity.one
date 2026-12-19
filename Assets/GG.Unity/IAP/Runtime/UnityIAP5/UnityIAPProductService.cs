@@ -44,12 +44,16 @@ namespace GG.Unity.IAP
 
             var finished = await Task.WhenAny(productFetchTcs.Task,
                 Task.Delay(TimeSpan.FromMilliseconds(timeoutMilliseconds)));
-            
+
             if (finished != productFetchTcs.Task)
+            {
                 throw new TimeoutException(string.Format(TimeoutErrorFormat, timeoutMilliseconds));
+            }
 
             if (!productFetchTcs.Task.Result)
+            {
                 throw new InvalidOperationException(string.Format(ProductFetchErrorFormat, productFetchError));
+            }
         }
 
         private void HandleProductsFetchFailed(ProductFetchFailed failed)
@@ -67,18 +71,22 @@ namespace GG.Unity.IAP
                 .Where(p => p != null)
                 .Where(p => !string.IsNullOrWhiteSpace(p.id) && !present.Contains(p.id))
                 .Select(p => p.id);
-            
-            if (missing.Count() > 0)
-                IAPLog.Warn(string.Format(ProductsMissingWarningFormat, 
-                missing.Count(), string.Join(", ", missing)));
 
-                productFetchTcs.TrySetResult(true);
+            if (missing.Count() > 0)
+            {
+                IAPLog.Warn(string.Format(ProductsMissingWarningFormat,
+                missing.Count(), string.Join(", ", missing)));
+            }
+
+            productFetchTcs.TrySetResult(true);
         }
 
         public bool VerifyProductExists(string productId)
         {
             if (productService == null)
+            {
                 throw new InvalidOperationException(NoProductServiceError);
+            }
 
             return productService?
                 .GetProducts()?
@@ -112,16 +120,16 @@ namespace GG.Unity.IAP
             productService.OnProductsFetched -= HandleProductsFetched;
             productService.OnProductsFetchFailed -= HandleProductsFetchFailed;
         }
-        
+
         private static IAPProductType ToIapProductType(ProductType type)
         {
             switch (type)
             {
-                case ProductType.NonConsumable: 
+                case ProductType.NonConsumable:
                     return IAPProductType.NonConsumable;
-                case ProductType.Subscription: 
+                case ProductType.Subscription:
                     return IAPProductType.Subscription;
-                default: 
+                default:
                     return IAPProductType.Consumable;
             }
         }

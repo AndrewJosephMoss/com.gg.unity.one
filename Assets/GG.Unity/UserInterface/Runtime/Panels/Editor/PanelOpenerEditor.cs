@@ -17,12 +17,16 @@ namespace GG.Unity.UserInterface.Panels.Editor
                 if (GUILayout.Button("Open Panel"))
                 {
                     foreach (var t in targets)
+                    {
                         ((PanelOpener)t).OpenPanel();
+                    }
                 }
             }
 
             if (!Application.isPlaying)
+            {
                 EditorGUILayout.HelpBox("Enter Play mode to open panels. The PanelManager is created at runtime.", MessageType.Info);
+            }
         }
     }
 }

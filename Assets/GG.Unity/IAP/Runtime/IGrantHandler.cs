@@ -15,7 +15,7 @@ namespace GG.Unity.IAP
         public string Error { get; private set; }
 
         private GrantResult(
-            string productId, 
+            string productId,
             GrantStatus status,
             string error = null)
         {
@@ -25,7 +25,7 @@ namespace GG.Unity.IAP
         }
 
         public static GrantResult From(
-            string productId, 
+            string productId,
             GrantStatus status,
             string error = null)
         {

@@ -49,7 +49,9 @@ namespace GG.Unity.UserInterface.Samples
             Debug.Log("[Menu] Save started");
 
             if (!await Delay(definition.SaveDuration))
+            {
                 return;
+            }
 
             model.SaveStatus = ButtonStatus.None;
             model.SaveText = "Save";
@@ -64,7 +66,9 @@ namespace GG.Unity.UserInterface.Samples
             Debug.Log("[Menu] Sync started");
 
             if (!await Delay(definition.SyncDuration))
+            {
                 return;
+            }
 
             model.SyncStatus = ButtonStatus.None;
             model.SyncText = "Sync to cloud";
@@ -96,7 +100,9 @@ namespace GG.Unity.UserInterface.Samples
 
                 Debug.Log(confirmed ? "[Menu] Save deleted" : "[Menu] Delete cancelled");
                 if (confirmed)
+                {
                     ShowToast("Save deleted");
+                }
             }
             catch (OperationCanceledException)
             {
@@ -107,7 +113,9 @@ namespace GG.Unity.UserInterface.Samples
         private void ShowToast(string text)
         {
             if (definition.ToastPanel != null && panel.IsOpen)
+            {
                 panel.Service.Open(definition.ToastPanel, text);
+            }
         }
 
         private async Awaitable<bool> Delay(float seconds)

@@ -1,4 +1,3 @@
-using GG.Unity.UserInterface.Panels;
 using UnityEngine;
 
 namespace GG.Unity.UserInterface.Panels

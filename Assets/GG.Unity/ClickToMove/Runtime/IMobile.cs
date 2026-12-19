@@ -1,5 +1,5 @@
 using UnityEngine;
-   
+
 namespace GG.Unity.ClickToMove
 {
     public interface IMobile

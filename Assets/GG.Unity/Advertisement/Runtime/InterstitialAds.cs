@@ -1,6 +1,6 @@
+using System;
 using GG.Unity.Timers;
 using UnityEngine;
-using System;
 
 namespace GG.Unity.Advertisement
 {
@@ -22,7 +22,9 @@ namespace GG.Unity.Advertisement
         public void InitialiseInterstitialAds()
         {
             if (isInitialised)
+            {
                 return;
+            }
 
             isInitialised = true;
 
@@ -40,7 +42,9 @@ namespace GG.Unity.Advertisement
         public void LoadInterstitialAd()
         {
             if (!isInitialised || isLoading || IsReady)
+            {
                 return;
+            }
 
             // An explicit load supersedes any pending scheduled retry.
             loadRetryTimer.Cancel();
@@ -52,12 +56,18 @@ namespace GG.Unity.Advertisement
         public void ShowInterstitialAd()
         {
             if (!isInitialised)
+            {
                 return;
+            }
 
             if (IsReady)
+            {
                 ShowAd();
+            }
             else if (!isLoading && !loadRetryTimer.IsPending)
+            {
                 LoadInterstitialAd();
+            }
         }
 
         protected abstract void InitialiseProvider();
@@ -95,7 +105,9 @@ namespace GG.Unity.Advertisement
         private static void SafeInvoke(Action handlers)
         {
             if (handlers == null)
+            {
                 return;
+            }
 
             foreach (Delegate handler in handlers.GetInvocationList())
             {
@@ -115,7 +127,9 @@ namespace GG.Unity.Advertisement
         {
             loadRetryTimer?.Cancel();
             if (isInitialised)
+            {
                 DisposeProvider();
+            }
         }
     }
 }

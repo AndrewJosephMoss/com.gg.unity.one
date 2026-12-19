@@ -62,7 +62,9 @@ namespace GG.Unity.Advertisement
         private void AttemptInitialise()
         {
             if (IsInitialised || isInitialising)
+            {
                 return;
+            }
 
             isInitialising = true;
             Initialise();
@@ -104,7 +106,9 @@ namespace GG.Unity.Advertisement
         {
             retryTimer?.Cancel();
             if (HasStarted)
+            {
                 DisposeProvider();
+            }
         }
     }
 }

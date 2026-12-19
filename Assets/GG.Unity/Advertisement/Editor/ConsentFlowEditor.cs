@@ -29,14 +29,18 @@ namespace GG.Unity.Advertisement.Editor
             DrawStoredState();
 
             if (Application.isPlaying)
+            {
                 DrawRuntimeState((ConsentFlow)target);
+            }
 
             EditorGUILayout.Space();
             DrawButtons((ConsentFlow)target);
 
             // Keep the runtime readout live while the flow is running.
             if (Application.isPlaying)
+            {
                 Repaint();
+            }
         }
 
         private void DrawStoredState()
@@ -100,13 +104,19 @@ namespace GG.Unity.Advertisement.Editor
                 }
 
                 if (GUILayout.Button("Change consent (as from a settings screen)"))
+                {
                     flow.ChangeConsent();
+                }
             }
 
             if (!Application.isPlaying)
+            {
                 EditorGUILayout.HelpBox("Enter Play mode to restart the flow or change consent.", MessageType.None);
+            }
             else if (flow.IsBusy)
+            {
                 EditorGUILayout.HelpBox("The consent flow is waiting for the player.", MessageType.None);
+            }
         }
     }
 }

@@ -60,7 +60,9 @@ namespace GG.Unity.Advertisement
         private void AttachToRewardAdEvents()
         {
             if (AdsManager.Instance == null)
+            {
                 return;
+            }
 
             AdsManager.Instance.RewardAds.AdLoaded += OnAdLoaded;
             AdsManager.Instance.RewardAds.ShowFailed += OnAdShowFailed;
@@ -71,7 +73,9 @@ namespace GG.Unity.Advertisement
         private void DetachFromRewardAdEvents()
         {
             if (AdsManager.Instance == null)
+            {
                 return;
+            }
 
             AdsManager.Instance.RewardAds.AdLoaded -= OnAdLoaded;
             AdsManager.Instance.RewardAds.ShowFailed -= OnAdShowFailed;
@@ -89,7 +93,9 @@ namespace GG.Unity.Advertisement
             Debug.Log($"{name}:{GetType()}: ShowRewardAD - IsWaitingForAd:{IsWaitingForAd}");
 
             if (AdsManager.Instance == null || IsWaitingForAd)
+            {
                 return;
+            }
 
             if (!IsInternetReachable())
             {
@@ -101,7 +107,9 @@ namespace GG.Unity.Advertisement
             SetAdLoadingState(true);
 
             if (TryShowAd())
+            {
                 return;
+            }
 
             waitTimeoutCoroutine = StartCoroutine(WaitForAdOrTimeout());
         }
@@ -124,7 +132,9 @@ namespace GG.Unity.Advertisement
             waitTimeoutCoroutine = null;
 
             if (!IsWaitingForAd)
+            {
                 yield break;
+            }
 
             HandleAdUnavailable();
         }
@@ -172,7 +182,9 @@ namespace GG.Unity.Advertisement
         {
             Debug.Log($"{name}:{GetType()}:OnAdLoaded");
             if (!IsWaitingForAd)
+            {
                 return;
+            }
 
             // If this returns false we hit a rare race (became unready again between events).
             TryShowAd();
@@ -182,7 +194,9 @@ namespace GG.Unity.Advertisement
         {
             Debug.Log($"{name}:{GetType()}:OnAdShowFailed");
             if (!IsMine(requester))
+            {
                 return;
+            }
 
             HandleAdUnavailable();
         }
@@ -191,7 +205,9 @@ namespace GG.Unity.Advertisement
         {
             Debug.Log($"{name}:{GetType()}:OnAdRewarded");
             if (!IsMine(requester))
+            {
                 return;
+            }
 
             CancelWait();
             RewardGranted?.Invoke();
@@ -201,7 +217,9 @@ namespace GG.Unity.Advertisement
         {
             Debug.Log($"{name}:{GetType()}:OnAdClosed");
             if (!IsMine(requester))
+            {
                 return;
+            }
 
             CancelWait();
             SetAdLoadingState(false);
@@ -210,7 +228,9 @@ namespace GG.Unity.Advertisement
         private void ResetAttemptsIfNeeded()
         {
             if (Attempts != 0)
+            {
                 Attempts = 0;
+            }
         }
     }
 }

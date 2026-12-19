@@ -42,9 +42,13 @@ namespace GG.Unity.UserInterface.Samples
         private void UpdateSpin()
         {
             if (Status == ButtonStatus.Loading && panel != null)
+            {
                 spin.Resume();
+            }
             else
+            {
                 spin.Pause();
+            }
         }
 
         private void Rotate(TimerState timer)

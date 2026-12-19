@@ -10,13 +10,13 @@ namespace GG.Unity.Clickable
 
         public bool HasSelection => contextClickables.Count > 0;
 
-        public void AddClickableToContext (IClickable clickable)
+        public void AddClickableToContext(IClickable clickable)
         {
             Debug.Log($"Added to clickables context {clickable}");
             contextClickables.Add(clickable);
         }
 
-        public void RemoveClickableFromContext (IClickable clickable)
+        public void RemoveClickableFromContext(IClickable clickable)
         {
             Debug.Log($"Removed from clickables context {clickable}");
             contextClickables.Remove(clickable);

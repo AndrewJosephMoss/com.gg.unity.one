@@ -20,12 +20,16 @@ namespace GG.Unity.UserInterface.Samples
         {
             var label = panel.Root.Q<Label>("text");
             if (label != null)
+            {
                 label.text = panel.Args as string ?? definition.DefaultText;
+            }
 
             // Stack visible toasts upwards instead of drawing them on top of each other.
             var toast = panel.Root.Q("toast");
             if (toast != null && panel.Root.parent != null)
+            {
                 toast.style.bottom = BaseOffset + StackOffset * panel.Root.parent.IndexOf(panel.Root);
+            }
 
             AutoClose(panel);
         }

@@ -25,7 +25,9 @@ namespace GG.Unity.Advertisement
             {
                 string stored = PlayerPrefs.GetString(LastAdShowTimeKeyForDevice, null);
                 if (string.IsNullOrEmpty(stored) || !long.TryParse(stored, out long ticks))
+                {
                     return DateTime.MinValue;
+                }
 
                 return new DateTime(ticks, DateTimeKind.Utc);
             }
@@ -48,13 +50,17 @@ namespace GG.Unity.Advertisement
         private void OnEnable()
         {
             if (interstitialAds != null)
+            {
                 interstitialAds.AdDisplayed += OnAdDisplayed;
+            }
         }
 
         private void OnDisable()
         {
             if (interstitialAds != null)
+            {
                 interstitialAds.AdDisplayed -= OnAdDisplayed;
+            }
         }
 
         private void OnAdDisplayed()
@@ -71,7 +77,9 @@ namespace GG.Unity.Advertisement
             }
 
             if (!overrideMinWaitTime && !MinTimeHasPassed)
+            {
                 return;
+            }
 
             interstitialAds.ShowInterstitialAd();
         }

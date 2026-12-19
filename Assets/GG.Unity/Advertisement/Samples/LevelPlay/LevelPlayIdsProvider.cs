@@ -4,7 +4,7 @@ using UnityEngine;
 namespace GG.Unity.Advertisement.LevelPlay
 {
     [CreateAssetMenu(fileName = "LevelPlayIdsProvider", menuName = "GG.Unity/Advertisement/LevelPlay/LevelPlayIdsProvider")]
-    public class LevelPlayIdsProvider : ScriptableObject, 
+    public class LevelPlayIdsProvider : ScriptableObject,
         ILevelPlayAppIdProvider, ILevelPlayBannerAdUnitIdProvider, ILevelPlayInterstitialAdUnitIdProvider, ILevelPlayRewardedAdUnitIdProvider
     {
 #if UNITY_ANDROID

@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace GG.Unity.Advertisement
 {
-    public class BannerAdOpportunity: MonoBehaviour
+    public class BannerAdOpportunity : MonoBehaviour
     {
         [SerializeField]
         private BannerAds.Placement[] placements;

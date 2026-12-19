@@ -5,8 +5,8 @@ namespace GG.Unity.IAP
 {
     public interface IIAPProductService
     {
-       IReadOnlyList<ProductInfo> Products { get; }
+        IReadOnlyList<ProductInfo> Products { get; }
 
-       Task FetchProductsAsync(float timeoutMilliseconds);
+        Task FetchProductsAsync(float timeoutMilliseconds);
     }
 }

@@ -1,6 +1,5 @@
 using System.Threading;
 using System.Threading.Tasks;
-using UnityEngine;
 #if UNITY_IOS && !UNITY_EDITOR && GG_IOS_ATT
 using Unity.Advertisement.IosSupport;
 #endif

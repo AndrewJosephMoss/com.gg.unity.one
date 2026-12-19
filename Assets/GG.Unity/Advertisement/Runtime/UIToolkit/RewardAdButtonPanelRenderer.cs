@@ -25,7 +25,10 @@ namespace GG.Unity.Advertisement.UIToolkit
             private set
             {
                 if (value == rewardButtonStatus)
+                {
                     return;
+                }
+
                 rewardButtonStatus = value;
                 Notify(nameof(RewardButtonStatus));
             }
@@ -37,7 +40,9 @@ namespace GG.Unity.Advertisement.UIToolkit
         {
             Unbind();
             if (panelRenderer != null)
+            {
                 panelRenderer.UnregisterUIReloadCallback(OnUIReload);
+            }
         }
 
         protected override void OnDisable()
@@ -69,7 +74,9 @@ namespace GG.Unity.Advertisement.UIToolkit
         private void Unbind()
         {
             if (button == null)
+            {
                 return;
+            }
 
             button.clicked -= ShowRewardAd;
             button.ClearBinding(StatusButton.StatusProperty);
@@ -86,7 +93,9 @@ namespace GG.Unity.Advertisement.UIToolkit
         private void OnValidate()
         {
             if (panelRenderer == null && TryGetComponent<PanelRenderer>(out var renderer))
+            {
                 panelRenderer = renderer;
+            }
         }
     }
 }

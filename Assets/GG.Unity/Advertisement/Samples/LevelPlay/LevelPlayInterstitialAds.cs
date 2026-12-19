@@ -39,7 +39,9 @@ namespace GG.Unity.Advertisement.LevelPlay
         protected override void DisposeProvider()
         {
             if (interstitialAd == null)
+            {
                 return;
+            }
 
             interstitialAd.OnAdLoaded -= HandleAdLoaded;
             interstitialAd.OnAdLoadFailed -= HandleAdLoadFailed;

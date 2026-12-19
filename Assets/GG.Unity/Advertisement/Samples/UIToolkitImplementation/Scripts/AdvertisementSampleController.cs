@@ -1,7 +1,6 @@
 using System;
 using GG.Unity.UserInterface.Panels;
 using UnityEngine;
-using UnityEngine.Scripting;
 using UnityEngine.UIElements;
 
 namespace GG.Unity.Advertisement.Samples
@@ -29,7 +28,9 @@ namespace GG.Unity.Advertisement.Samples
         {
             panelRenderer = GetComponent<PanelRenderer>();
             if (panelManager == null)
+            {
                 TryGetComponent(out panelManager);
+            }
         }
 
         private void OnEnable()
@@ -58,7 +59,10 @@ namespace GG.Unity.Advertisement.Samples
         private void OnDestroy()
         {
             if (service == null)
+            {
                 return;
+            }
+
             service.PanelOpened -= OnPanelOpened;
             service.PanelClosed -= OnPanelClosed;
         }

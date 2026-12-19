@@ -13,12 +13,14 @@ namespace GG.Unity.Advertisement
         private void Awake()
         {
             if (declareOnAwake)
+            {
                 DeclareInterstitialAdOpportunity();
+            }
         }
 
         public void DeclareInterstitialAdOpportunity()
         {
             AdsManager.Instance?.InterstitialAdsController.DeclareInterstitialAdOpportunity(overrideMinWaitTime);
-        } 
+        }
     }
 }

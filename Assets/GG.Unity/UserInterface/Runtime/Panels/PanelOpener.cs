@@ -13,7 +13,9 @@ namespace GG.Unity.UserInterface.Panels
         private void Awake()
         {
             if (manager == null)
+            {
                 manager = GetComponentInParent<PanelManager>(true);
+            }
         }
 
         public void OpenPanel() => OpenPanel(panelDefinition);
@@ -32,15 +34,24 @@ namespace GG.Unity.UserInterface.Panels
         private void OnValidate()
         {
             if (UnityEditor.PrefabUtility.IsPartOfPrefabAsset(this))
+            {
                 return;
+            }
+
             if (UnityEditor.SceneManagement.PrefabStageUtility.GetPrefabStage(gameObject) != null)
+            {
                 return;
+            }
 
             if (manager == null)
+            {
                 manager = GetComponentInParent<PanelManager>(true);
+            }
 
             if (manager == null)
+            {
                 Debug.LogWarning($"{name}: no PanelManager assigned or found in parents.", this);
+            }
         }
 #endif
     }

@@ -33,7 +33,9 @@ namespace GG.Unity.Advertisement.UIToolkit
             privacyPolicy = root.Q<Button>("privacy-policy");
 
             if (accept == null || decline == null)
+            {
                 Debug.LogError($"Consent panel '{definition.name}' needs Buttons named 'accept' and 'decline'.", definition);
+            }
 
             if (accept != null)
             {
@@ -51,15 +53,29 @@ namespace GG.Unity.Advertisement.UIToolkit
                 Override(privacyPolicy, definition.PrivacyPolicyText);
                 privacyPolicy.style.display = hasUrl ? DisplayStyle.Flex : DisplayStyle.None;
                 if (hasUrl)
+                {
                     privacyPolicy.clicked += OnPrivacyPolicy;
+                }
             }
         }
 
         public void OnClose(Panel panel)
         {
-            if (accept != null) accept.clicked -= OnAccept;
-            if (decline != null) decline.clicked -= OnDecline;
-            if (privacyPolicy != null) privacyPolicy.clicked -= OnPrivacyPolicy;
+            if (accept != null)
+            {
+                accept.clicked -= OnAccept;
+            }
+
+            if (decline != null)
+            {
+                decline.clicked -= OnDecline;
+            }
+
+            if (privacyPolicy != null)
+            {
+                privacyPolicy.clicked -= OnPrivacyPolicy;
+            }
+
             this.panel = null;
         }
 
@@ -73,7 +89,9 @@ namespace GG.Unity.Advertisement.UIToolkit
         private static void Override(TextElement element, string text)
         {
             if (element != null && !string.IsNullOrEmpty(text))
+            {
                 element.text = text;
+            }
         }
     }
 }

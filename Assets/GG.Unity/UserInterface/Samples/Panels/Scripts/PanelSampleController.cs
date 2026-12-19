@@ -29,7 +29,9 @@ namespace GG.Unity.UserInterface.Samples
         {
             panelRenderer = GetComponent<PanelRenderer>();
             if (panelManager == null)
+            {
                 TryGetComponent(out panelManager);
+            }
         }
 
         private void OnEnable() => panelRenderer.RegisterUIReloadCallback(OnUIReload);
@@ -52,7 +54,10 @@ namespace GG.Unity.UserInterface.Samples
         private void OnDestroy()
         {
             if (service == null)
+            {
                 return;
+            }
+
             service.PanelOpened -= OnPanelOpened;
             service.PanelClosed -= OnPanelClosed;
         }
@@ -118,7 +123,9 @@ namespace GG.Unity.UserInterface.Samples
         {
             Debug.Log($"[PanelSample] {message}");
             if (resultLabel != null)
+            {
                 resultLabel.text = message;
+            }
         }
 
         private void Wire(VisualElement root, string elementName, Action onClick)

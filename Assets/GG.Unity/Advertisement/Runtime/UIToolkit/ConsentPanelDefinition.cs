@@ -36,14 +36,20 @@ namespace GG.Unity.Advertisement.UIToolkit
             base.OnValidate();
 
             if (CloseOnBack || CloseOnBackdropClick)
+            {
                 Debug.LogWarning($"ConsentPanelDefinition '{name}': turn off Close On Back and Close On Backdrop Click " +
                                  "so the player makes an explicit choice. Dismissing counts as 'no choice' and they'll be asked again next launch.", this);
+            }
 
             if (!Modal)
+            {
                 Debug.LogWarning($"ConsentPanelDefinition '{name}' should be modal.", this);
+            }
 
             if (string.IsNullOrWhiteSpace(privacyPolicyUrl) || privacyPolicyUrl.Contains("example.com"))
+            {
                 Debug.LogWarning($"ConsentPanelDefinition '{name}' needs your real privacy policy URL. Stores and GDPR expect one.", this);
+            }
         }
     }
 }

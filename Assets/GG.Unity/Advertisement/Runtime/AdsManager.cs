@@ -42,7 +42,10 @@ namespace GG.Unity.Advertisement
             get
             {
                 if (_instance == null)
+                {
                     _instance = FindAnyObjectByType<AdsManager>();
+                }
+
                 return _instance;
             }
         }
@@ -59,16 +62,23 @@ namespace GG.Unity.Advertisement
             DontDestroyOnLoad(gameObject);
 
             if (initialisation != null)
+            {
                 initialisation.InitialisationComplete.AddListener(OnSdkInitialised);
+            }
         }
 
         private void OnDestroy()
         {
             if (_instance != this)
+            {
                 return;
+            }
 
             if (initialisation != null)
+            {
                 initialisation.InitialisationComplete.RemoveListener(OnSdkInitialised);
+            }
+
             _instance = null;
         }
 
@@ -93,15 +103,26 @@ namespace GG.Unity.Advertisement
         private void OnSdkInitialised(AdvertisementInitialisation _)
         {
             if (formatsInitialised)
+            {
                 return;
+            }
+
             formatsInitialised = true;
 
             if (rewardAds != null)
+            {
                 rewardAds.InitialiseRewardAds();
+            }
+
             if (interstitialAds != null)
+            {
                 interstitialAds.InitialiseInterstitialAds();
+            }
+
             if (bannerAds != null)
+            {
                 bannerAds.InitialiseBannerAds();
+            }
         }
 
         #region Validation

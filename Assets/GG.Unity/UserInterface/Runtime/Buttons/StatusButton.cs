@@ -48,15 +48,21 @@ namespace GG.Unity.UserInterface.Buttons
         protected void SetStatus(ButtonStatus newStatus)
         {
             if (status == newStatus)
+            {
                 return;
+            }
 
             ButtonStatus previousStatus = status;
             if (previousStatus != ButtonStatus.None)
+            {
                 RemoveFromClassList(statusClasses[previousStatus]);
+            }
 
             status = newStatus;
             if (newStatus != ButtonStatus.None)
+            {
                 AddToClassList(statusClasses[newStatus]);
+            }
 
             Blocks = BlocksInput(newStatus);
 
@@ -67,7 +73,9 @@ namespace GG.Unity.UserInterface.Buttons
         protected void SetBlocks(bool newBlocks)
         {
             if (blocks == newBlocks)
+            {
                 return;
+            }
 
             blocks = newBlocks;
             focusable = !newBlocks;

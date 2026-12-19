@@ -39,7 +39,9 @@ namespace GG.Unity.IAP
                 }
 
                 if (!seen.Add(entry.id))
+                {
                     Debug.LogWarning($"[GG.IAP] Duplicate catalog id '{entry.id}'.", this);
+                }
             }
         }
 #endif

@@ -1,7 +1,7 @@
+using System.Linq;
+using GG.Unity.Clickable;
 using UnityEngine;
 using UnityEngine.AI;
-using GG.Unity.Clickable;
-using System.Linq;
 
 namespace GG.Unity.ClickToMove
 {
@@ -14,9 +14,9 @@ namespace GG.Unity.ClickToMove
         [SerializeField] private Animator animator;
 
         private bool isMoving = false;
-        public bool IsMoving 
+        public bool IsMoving
         {
-            get {  return isMoving; }
+            get { return isMoving; }
             set
             {
                 if (value != isMoving)
@@ -57,9 +57,14 @@ namespace GG.Unity.ClickToMove
         void OnValidate()
         {
             if (agent == null)
+            {
                 agent = GetComponent<NavMeshAgent>();
+            }
+
             if (animator == null)
+            {
                 animator = GetComponentInChildren<Animator>();
+            }
         }
         #endregion
     }

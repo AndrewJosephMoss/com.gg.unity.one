@@ -29,7 +29,9 @@ namespace GG.Unity.UserInterface.Samples
         private void OnDestroy()
         {
             if (panelRenderer != null)
+            {
                 panelRenderer.UnregisterUIReloadCallback(OnUIReload);
+            }
         }
 
         private void OnUIReload(PanelRenderer _, VisualElement root, int version)

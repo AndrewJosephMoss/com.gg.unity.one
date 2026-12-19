@@ -17,7 +17,9 @@ namespace GG.Unity.IAP
             foreach (var entry in config.Products)
             {
                 if (string.IsNullOrWhiteSpace(entry.id))
+                {
                     continue;
+                }
 
                 definitions.Add(new ProductDefinition(entry.id, ToProductType(entry.type)));
 
@@ -26,12 +28,14 @@ namespace GG.Unity.IAP
                     !string.IsNullOrWhiteSpace(entry.appleAppStoreId);
 
                 if (!hasOverride)
+                {
                     continue;
+                }
 
                 storeSpecific[entry.id] = new StoreSpecificIds
                 {
-                    { PickId(entry.googlePlayId, entry.id), UnityEngine.Purchasing.GooglePlay.Name },
-                    { PickId(entry.appleAppStoreId, entry.id), UnityEngine.Purchasing.AppleAppStore.Name }
+                    { PickId(entry.googlePlayId, entry.id), GooglePlay.Name },
+                    { PickId(entry.appleAppStoreId, entry.id), AppleAppStore.Name }
                 };
             }
 
@@ -39,22 +43,22 @@ namespace GG.Unity.IAP
 
             return catalogProvider;
         }
-        
+
         private static ProductType ToProductType(IAPProductType kind)
         {
             switch (kind)
             {
-                case IAPProductType.Consumable: 
+                case IAPProductType.Consumable:
                     return ProductType.Consumable;
-                case IAPProductType.NonConsumable: 
+                case IAPProductType.NonConsumable:
                     return ProductType.NonConsumable;
-                case IAPProductType.Subscription: 
+                case IAPProductType.Subscription:
                     return ProductType.Subscription;
-                default: 
+                default:
                     throw new ArgumentOutOfRangeException(nameof(kind), kind, null);
             }
         }
-        
+
         private static string PickId(string overrideId, string fallback) =>
             string.IsNullOrWhiteSpace(overrideId) ? fallback : overrideId;
     }

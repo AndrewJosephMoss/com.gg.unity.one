@@ -46,7 +46,9 @@ namespace GG.Unity.UserInterface.Panels
             Panel.Stretch(container);
 
             if (styleSheet != null)
+            {
                 container.styleSheets.Add(styleSheet);
+            }
 
             foreach (var layer in Enum.GetValues(typeof(PanelLayer)).Cast<PanelLayer>().OrderBy(l => (int)l))
             {
@@ -71,7 +73,9 @@ namespace GG.Unity.UserInterface.Panels
                 return;
             }
             if (IsAttached && attachedRoot == root)
+            {
                 return;
+            }
 
             Detach();
             attachedRoot = root;
@@ -129,13 +133,18 @@ namespace GG.Unity.UserInterface.Panels
             Insert(panel);
             GetLayerElement(definition.Layer).Add(panel.Root);
             if (definition.Singleton)
+            {
                 singletons[definition] = panel;
+            }
 
             try
             {
                 panel.Controller = definition.CreateController();
                 if (panel.Controller == null && args != null)
+                {
                     panel.Root.dataSource = args;
+                }
+
                 panel.Controller?.OnOpen(panel);
             }
             catch (Exception e)
@@ -144,24 +153,32 @@ namespace GG.Unity.UserInterface.Panels
             }
 
             if (!panel.IsOpen)
+            {
                 return panel; // closed by its own controller
+            }
 
             SafeInvoke(PanelOpened, panel);
             if (!panel.IsOpen)
+            {
                 return panel;
+            }
 
             // Runs on the next scheduler tick once attached: styles are resolved, so the
             // visible class triggers USS transitions, and canGrabFocus is reliable.
             panel.Root.schedule.Execute(() =>
             {
                 if (!panel.IsOpen)
+                {
                     return;
+                }
 
                 panel.Root.AddToClassList(Panel.VisibleClass);
                 panel.State = PanelState.Open;
 
                 if (panel.Definition.FocusOnOpen && IsFocusAllowed(panel.Root))
+                {
                     FocusFirst(panel.Root);
+                }
             });
 
             return panel;
@@ -174,12 +191,16 @@ namespace GG.Unity.UserInterface.Panels
 
             var panel = Open(definition, args);
             if (panel == null)
+            {
                 return default;
+            }
 
             object result;
             // useSynchronizationContext: cancellation closes the panel on the Unity main thread.
             using (cancellationToken.Register(() => Close(panel), useSynchronizationContext: true))
+            {
                 result = await panel.Completion;
+            }
 
             cancellationToken.ThrowIfCancellationRequested();
             return result is T typed ? typed : default;
@@ -188,11 +209,15 @@ namespace GG.Unity.UserInterface.Panels
         public void Close(Panel panel, object result = null)
         {
             if (panel == null || !panel.IsOpen)
+            {
                 return;
+            }
 
             int index = stack.IndexOf(panel);
             if (index < 0)
+            {
                 return;
+            }
 
             bool wasTop = index == stack.Count - 1;
             bool hadFocus = IsInside(panel.Root, FocusedElement);
@@ -200,7 +225,10 @@ namespace GG.Unity.UserInterface.Panels
             stack.RemoveAt(index);
             var definition = panel.Definition;
             if (definition.Singleton && singletons.TryGetValue(definition, out var single) && single == panel)
+            {
                 singletons.Remove(definition);
+            }
+
             panel.BeginClose(result);
 
             // Stop the panel taking input while it animates out.
@@ -209,7 +237,9 @@ namespace GG.Unity.UserInterface.Panels
             panel.Root.RemoveFromClassList(Panel.VisibleClass);
 
             if (hadFocus || FocusedElement == null)
+            {
                 RestoreFocus(panel, wasTop);
+            }
 
             try
             {
@@ -249,7 +279,9 @@ namespace GG.Unity.UserInterface.Panels
                     return true;
                 }
                 if (panel.Definition.Modal)
+                {
                     return true; // a modal that ignores Back still consumes it
+                }
             }
             return false;
         }
@@ -259,7 +291,9 @@ namespace GG.Unity.UserInterface.Panels
         {
             var snapshot = stack.ToArray();
             for (int i = snapshot.Length - 1; i >= 0; i--)
+            {
                 Close(snapshot[i]);
+            }
         }
 
         #endregion
@@ -287,13 +321,18 @@ namespace GG.Unity.UserInterface.Panels
         public void Dispose()
         {
             if (disposed)
+            {
                 return;
+            }
 
             CloseAll(); // fires close callbacks and completes pending OpenAsync calls
             disposed = true;
 
             foreach (var panel in closing.ToArray())
+            {
                 Release(panel);
+            }
+
             closing.Clear();
 
             Detach();
@@ -310,7 +349,10 @@ namespace GG.Unity.UserInterface.Panels
             int layer = (int)panel.Definition.Layer;
             int index = stack.Count;
             while (index > 0 && (int)stack[index - 1].Definition.Layer > layer)
+            {
                 index--;
+            }
+
             stack.Insert(index, panel);
         }
 
@@ -321,13 +363,17 @@ namespace GG.Unity.UserInterface.Panels
             panel.Root.BringToFront();  // within its layer element
 
             if (panel.State == PanelState.Open && panel.Definition.FocusOnOpen && IsFocusAllowed(panel.Root))
+            {
                 FocusFirst(panel.Root);
+            }
         }
 
         private void Release(Panel panel)
         {
             if (panel.State == PanelState.Closed)
+            {
                 return;
+            }
 
             closing.Remove(panel);
             panel.Release();
@@ -336,7 +382,9 @@ namespace GG.Unity.UserInterface.Panels
         private VisualElement GetLayerElement(PanelLayer layer)
         {
             if (layers.TryGetValue(layer, out var element))
+            {
                 return element;
+            }
 
             Debug.LogWarning($"Unknown PanelLayer value {(int)layer}; using {PanelLayer.Window}.");
             return layers[PanelLayer.Window];
@@ -348,15 +396,23 @@ namespace GG.Unity.UserInterface.Panels
         private bool IsFocusAllowed(VisualElement target)
         {
             if (target == null)
+            {
                 return true;
+            }
 
             int modalIndex = TopModalIndex();
             if (modalIndex < 0)
+            {
                 return true;
+            }
 
             for (int i = modalIndex; i < stack.Count; i++)
+            {
                 if (IsInside(stack[i].Root, target))
+                {
                     return true;
+                }
+            }
 
             return false;
         }
@@ -370,12 +426,16 @@ namespace GG.Unity.UserInterface.Panels
             }
 
             if (FocusTopmost())
+            {
                 return;
+            }
 
             // Nothing to move to: don't leave focus stranded inside a closing panel.
             var focused = FocusedElement;
             if (IsInside(closed.Root, focused))
+            {
                 focused.Blur();
+            }
         }
 
         private bool CanFocus(VisualElement element) =>
@@ -388,7 +448,9 @@ namespace GG.Unity.UserInterface.Panels
             for (int i = stack.Count - 1; i >= floor; i--)
             {
                 if (stack[i].Definition.FocusOnOpen && FocusFirst(stack[i].Root))
+                {
                     return true;
+                }
             }
             return false;
         }
@@ -396,7 +458,9 @@ namespace GG.Unity.UserInterface.Panels
         private void OnFocusIn(FocusInEvent evt)
         {
             if (evt.target is not VisualElement target || IsFocusAllowed(target))
+            {
                 return;
+            }
 
             // Focus trap: keyboard/gamepad navigation tried to leave the modal.
             // Don't change focus inside the focus event itself; correct it on the next tick.
@@ -404,9 +468,14 @@ namespace GG.Unity.UserInterface.Panels
             {
                 var focused = FocusedElement;
                 if (focused == null || IsFocusAllowed(focused))
+                {
                     return;
+                }
+
                 if (!FocusTopmost())
+                {
                     focused.Blur();
+                }
             });
         }
 
@@ -424,7 +493,9 @@ namespace GG.Unity.UserInterface.Panels
                 .First();
 
             if (first == null)
+            {
                 return false;
+            }
 
             first.Focus();
             return true;
@@ -436,7 +507,9 @@ namespace GG.Unity.UserInterface.Panels
         internal static void SafeInvoke(Action<Panel> handler, Panel panel)
         {
             if (handler == null)
+            {
                 return;
+            }
 
             foreach (var callback in handler.GetInvocationList())
             {
@@ -454,7 +527,9 @@ namespace GG.Unity.UserInterface.Panels
         private void ThrowIfDisposed()
         {
             if (disposed)
+            {
                 throw new ObjectDisposedException(nameof(PanelManagingService));
+            }
         }
 
         #endregion

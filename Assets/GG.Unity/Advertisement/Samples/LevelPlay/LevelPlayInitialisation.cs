@@ -1,14 +1,14 @@
 using GG.Unity.Serialization;
+using Unity.Services.LevelPlay;
 using UnityEngine;
 using UnityEngine.Events;
 using LP = Unity.Services.LevelPlay;
-using Unity.Services.LevelPlay;
 
 namespace GG.Unity.Advertisement.LevelPlay
 {
     public class LevelPlayInitialisation : AdvertisementInitialisation
     {
-        public UnityEvent<LP.LevelPlayConfiguration> LevelPlayInitialisationComplete;
+        public UnityEvent<LevelPlayConfiguration> LevelPlayInitialisationComplete;
 
         public InterfaceRef<ILevelPlayAppIdProvider> appIdProvider;
 
@@ -35,7 +35,9 @@ namespace GG.Unity.Advertisement.LevelPlay
             LP.LevelPlay.OnInitFailed += OnInitialisationFailed;
 
             if (isTest)
+            {
                 LP.LevelPlay.SetMetaData("is_test_suite", "enable");
+            }
         }
 
         protected override void Initialise()
@@ -46,10 +48,12 @@ namespace GG.Unity.Advertisement.LevelPlay
             LP.LevelPlay.Init(appId);
 
             if (isTest)
+            {
                 LP.LevelPlay.ValidateIntegration();
+            }
         }
 
-        private void OnInitialisationComplete(LP.LevelPlayConfiguration configuration)
+        private void OnInitialisationComplete(LevelPlayConfiguration configuration)
         {
             Debug.Log($"LevelPlay initialisation complete: {configuration}");
             LevelPlayInitialisationComplete?.Invoke(configuration);
@@ -62,7 +66,7 @@ namespace GG.Unity.Advertisement.LevelPlay
             }
         }
 
-        private void OnInitialisationFailed(LP.LevelPlayInitError error)
+        private void OnInitialisationFailed(LevelPlayInitError error)
         {
             Debug.LogWarning($"LevelPlay initialisation failed: {error}");
             NotifyInitialisationFailed();
@@ -79,7 +83,7 @@ namespace GG.Unity.Advertisement.LevelPlay
         {
             if (appIdProvider.Ref == null)
             {
-                Debug.LogError($"{this.GetType().Name}: appIdProvider is not set or does not implement ILevelPlayAppIdProvider.", this);
+                Debug.LogError($"{GetType().Name}: appIdProvider is not set or does not implement ILevelPlayAppIdProvider.", this);
             }
         }
         #endregion

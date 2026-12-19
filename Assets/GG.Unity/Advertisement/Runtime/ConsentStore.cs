@@ -18,20 +18,29 @@ namespace GG.Unity.Advertisement
             personalisedAdsAllowed = false;
 
             if (!PlayerPrefs.HasKey(DecisionKey))
+            {
                 return false;
+            }
+
             if (PlayerPrefs.GetInt(VersionKey, -1) != policyVersion)
+            {
                 return false;
+            }
 
             if (maxAgeDays > 0)
             {
                 DateTime? decidedAt = DecidedAtUtc;
                 if (!decidedAt.HasValue)
+                {
                     return false;
+                }
 
                 TimeSpan age = DateTime.UtcNow - decidedAt.Value;
                 // A negative age means the clock was moved back; don't trust it, ask again.
                 if (age < TimeSpan.Zero || age > TimeSpan.FromDays(maxAgeDays))
+                {
                     return false;
+                }
             }
 
             personalisedAdsAllowed = PlayerPrefs.GetInt(DecisionKey) == 1;
@@ -60,7 +69,10 @@ namespace GG.Unity.Advertisement
             {
                 string stored = PlayerPrefs.GetString(DecidedAtKey, null);
                 if (string.IsNullOrEmpty(stored) || !long.TryParse(stored, out long ticks))
+                {
                     return null;
+                }
+
                 return new DateTime(ticks, DateTimeKind.Utc);
             }
         }

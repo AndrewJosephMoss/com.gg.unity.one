@@ -11,7 +11,7 @@ namespace GG.Unity.IAP
         event Action<PurchaseResult> PurchaseUpdated;
         Task<FetchResult> FetchPurchasesAsync(float timeoutMilliseconds);
         Task<PurchaseResult> PurchaseAsync(
-            string productId, 
+            string productId,
             CancellationToken cancellationToken);
     }
 }

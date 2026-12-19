@@ -7,7 +7,7 @@ namespace GG.Unity.UserInterface.Panels
 {
     public enum PanelState
     {
-        Opening, 
+        Opening,
         Open,
         Closing,
         Closed
@@ -68,7 +68,9 @@ namespace GG.Unity.UserInterface.Panels
                 Root.pickingMode = PickingMode.Position;  // swallows clicks on empty areas
 
                 if (definition.CloseOnBackdropClick)
+                {
                     Root.RegisterCallback<PointerDownEvent>(OnBackdropPointerDown);
+                }
             }
             else
             {
@@ -101,7 +103,10 @@ namespace GG.Unity.UserInterface.Panels
         internal void Release()
         {
             foreach (var button in closeButtons)
+            {
                 button.clicked -= OnCloseClicked;
+            }
+
             closeButtons.Clear();
 
             Root.UnregisterCallback<PointerDownEvent>(OnBackdropPointerDown);
@@ -115,7 +120,9 @@ namespace GG.Unity.UserInterface.Panels
         {
             // Only clicks that land on the host itself, not on the panel's content.
             if (evt.target != Root || !IsOpen)
+            {
                 return;
+            }
 
             evt.StopPropagation();
             Close();

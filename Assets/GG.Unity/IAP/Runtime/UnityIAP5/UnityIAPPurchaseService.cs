@@ -49,7 +49,7 @@ namespace GG.Unity.IAP
         {
             purchaseService = UnityIAPServices.DefaultPurchase();
             this.grantHandler = grantHandler;
-            
+
             purchaseService.ProcessPendingOrdersOnPurchasesFetched(true);
             purchaseService.OnPurchasesFetched += HandlePurchasesFetched;
             purchaseService.OnPurchasesFetchFailed += HandlePurchasesFetchFailed;
@@ -62,10 +62,14 @@ namespace GG.Unity.IAP
         public async Task<FetchResult> FetchPurchasesAsync(float timeoutMilliseconds)
         {
             if (disposed)
+            {
                 throw new ObjectDisposedException(nameof(UnityIAPPurchaseService));
-            
+            }
+
             if (fetchTcs != null)
+            {
                 throw new InvalidOperationException(FetchAlreadyInProcessError);
+            }
 
             var tcs = new TaskCompletionSource<FetchResult>(
                 TaskCreationOptions.RunContinuationsAsynchronously
@@ -85,18 +89,22 @@ namespace GG.Unity.IAP
                 );
 
                 if (finished == timeoutTask)
+                {
                     tcs.TrySetResult(
                         new FetchResult(
-                            status:FetchStatus.Failed, 
-                            error:string.Format(TimeoutErrorFormat, timeoutMilliseconds))
+                            status: FetchStatus.Failed,
+                            error: string.Format(TimeoutErrorFormat, timeoutMilliseconds))
                     );
+                }
 
                 return await tcs.Task;
             }
             finally
             {
                 if (fetchTcs == tcs)
+                {
                     fetchTcs = null;
+                }
             }
 
         }
@@ -105,8 +113,8 @@ namespace GG.Unity.IAP
         {
             fetchTcs?.TrySetResult(
                 new FetchResult(
-                    status:FetchStatus.Failed, 
-                    error:string.Format(FetchErrorFormat, description?.ToString() ?? UnknownFetchError))
+                    status: FetchStatus.Failed,
+                    error: string.Format(FetchErrorFormat, description?.ToString() ?? UnknownFetchError))
             );
         }
 
@@ -142,25 +150,33 @@ namespace GG.Unity.IAP
             CancellationToken cancellationToken = default)
         {
             if (disposed)
+            {
                 throw new ObjectDisposedException(nameof(UnityIAPPurchaseService));
-                
+            }
+
             if (purchaseService == null)
+            {
                 return PurchaseResult.FromSingleId(
                         PurchaseStatus.NotReady,
                         productId,
                         error: NoPurcaseServiceError);
+            }
 
             if (grantHandler == null)
+            {
                 return PurchaseResult.FromSingleId(
                     PurchaseStatus.NotReady,
                     productId,
                     error: NoGrantHandlerError);
+            }
 
             if (purchaseTcs != null)
+            {
                 return PurchaseResult.FromSingleId(
                     PurchaseStatus.Busy,
                     productId,
                     error: PurchaseAttemptedWhileOneInFlightError);
+            }
 
             var tcs = new TaskCompletionSource<PurchaseResult>(TaskCreationOptions.RunContinuationsAsynchronously);
             purchaseTcs = tcs;
@@ -203,13 +219,17 @@ namespace GG.Unity.IAP
             PurchaseResult result = new PurchaseResult(
                         PurchaseStatus.Deferred,
                         productIds: ProductIdsOf(order),
-                        transactionId: TransactionIdOf(order) 
+                        transactionId: TransactionIdOf(order)
                     );
 
             if (IsCurrentRequestedOrder(order))
+            {
                 purchaseTcs?.TrySetResult(result);
+            }
             else
+            {
                 PurchaseUpdated?.Invoke(result);
+            }
         }
 
         private void HandlePurchaseFailed(FailedOrder order)
@@ -222,16 +242,22 @@ namespace GG.Unity.IAP
                 );
 
             if (IsCurrentRequestedOrder(order))
+            {
                 purchaseTcs?.TrySetResult(result);
+            }
             else
+            {
                 PurchaseUpdated?.Invoke(result);
+            }
         }
 
         private async void HandlePurchasePending(PendingOrder order)
         {
             if (disposed)
+            {
                 throw new ObjectDisposedException(nameof(UnityIAPPurchaseService));
-            
+            }
+
             string transactionId = TransactionIdOf(order);
             if (string.IsNullOrEmpty(transactionId))
             {
@@ -248,10 +274,12 @@ namespace GG.Unity.IAP
             // Is there a small chance that a prior order for the same product is received whilst
             // the actual current request is in flight? Since we cannot assign an Id to an order when it is created
             // is this solvable? Should a different approach be considered?
-            if (purchaseTcs != null 
+            if (purchaseTcs != null
                 && requestedTransactionId == null
                 && ContainsProduct(order, requestedProductId))
+            {
                 requestedTransactionId = transactionId;
+            }
 
             if (grantHandler == null)
             {
@@ -265,12 +293,12 @@ namespace GG.Unity.IAP
                 );
                 return;
             }
-            
+
             // Receipt validation here?
 
             try
             {
-                GrantResult grantResult =  await grantHandler.GrantProductsAsync(
+                GrantResult grantResult = await grantHandler.GrantProductsAsync(
                     ProductIdsOf(order));
 
                 if (grantResult.Status == GrantStatus.Failed)
@@ -293,9 +321,9 @@ namespace GG.Unity.IAP
                     IAPLog.Error(UnexpectedGrantStatusReceived);
                 }
             }
-            catch(Exception e)
+            catch (Exception e)
             {
-                string error = string.Format(GrantErrorFormat, e.Message); 
+                string error = string.Format(GrantErrorFormat, e.Message);
                 IAPLog.Error(error);
 
             }
@@ -311,8 +339,10 @@ namespace GG.Unity.IAP
         private void HandlePurchaseConfirmed(Order order)
         {
             if (disposed)
+            {
                 throw new ObjectDisposedException(nameof(UnityIAPPurchaseService));
-            
+            }
+
             PurchaseResult result = new PurchaseResult(
                 PurchaseStatus.Success,
                 productIds: ProductIdsOf(order),
@@ -320,9 +350,13 @@ namespace GG.Unity.IAP
             );
 
             if (IsCurrentRequestedOrder(order))
+            {
                 purchaseTcs.TrySetResult(result);
+            }
             else
+            {
                 PurchaseUpdated?.Invoke(result);
+            }
         }
 
         // The Unity API routes deferred or as of yet unconfirmed orders through OnPurchasePending callbacks.
@@ -331,7 +365,9 @@ namespace GG.Unity.IAP
         private bool IsCurrentRequestedOrder(Order order)
         {
             if (purchaseTcs == null || requestedTransactionId == null)
+            {
                 return false;
+            }
 
             return requestedTransactionId == TransactionIdOf(order);
         }
@@ -371,8 +407,10 @@ namespace GG.Unity.IAP
         public void Dispose()
         {
             if (disposed)
+            {
                 return;
-            
+            }
+
             disposed = true;
 
             purchaseService.OnPurchasesFetched -= HandlePurchasesFetched;

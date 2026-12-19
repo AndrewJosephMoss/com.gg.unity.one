@@ -26,7 +26,9 @@ namespace GG.Unity.UserInterface.Panels
         private void Awake()
         {
             if (panelRenderer == null)
+            {
                 TryGetComponent(out panelRenderer);
+            }
 
             service = new PanelManagingService(styleSheet);
         }
@@ -46,7 +48,9 @@ namespace GG.Unity.UserInterface.Panels
         private void OnDisable()
         {
             if (panelRenderer != null)
+            {
                 panelRenderer.UnregisterUIReloadCallback(OnUIReload);
+            }
 
             service?.Detach();
         }
@@ -89,9 +93,14 @@ namespace GG.Unity.UserInterface.Panels
         private void OnUIReload(PanelRenderer renderer, VisualElement root, int version)
         {
             if (service == null || root == null)
+            {
                 return;
+            }
+
             if (version == rendererVersion && service.IsAttached)
+            {
                 return;
+            }
 
             rendererVersion = version;
             service.Attach(root);
@@ -102,7 +111,9 @@ namespace GG.Unity.UserInterface.Panels
         private void OnValidate()
         {
             if (panelRenderer == null)
+            {
                 TryGetComponent(out panelRenderer);
+            }
         }
     }
 }

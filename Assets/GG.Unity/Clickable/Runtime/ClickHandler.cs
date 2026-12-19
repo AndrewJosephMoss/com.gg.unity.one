@@ -48,12 +48,16 @@ namespace GG.Unity.Clickable
             Ray ray = mainCamera.ScreenPointToRay(screenPosition);
 
             if (!Physics.Raycast(ray, out RaycastHit hit, Mathf.Infinity, clickableMask))
+            {
                 return; // Reset context? - requires play test
+            }
 
             GameObject obj = hit.collider.gameObject;
 
-            if (!obj.TryGetComponent<IClickable>(out IClickable clickable))
+            if (!obj.TryGetComponent(out IClickable clickable))
+            {
                 return; // Reset context? - requires play test
+            }
 
             clickable.Clicked(hit, ClickablesContext);
         }

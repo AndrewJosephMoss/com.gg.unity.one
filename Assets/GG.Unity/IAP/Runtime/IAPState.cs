@@ -77,9 +77,9 @@ namespace GG.Unity.IAP
         public bool IsSuccess => Status == PurchaseStatus.Success;
 
         public PurchaseResult(
-            PurchaseStatus status, 
-            IEnumerable<string> productIds, 
-            string transactionId = null, 
+            PurchaseStatus status,
+            IEnumerable<string> productIds,
+            string transactionId = null,
             string error = null)
         {
             Status = status;
@@ -89,14 +89,14 @@ namespace GG.Unity.IAP
         }
 
         public static PurchaseResult FromSingleId(
-            PurchaseStatus status, 
-            string productId, 
-            string transactionId = null, 
+            PurchaseStatus status,
+            string productId,
+            string transactionId = null,
             string error = null)
         {
             return new PurchaseResult(
                 status,
-                new List<string>(){productId},
+                new List<string>() { productId },
                 transactionId,
                 error);
         }
@@ -113,7 +113,7 @@ namespace GG.Unity.IAP
         public IReadOnlyList<string> DeferredProducts { get; }
 
         public FetchResult(
-            FetchStatus status, 
+            FetchStatus status,
             string error = null,
             IReadOnlyList<string> ownedProducts = null,
             IReadOnlyList<string> deferredProducts = null)

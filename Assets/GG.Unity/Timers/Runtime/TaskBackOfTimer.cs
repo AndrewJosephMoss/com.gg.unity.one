@@ -46,7 +46,9 @@ namespace GG.Unity.Timers
         public void Schedule()
         {
             if (IsPending)
+            {
                 return;
+            }
 
             var seconds = GetBackoffDelay(attemptCount);
             attemptCount++;
@@ -62,7 +64,9 @@ namespace GG.Unity.Timers
             cts = null;
 
             if (source == null)
+            {
                 return;
+            }
 
             source.Cancel();
             source.Dispose();
@@ -86,16 +90,22 @@ namespace GG.Unity.Timers
             }
 
             if (context != null)
+            {
                 context.Post(_ => Complete(source), null);
+            }
             else
+            {
                 Complete(source);
+            }
         }
 
         private void Complete(CancellationTokenSource source)
         {
             // Cancelled or replaced while the post was in flight.
             if (cts != source)
+            {
                 return;
+            }
 
             cts = null;
             source.Dispose();

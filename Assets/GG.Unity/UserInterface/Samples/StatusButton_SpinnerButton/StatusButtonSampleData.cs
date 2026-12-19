@@ -43,7 +43,10 @@ namespace GG.Unity.UserInterface.Samples
             set
             {
                 if (!Set(ref counterBusy, value))
+                {
                     return;
+                }
+
                 CounterStatus = value ? ButtonStatus.Loading : ButtonStatus.None;
             }
         }
@@ -64,7 +67,9 @@ namespace GG.Unity.UserInterface.Samples
             set
             {
                 if (Set(ref clickCount, value))
+                {
                     Notify(nameof(ClickCountText));
+                }
             }
         }
 
@@ -77,7 +82,10 @@ namespace GG.Unity.UserInterface.Samples
         private bool Set<T>(ref T field, T value, [CallerMemberName] string property = "")
         {
             if (Equals(field, value))
+            {
                 return false;
+            }
+
             field = value;
             Notify(property);
             return true;

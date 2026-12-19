@@ -44,7 +44,9 @@ namespace GG.Unity.Advertisement
         private void Start()
         {
             if (resolveOnStart)
+            {
                 ResolveConsent();
+            }
         }
 
         private void OnDestroy()
@@ -62,7 +64,9 @@ namespace GG.Unity.Advertisement
         private async Task RunAsync(bool forcePrompt)
         {
             if (IsBusy)
+            {
                 return;
+            }
 
             IsBusy = true;
             CancellationToken token = lifetime.Token;
@@ -70,7 +74,9 @@ namespace GG.Unity.Advertisement
             {
                 AdConsent? consent = await ResolveAsync(forcePrompt, token);
                 if (consent.HasValue && !token.IsCancellationRequested)
+                {
                     Apply(consent.Value);
+                }
             }
             catch (OperationCanceledException)
             {
@@ -82,7 +88,9 @@ namespace GG.Unity.Advertisement
                 // A broken consent UI must not leave the game without ads, and must not
                 // assume consent: fall back to the most restrictive settings.
                 if (!forcePrompt && !token.IsCancellationRequested)
+                {
                     Apply(AdConsent.Restrictive(childDirected));
+                }
             }
             finally
             {
@@ -108,9 +116,13 @@ namespace GG.Unity.Advertisement
                 decision = await AskAsync(token);
 
                 if (decision.HasValue)
+                {
                     ConsentStore.Save(policyVersion, decision.Value);
+                }
                 else if (forcePrompt)
+                {
                     return null; // dismissed from settings: keep the current choice
+                }
 
                 // Dismissed on first run without choosing: no personalised ads this session,
                 // nothing stored, so we ask again next launch.
@@ -141,9 +153,13 @@ namespace GG.Unity.Advertisement
 
             var ads = AdsManager.Instance;
             if (ads == null)
+            {
                 Debug.LogError("[ConsentFlow] No AdsManager found; ads will not initialise.", this);
+            }
             else
+            {
                 ads.SetConsent(consent);
+            }
 
             try { ConsentResolved?.Invoke(consent); }
             catch (Exception e) { Debug.LogException(e, this); }

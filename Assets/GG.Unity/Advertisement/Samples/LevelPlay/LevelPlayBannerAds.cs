@@ -1,4 +1,3 @@
-using GG.Unity.Advertisement;
 using GG.Unity.Serialization;
 using Unity.Services.LevelPlay;
 using UnityEngine;
@@ -15,7 +14,9 @@ namespace GG.Unity.Advertisement.LevelPlay
         public override void InitialiseBannerAds()
         {
             if (topBanner != null || bottomBanner != null)
+            {
                 return; // already initialised
+            }
 
             Debug.Log("LevelPlay: BannerAds initialisation");
             string topBannerId = bannerIdsProvider.Ref.TopBannerAdUnitId;

@@ -28,7 +28,9 @@ namespace GG.Unity.IAP
             await store.Connect();
 
             if (connectionFailure != null)
+            {
                 throw new InvalidOperationException("Store connection failed: " + connectionFailure);
+            }
         }
 
         private void HandleStoreDisconnected(StoreConnectionFailureDescription failure)

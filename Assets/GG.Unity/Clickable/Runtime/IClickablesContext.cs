@@ -5,7 +5,7 @@ namespace GG.Unity.Clickable
     {
         IReadOnlyCollection<IClickable> ContextClickables { get; }
 
-        bool HasSelection { get; } 
+        bool HasSelection { get; }
 
         void AddClickableToContext(IClickable clickable);
 

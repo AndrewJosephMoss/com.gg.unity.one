@@ -37,7 +37,9 @@ namespace GG.Unity.UserInterface.Panels
         {
             var label = panel.Root.Q<Label>(elementName);
             if (label == null)
+            {
                 return;
+            }
 
             bool hasText = !string.IsNullOrEmpty(text);
             label.text = hasText ? text : string.Empty;

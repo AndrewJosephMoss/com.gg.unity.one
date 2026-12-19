@@ -1,5 +1,5 @@
-using System.Linq;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace GG.Unity.Advertisement
@@ -23,7 +23,7 @@ namespace GG.Unity.Advertisement
             }
             else
             {
-                Destroy(this.gameObject);
+                Destroy(gameObject);
             }
         }
 
@@ -32,27 +32,47 @@ namespace GG.Unity.Advertisement
         public void DeclareOpportunity(BannerAdOpportunity opportunity)
         {
             if (opportunity.Placements.Contains(Placement.Top))
+            {
                 TopOpportunities.Add(opportunity);
+            }
+
             if (opportunity.Placements.Contains(Placement.Bottom))
+            {
                 BottomOpportunities.Add(opportunity);
+            }
 
             if (TopOpportunities.Count > 0)
+            {
                 ShowBanner(Placement.Top);
+            }
+
             if (BottomOpportunities.Count > 0)
+            {
                 ShowBanner(Placement.Bottom);
+            }
         }
 
         public void RescindOpportunity(BannerAdOpportunity opportunity)
         {
             if (opportunity.Placements.Contains(Placement.Top))
+            {
                 TopOpportunities.Remove(opportunity);
+            }
+
             if (opportunity.Placements.Contains(Placement.Bottom))
+            {
                 BottomOpportunities.Remove(opportunity);
+            }
 
             if (TopOpportunities.Count == 0)
+            {
                 HideBanner(Placement.Top);
+            }
+
             if (BottomOpportunities.Count == 0)
+            {
                 HideBanner(Placement.Bottom);
+            }
         }
 
         /// <summary>
@@ -62,13 +82,23 @@ namespace GG.Unity.Advertisement
         /// </summary>
         protected void RefreshBanners()
         {
-            if (TopOpportunities.Count > 0) 
-                ShowBanner(Placement.Top); 
-            else HideBanner(Placement.Top);
+            if (TopOpportunities.Count > 0)
+            {
+                ShowBanner(Placement.Top);
+            }
+            else
+            {
+                HideBanner(Placement.Top);
+            }
 
-            if (BottomOpportunities.Count > 0) 
-                ShowBanner(Placement.Bottom); 
-            else HideBanner(Placement.Bottom);
+            if (BottomOpportunities.Count > 0)
+            {
+                ShowBanner(Placement.Bottom);
+            }
+            else
+            {
+                HideBanner(Placement.Bottom);
+            }
         }
 
         public abstract void ShowBanner(Placement placement);
@@ -83,7 +113,9 @@ namespace GG.Unity.Advertisement
         private void OnDestroy()
         {
             if (Instance != this)
+            {
                 return;
+            }
 
             HideBanner(Placement.Top);
             HideBanner(Placement.Bottom);

@@ -50,7 +50,9 @@ namespace GG.Unity.Timers
             }
 
             if (IsPending)
+            {
                 return;
+            }
 
             float delay = GetBackoffDelay(attemptCount);
             attemptCount++;
@@ -60,7 +62,9 @@ namespace GG.Unity.Timers
         public void Cancel()
         {
             if (coroutine != null && anchor != null)
+            {
                 anchor.StopCoroutine(coroutine);
+            }
 
             coroutine = null;
         }

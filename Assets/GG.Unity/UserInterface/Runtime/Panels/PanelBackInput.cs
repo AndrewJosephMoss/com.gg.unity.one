@@ -25,7 +25,9 @@ namespace GG.Unity.UserInterface.Panels
         private void Awake()
         {
             if (manager == null)
+            {
                 manager = GetComponentInParent<PanelManager>(true);
+            }
         }
 
         private void OnEnable()
@@ -48,7 +50,9 @@ namespace GG.Unity.UserInterface.Panels
         private void OnDisable()
         {
             if (action == null)
+            {
                 return;
+            }
 
             action.performed -= OnBack;
             if (enabledByThis)
@@ -62,7 +66,9 @@ namespace GG.Unity.UserInterface.Panels
         private void OnBack(InputAction.CallbackContext context)
         {
             if (manager == null || !manager.CloseTopPanel())
+            {
                 unhandledBack?.Invoke();
+            }
         }
     }
 }

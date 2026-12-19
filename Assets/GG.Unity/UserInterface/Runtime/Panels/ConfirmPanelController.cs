@@ -1,4 +1,3 @@
-using GG.Unity.UserInterface.Panels;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -47,7 +46,10 @@ namespace GG.Unity.UserInterface.Panels
         private static void SetText(Label label, string text)
         {
             if (label == null)
+            {
                 return;
+            }
+
             label.text = text ?? string.Empty;
             label.style.display = string.IsNullOrEmpty(text) ? DisplayStyle.None : DisplayStyle.Flex;
         }

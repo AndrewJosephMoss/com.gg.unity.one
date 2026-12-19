@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.Purchasing;
@@ -28,7 +28,7 @@ namespace Samples.Purchasing.Core.BuyingSubscription
             m_StoreController.OnPurchasePending += OnPurchasePending;
             m_StoreController.OnPurchaseConfirmed += OnPurchaseConfirmed;
             m_StoreController.OnCheckEntitlement += OnCheckEntitlement;
-            
+
             m_StoreController.OnStoreConnected += OnStoreConnected;
             m_StoreController.OnStoreDisconnected += OnStoreDisconnected;
 
@@ -64,8 +64,8 @@ namespace Samples.Purchasing.Core.BuyingSubscription
 
         void OnStoreConnected()
         {
-             Debug.Log($"Store connected.");
-             FetchProducts();
+            Debug.Log($"Store connected.");
+            FetchProducts();
         }
 
         void OnStoreDisconnected(StoreConnectionFailureDescription storeConnectionFailureDescription)

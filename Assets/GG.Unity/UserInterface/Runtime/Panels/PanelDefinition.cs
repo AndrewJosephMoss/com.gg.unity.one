@@ -51,10 +51,14 @@ namespace GG.Unity.UserInterface.Panels
         protected virtual void OnValidate()
         {
             if (tree == null)
+            {
                 Debug.LogWarning($"PanelDefinition '{name}' has no VisualTreeAsset assigned.", this);
+            }
 
             if (closeOnBackdropClick && !modal)
+            {
                 Debug.LogWarning($"PanelDefinition '{name}': closeOnBackdropClick only works on modal panels.", this);
+            }
         }
     }
 }

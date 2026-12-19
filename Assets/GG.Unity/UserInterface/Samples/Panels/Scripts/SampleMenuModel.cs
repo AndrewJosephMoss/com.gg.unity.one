@@ -49,7 +49,10 @@ namespace GG.Unity.UserInterface.Samples
         private void Set<T>(ref T field, T value, [CallerMemberName] string property = "")
         {
             if (Equals(field, value))
+            {
                 return;
+            }
+
             field = value;
             propertyChanged?.Invoke(this, new BindablePropertyChangedEventArgs(property));
         }
