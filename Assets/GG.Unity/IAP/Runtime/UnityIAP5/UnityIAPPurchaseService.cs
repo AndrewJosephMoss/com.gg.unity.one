@@ -10,7 +10,7 @@ namespace GG.Unity.IAP
 {
     public class UnityIAPPurchaseService : IIAPPurchasingService, IDisposable
     {
-        private const string NoPurcaseServiceError =
+        private const string NoPurchaseServiceError =
             "Unity Purchase Service not created. Connect first.";
         private const string NoGrantHandlerError = "No Grant Handler in purchase service";
         private const string TimeoutErrorFormat = "Purchases fetch timed out after {0}ms.";
@@ -20,7 +20,8 @@ namespace GG.Unity.IAP
         private const string PurchaseAttemptedWhileOneInFlightError =
             "Purchase attempted while a purchase is inflight";
         private const string PurchaseFailedErrorFormat = "Attempted purchase of {0} failed: {1}";
-        private const string PurcahseCancelledError = "Purchase wait cancelled";
+        private const string PurchaseConfirmationFailed = "Purchase confirmation failed";
+        private const string PurchaseCancelledError = "Purchase wait cancelled";
         private const string UnknownPurchaseError = "Unknown purchase error";
         private const string PendingPurchaseReceivedWithoutGrantHandlerError =
             "Pending purchase received without GrantHandler";
@@ -38,7 +39,7 @@ namespace GG.Unity.IAP
         // List of ids for fetched owned NonConsumable items
         public event Action<IReadOnlyList<string>> PurchasesFetched;
         public event Action<IReadOnlyList<string>> DeferredFetched;
-        private TaskCompletionSource<FetchResult> fetchTcs;
+        private TaskCompletionSource<FetchPurchasesResult> fetchTcs;
 
         //  --- Purchasing ---
         public event Action<PurchaseResult> PurchaseUpdated;
@@ -62,7 +63,7 @@ namespace GG.Unity.IAP
             purchaseService.OnPurchaseDeferred += HandlePurchaseDeferred;
         }
 
-        public async Task<FetchResult> FetchPurchasesAsync(float timeoutMilliseconds)
+        public async Task<FetchPurchasesResult> FetchPurchasesAsync(float timeoutMilliseconds)
         {
             if (disposed)
             {
@@ -74,7 +75,7 @@ namespace GG.Unity.IAP
                 throw new InvalidOperationException(FetchAlreadyInProcessError);
             }
 
-            var tcs = new TaskCompletionSource<FetchResult>(
+            var tcs = new TaskCompletionSource<FetchPurchasesResult>(
                 TaskCreationOptions.RunContinuationsAsynchronously
             );
 
@@ -91,13 +92,23 @@ namespace GG.Unity.IAP
                 if (finished == timeoutTask)
                 {
                     tcs.TrySetResult(
-                        new FetchResult(
+                        new FetchPurchasesResult(
                             status: FetchStatus.Failed,
                             error: string.Format(TimeoutErrorFormat, timeoutMilliseconds)
                         )
                     );
                 }
 
+                return await tcs.Task;
+            }
+            catch(Exception e)
+            {
+                tcs.TrySetResult(
+                    new FetchPurchasesResult(
+                        status: FetchStatus.Failed,
+                        error: e.Message
+                    )
+                );
                 return await tcs.Task;
             }
             finally
@@ -112,7 +123,7 @@ namespace GG.Unity.IAP
         private void HandlePurchasesFetchFailed(PurchasesFetchFailureDescription description)
         {
             fetchTcs?.TrySetResult(
-                new FetchResult(
+                new FetchPurchasesResult(
                     status: FetchStatus.Failed,
                     error: string.Format(
                         FetchErrorFormat,
@@ -140,7 +151,7 @@ namespace GG.Unity.IAP
             // Pending orders should be re-routed to the OnPurchasePending event by the Unity IAP API
 
             fetchTcs?.TrySetResult(
-                new FetchResult(
+                new FetchPurchasesResult(
                     FetchStatus.Success,
                     ownedProducts: owned,
                     deferredProducts: deferred
@@ -165,7 +176,7 @@ namespace GG.Unity.IAP
                 return PurchaseResult.FromSingleId(
                     PurchaseStatus.NotReady,
                     productId,
-                    error: NoPurcaseServiceError
+                    error: NoPurchaseServiceError
                 );
             }
 
@@ -199,7 +210,7 @@ namespace GG.Unity.IAP
                         PurchaseResult.FromSingleId(
                             PurchaseStatus.Cancelled,
                             productId,
-                            error: PurcahseCancelledError
+                            error: PurchaseCancelledError
                         )
                     )
                 )
@@ -225,11 +236,15 @@ namespace GG.Unity.IAP
                     {
                         purchaseTcs = null;
                         requestedProductId = null;
+                        requestedTransactionId = null;
                     }
                 }
             }
         }
 
+        // Can this be returned from the current PurchaseAsync request? Without an OnPurchasePending?
+        // If so, how do we know whether to complete the current purchaseTcs when we have no way of
+        // identifying a current purchase order via transactionId until a Pending callback is returned?
         private void HandlePurchaseDeferred(DeferredOrder order)
         {
             PurchaseResult result = new PurchaseResult(
@@ -270,9 +285,7 @@ namespace GG.Unity.IAP
         private async void HandlePurchasePending(PendingOrder order)
         {
             if (disposed)
-            {
-                throw new ObjectDisposedException(nameof(UnityIAPPurchaseService));
-            }
+                return;
 
             string transactionId = TransactionIdOf(order);
             if (string.IsNullOrEmpty(transactionId))
@@ -284,7 +297,7 @@ namespace GG.Unity.IAP
                     transactionId: transactionId,
                     error: OrderMissingTransactionIdError
                 );
-                PurchaseUpdated(result);
+                PurchaseUpdated?.Invoke(result);
             }
 
             // Is there a small chance that a prior order for the same product is received whilst
@@ -316,8 +329,14 @@ namespace GG.Unity.IAP
 
             try
             {
+                GrantRequest grantRequest = new GrantRequest(
+                    ProductIdsOf(order),
+                    TransactionIdOf(order),
+                    order.Info.Receipt
+                );
+
                 GrantResult grantResult = await grantHandler.GrantProductsAsync(
-                    ProductIdsOf(order)
+                    grantRequest
                 );
 
                 if (grantResult.Status == GrantStatus.Failed)
@@ -344,11 +363,22 @@ namespace GG.Unity.IAP
             {
                 string error = string.Format(GrantErrorFormat, e.Message);
                 IAPLog.Error(error);
+                PurchaseResult result = new PurchaseResult(
+                    PurchaseStatus.Failed,
+                    productIds: ProductIdsOf(order),
+                    transactionId: TransactionIdOf(order),
+                    error: error);
+                if (IsCurrentRequestedOrder(order))
+                {
+                    purchaseTcs.TrySetResult(result);
+                }
+                else
+                {
+                    PurchaseUpdated?.Invoke(result);
+                }
             }
         }
 
-        // Fetched pending purchases may also need to be confirmed? How does this work with the Unity IAP?
-        // if this is not the current inflight user order then confirmation should not resolve the PurchaseTcs
         public void Confirm(PendingOrder order)
         {
             purchaseService.ConfirmPurchase(order);
@@ -357,14 +387,13 @@ namespace GG.Unity.IAP
         private void HandlePurchaseConfirmed(Order order)
         {
             if (disposed)
-            {
-                throw new ObjectDisposedException(nameof(UnityIAPPurchaseService));
-            }
+                return;
 
             PurchaseResult result = new PurchaseResult(
-                PurchaseStatus.Success,
+                status: order is FailedOrder ? PurchaseStatus.Failed : PurchaseStatus.Success,
                 productIds: ProductIdsOf(order),
-                transactionId: TransactionIdOf(order)
+                transactionId: TransactionIdOf(order),
+                error: order is FailedOrder ? PurchaseConfirmationFailed : null
             );
 
             if (IsCurrentRequestedOrder(order))

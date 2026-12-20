@@ -5,7 +5,8 @@ namespace GG.Unity.IAP
 {
     public interface IIAPStoreService
     {
+        event Action Connected;
         event Action<string> Disconnected;
-        Task ConnectAsync();
+        Task<StoreConnectResult> ConnectAsync(TimeSpan timoeout);
     }
 }

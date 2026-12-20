@@ -7,6 +7,6 @@ namespace GG.Unity.IAP
     {
         IReadOnlyList<ProductInfo> Products { get; }
 
-        Task FetchProductsAsync(float timeoutMilliseconds);
+        Task<FetchProductsResult> FetchProductsAsync(float timeoutMilliseconds);
     }
 }

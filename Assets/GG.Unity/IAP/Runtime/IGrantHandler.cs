@@ -5,7 +5,25 @@ namespace GG.Unity.IAP
 {
     public interface IGrantHandler
     {
-        Task<GrantResult> GrantProductsAsync(IEnumerable<string> productIds);
+        Task<GrantResult> GrantProductsAsync(GrantRequest grantRequest);
+    }
+
+    public struct GrantRequest
+    {
+        public IEnumerable<string> ProductIds { get; }
+        public string TransactionId { get;}
+        public string Receipt { get; }
+
+        public GrantRequest(
+            IEnumerable<string> productIds,
+            string transactionId,
+            string receipt
+        )
+        {
+            ProductIds = productIds;
+            TransactionId = transactionId;
+            Receipt = receipt;
+        }
     }
 
     public class GrantResult

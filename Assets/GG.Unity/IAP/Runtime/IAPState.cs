@@ -34,6 +34,13 @@ namespace GG.Unity.IAP
         Failed,
     }
 
+    public enum ConnectStatus
+    {
+        Connecting,
+        Connected,
+        Failed,
+    }
+
     /// <summary>Immutable snapshot of a store product. Safe to cache and bind to UI.</summary>
     public sealed class ProductInfo
     {
@@ -109,14 +116,14 @@ namespace GG.Unity.IAP
             $"{Status} (products: {string.Join(",", ProductIds)}, txn: {TransactionId ?? "-"}{(Error != null ? ", error: " + Error : string.Empty)})";
     }
 
-    public readonly struct FetchResult
+    public readonly struct FetchPurchasesResult
     {
         public FetchStatus Status { get; }
         public string Error { get; }
         public IReadOnlyList<string> OwnedProducts { get; }
         public IReadOnlyList<string> DeferredProducts { get; }
 
-        public FetchResult(
+        public FetchPurchasesResult(
             FetchStatus status,
             string error = null,
             IReadOnlyList<string> ownedProducts = null,
@@ -127,6 +134,42 @@ namespace GG.Unity.IAP
             Error = error;
             OwnedProducts = ownedProducts;
             DeferredProducts = deferredProducts;
+        }
+    }
+
+    public readonly struct FetchProductsResult
+    {
+        public FetchStatus Status { get; }
+        public string Error { get; }
+        public HashSet<string> PresentProducts { get; }
+        public HashSet<string> MissingProducts { get; }
+
+        public FetchProductsResult(
+            FetchStatus status,
+            string error = null,
+            HashSet<string> presentProducts = null,
+            HashSet<string> missingProducts = null
+        )
+        {
+            Status = status;
+            Error = error;
+            PresentProducts = presentProducts;
+            MissingProducts = missingProducts;
+        }
+    }
+
+    public readonly struct StoreConnectResult
+    {
+        public ConnectStatus Status { get; }
+        public string Error { get; }
+
+        public StoreConnectResult(
+            ConnectStatus status,
+            string error = null
+        )
+        {
+            Status = status;
+            Error = error;
         }
     }
 }

@@ -9,7 +9,7 @@ namespace GG.Unity.IAP
     {
         event Action<IReadOnlyList<string>> PurchasesFetched;
         event Action<PurchaseResult> PurchaseUpdated;
-        Task<FetchResult> FetchPurchasesAsync(float timeoutMilliseconds);
+        Task<FetchPurchasesResult> FetchPurchasesAsync(float timeoutMilliseconds);
         Task<PurchaseResult> PurchaseAsync(string productId, CancellationToken cancellationToken);
     }
 }
