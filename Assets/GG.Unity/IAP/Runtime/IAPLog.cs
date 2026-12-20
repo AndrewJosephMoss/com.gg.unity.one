@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace GG.Unity.IAP
 {
-    internal static class IAPLog
+    public static class IAPLog
     {
         private const string Prefix = "[GG.IAP] ";
 

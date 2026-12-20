@@ -1,0 +1,17 @@
+{
+    "name": "GG.Unity.IAP.UnityPurchasing",
+    "rootNamespace": "",
+    "references": [
+        "GUID:e14ac790ccf25624b8f9aa9ff1859339",
+        "GUID:60bfecf5cb232594891bc622f40d6bed"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

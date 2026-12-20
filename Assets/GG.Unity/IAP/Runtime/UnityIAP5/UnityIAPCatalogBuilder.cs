@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine.Purchasing;
 using UnityEngine.Purchasing.Extension;
 
-namespace GG.Unity.IAP
+namespace GG.Unity.IAP.UnityPurchasing
 {
     public class UnityIAPCatalogProviderBuilder
     {

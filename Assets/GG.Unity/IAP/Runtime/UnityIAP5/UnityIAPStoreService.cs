@@ -3,7 +3,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine.Purchasing;
 
-namespace GG.Unity.IAP
+namespace GG.Unity.IAP.UnityPurchasing
 {
     /// <summary>
     /// Async wrapper around Unity event driven store connection

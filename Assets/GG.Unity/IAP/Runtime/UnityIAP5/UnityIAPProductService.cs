@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 using UnityEngine.Purchasing;
 using UnityEngine.Purchasing.Extension;
 
-namespace GG.Unity.IAP
+namespace GG.Unity.IAP.UnityPurchasing
 {
     public class UnityIAPProductService : IIAPProductService, IDisposable
     {
