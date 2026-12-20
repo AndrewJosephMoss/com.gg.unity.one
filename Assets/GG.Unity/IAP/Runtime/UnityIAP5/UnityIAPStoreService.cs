@@ -43,11 +43,6 @@ namespace GG.Unity.IAP
                 throw new ArgumentOutOfRangeException(nameof(timeout), NegativeTimeoutError);
             }
 
-            if (store == null)
-            {
-                return new StoreConnectResult(ConnectStatus.Failed, error: NoStoreServiceError);
-            }
-
             if (store.GetConnectionState() == ConnectionState.Connected)
             {
                 return new StoreConnectResult(ConnectStatus.Connected);

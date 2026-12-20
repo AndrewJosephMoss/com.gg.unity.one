@@ -60,11 +60,6 @@ namespace GG.Unity.IAP
                 return new FetchProductsResult(FetchStatus.InProgress);
             }
 
-            if (productService == null)
-            {
-                return new FetchProductsResult(FetchStatus.Failed, error: NoProductServiceError);
-            }
-
             var tcs = new TaskCompletionSource<FetchProductsResult>(
                 TaskCreationOptions.RunContinuationsAsynchronously
             );
@@ -161,14 +156,18 @@ namespace GG.Unity.IAP
             }
             catch (Exception e)
             {
-                IAPLog.Error(string.Format(ProductFetchErrorFormat, e.Message));
+                IAPLog.Error(string.Format(ProductFetchErrorFormat, e));
                 result = new FetchProductsResult(
                     FetchStatus.Failed,
                     error: string.Format(ProductFetchErrorFormat, e.Message)
                 );
             }
+
             productFetchTcs?.TrySetResult(result);
-            ProductsFetched?.Invoke(result);
+            if (result.Status == FetchStatus.Success)
+            {
+                ProductsFetched?.Invoke(result);
+            }
         }
 
         public bool VerifyProductExists(string productId)

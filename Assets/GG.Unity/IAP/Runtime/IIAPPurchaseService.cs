@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -7,9 +6,9 @@ namespace GG.Unity.IAP
 {
     public interface IIAPPurchasingService
     {
-        event Action<IReadOnlyList<string>> PurchasesFetched;
+        event Action<FetchPurchasesResult> PurchasesFetched;
         event Action<PurchaseResult> PurchaseUpdated;
-        Task<FetchPurchasesResult> FetchPurchasesAsync(float timeoutMilliseconds);
+        Task<FetchPurchasesResult> FetchPurchasesAsync(TimeSpan timeout);
         Task<PurchaseResult> PurchaseAsync(string productId, CancellationToken cancellationToken);
     }
 }

@@ -12,6 +12,7 @@ namespace GG.Unity.IAP
     {
         private const string NoPurchaseServiceError =
             "Unity Purchase Service not created. Connect first.";
+        private const string NegativeTimeoutError = "Timeout must be positive.";
         private const string NoGrantHandlerError = "No Grant Handler in purchase service";
         private const string TimeoutErrorFormat = "Purchases fetch timed out after {0}ms.";
         private const string FetchErrorFormat = "Purchases fetch failed: {0}";
@@ -37,8 +38,7 @@ namespace GG.Unity.IAP
 
         // --- Fetching ---
         // List of ids for fetched owned NonConsumable items
-        public event Action<IReadOnlyList<string>> PurchasesFetched;
-        public event Action<IReadOnlyList<string>> DeferredFetched;
+        public event Action<FetchPurchasesResult> PurchasesFetched;
         private TaskCompletionSource<FetchPurchasesResult> fetchTcs;
 
         //  --- Purchasing ---
@@ -51,9 +51,13 @@ namespace GG.Unity.IAP
         // we should update to iterate over to handle this.
         public UnityIAPPurchaseService(IGrantHandler grantHandler)
         {
-            purchaseService = UnityIAPServices.DefaultPurchase();
-            this.grantHandler = grantHandler;
+            if (grantHandler == null)
+            {
+                throw new ArgumentNullException(nameof(grantHandler));
+            }
 
+            this.grantHandler = grantHandler;
+            purchaseService = UnityIAPServices.DefaultPurchase();
             purchaseService.ProcessPendingOrdersOnPurchasesFetched(true);
             purchaseService.OnPurchasesFetched += HandlePurchasesFetched;
             purchaseService.OnPurchasesFetchFailed += HandlePurchasesFetchFailed;
@@ -63,57 +67,67 @@ namespace GG.Unity.IAP
             purchaseService.OnPurchaseDeferred += HandlePurchaseDeferred;
         }
 
-        public async Task<FetchPurchasesResult> FetchPurchasesAsync(float timeoutMilliseconds)
+        public async Task<FetchPurchasesResult> FetchPurchasesAsync(TimeSpan timeout)
         {
             if (disposed)
             {
                 throw new ObjectDisposedException(nameof(UnityIAPPurchaseService));
             }
 
+            if (timeout <= TimeSpan.Zero)
+            {
+                throw new ArgumentOutOfRangeException(nameof(timeout), NegativeTimeoutError);
+            }
+
             if (fetchTcs != null)
             {
-                throw new InvalidOperationException(FetchAlreadyInProcessError);
+                return new FetchPurchasesResult(FetchStatus.InProgress);
             }
 
             var tcs = new TaskCompletionSource<FetchPurchasesResult>(
                 TaskCreationOptions.RunContinuationsAsynchronously
             );
-
             fetchTcs = tcs;
 
-            try
+            using (var timeoutCts = new CancellationTokenSource())
             {
-                purchaseService.FetchPurchases();
+                try
+                {
+                    purchaseService.FetchPurchases();
 
-                var timeoutTask = Task.Delay(TimeSpan.FromMilliseconds(timeoutMilliseconds));
+                    var timeoutTask = Task.Delay(timeout, timeoutCts.Token);
 
-                var finished = await Task.WhenAny(tcs.Task, timeoutTask);
+                    var finished = await Task.WhenAny(tcs.Task, timeoutTask);
 
-                if (finished == timeoutTask)
+                    if (finished == timeoutTask)
+                    {
+                        tcs.TrySetResult(
+                            new FetchPurchasesResult(
+                                status: FetchStatus.Failed,
+                                error: string.Format(TimeoutErrorFormat, timeout.TotalMilliseconds)
+                            )
+                        );
+                    }
+                }
+                catch (Exception e)
                 {
                     tcs.TrySetResult(
                         new FetchPurchasesResult(
                             status: FetchStatus.Failed,
-                            error: string.Format(TimeoutErrorFormat, timeoutMilliseconds)
+                            error: string.Format(FetchErrorFormat, e.Message)
                         )
                     );
                 }
+                finally
+                {
+                    timeoutCts.Cancel();
+                    if (fetchTcs == tcs)
+                    {
+                        fetchTcs = null;
+                    }
+                }
 
                 return await tcs.Task;
-            }
-            catch (Exception e)
-            {
-                tcs.TrySetResult(
-                    new FetchPurchasesResult(status: FetchStatus.Failed, error: e.Message)
-                );
-                return await tcs.Task;
-            }
-            finally
-            {
-                if (fetchTcs == tcs)
-                {
-                    fetchTcs = null;
-                }
             }
         }
 
@@ -124,7 +138,7 @@ namespace GG.Unity.IAP
                     status: FetchStatus.Failed,
                     error: string.Format(
                         FetchErrorFormat,
-                        description?.ToString() ?? UnknownFetchError
+                        description?.FailureReason.ToString() ?? UnknownFetchError
                     )
                 )
             );
@@ -132,30 +146,43 @@ namespace GG.Unity.IAP
 
         private void HandlePurchasesFetched(Orders orders)
         {
-            var owned = orders
-                .ConfirmedOrders.SelectMany(o => ItemsOf(o))
-                .Where(i => i.Product.definition.type != ProductType.Consumable)
-                .Select(i => i.Product.definition.id)
-                .Distinct()
-                .ToList();
+            FetchPurchasesResult result;
+            try
+            {
+                var owned = orders
+                    .ConfirmedOrders.SelectMany(o => ItemsOf(o))
+                    .Where(i => i.Product.definition.type != ProductType.Consumable)
+                    .Select(i => i.Product.definition.id)
+                    .Distinct()
+                    .ToList();
 
-            var deferred = orders
-                .DeferredOrders.SelectMany(o => ItemsOf(o))
-                .Select(i => i.Product.definition.id)
-                .Distinct()
-                .ToList();
+                var deferred = orders
+                    .DeferredOrders.SelectMany(o => ItemsOf(o))
+                    .Select(i => i.Product.definition.id)
+                    .Distinct()
+                    .ToList();
 
-            // Pending orders should be re-routed to the OnPurchasePending event by the Unity IAP API
-
-            fetchTcs?.TrySetResult(
-                new FetchPurchasesResult(
+                result = new FetchPurchasesResult(
                     FetchStatus.Success,
                     ownedProducts: owned,
                     deferredProducts: deferred
-                )
-            );
-            PurchasesFetched?.Invoke(owned);
-            DeferredFetched?.Invoke(deferred);
+                );
+            }
+            catch (Exception e)
+            {
+                IAPLog.Error(string.Format(FetchErrorFormat, e));
+                result = new FetchPurchasesResult(
+                    FetchStatus.Failed,
+                    error: string.Format(FetchErrorFormat, e.Message)
+                );
+            }
+
+            // Pending orders should be re-routed to the OnPurchasePending event by the Unity IAP API
+            fetchTcs?.TrySetResult(result);
+            if (result.Status == FetchStatus.Success)
+            {
+                PurchasesFetched?.Invoke(result);
+            }
         }
 
         public async Task<PurchaseResult> PurchaseAsync(
@@ -349,7 +376,7 @@ namespace GG.Unity.IAP
                 }
                 else if (grantResult.Status == GrantStatus.Success)
                 {
-                    Confirm(order);
+                    purchaseService.ConfirmPurchase(order);
                 }
                 else
                 {
@@ -375,11 +402,6 @@ namespace GG.Unity.IAP
                     PurchaseUpdated?.Invoke(result);
                 }
             }
-        }
-
-        public void Confirm(PendingOrder order)
-        {
-            purchaseService.ConfirmPurchase(order);
         }
 
         private void HandlePurchaseConfirmed(Order order)
@@ -458,12 +480,19 @@ namespace GG.Unity.IAP
 
             disposed = true;
 
-            purchaseService.OnPurchasesFetched -= HandlePurchasesFetched;
-            purchaseService.OnPurchasesFetchFailed -= HandlePurchasesFetchFailed;
-            purchaseService.OnPurchasePending -= HandlePurchasePending;
-            purchaseService.OnPurchaseConfirmed -= HandlePurchaseConfirmed;
-            purchaseService.OnPurchaseFailed -= HandlePurchaseFailed;
-            purchaseService.OnPurchaseDeferred -= HandlePurchaseDeferred;
+            if (purchaseService != null)
+            {
+                purchaseService.OnPurchasesFetched -= HandlePurchasesFetched;
+                purchaseService.OnPurchasesFetchFailed -= HandlePurchasesFetchFailed;
+                purchaseService.OnPurchasePending -= HandlePurchasePending;
+                purchaseService.OnPurchaseConfirmed -= HandlePurchaseConfirmed;
+                purchaseService.OnPurchaseFailed -= HandlePurchaseFailed;
+                purchaseService.OnPurchaseDeferred -= HandlePurchaseDeferred;
+            }
+
+            fetchTcs?.TrySetResult(
+                new FetchPurchasesResult(FetchStatus.Failed, error: DisposedError)
+            );
 
             purchaseTcs?.TrySetResult(
                 new PurchaseResult(
@@ -472,6 +501,8 @@ namespace GG.Unity.IAP
                     error: DisposedError
                 )
             );
+
+            PurchasesFetched = null;
         }
     }
 }
