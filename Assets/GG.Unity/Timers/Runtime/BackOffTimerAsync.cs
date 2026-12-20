@@ -8,7 +8,7 @@ namespace GG.Unity.Timers
     /// <summary>
     /// Backoff timer with no MonoBehaviour dependency.
     /// </summary>
-    public sealed class TaskBackOffTimer : IBackOffTimer
+    public sealed class BackOffTimerAsync : IBackOffTimer
     {
         private readonly Action onComplete;
         private readonly float baseDelaySeconds;
@@ -28,7 +28,7 @@ namespace GG.Unity.Timers
         /// Injectable wait. Defaults to Task.Delay (real time, ignores Time.timeScale).
         /// Tests can pass (t, ct) => Task.CompletedTask to retry instantly.
         /// </param>
-        public TaskBackOffTimer(
+        public BackOffTimerAsync(
             Action onComplete,
             float baseDelaySeconds = 2f,
             float maxDelaySeconds = 45f,
