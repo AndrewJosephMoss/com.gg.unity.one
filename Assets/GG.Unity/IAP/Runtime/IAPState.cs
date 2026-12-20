@@ -30,6 +30,7 @@ namespace GG.Unity.IAP
 
     public enum FetchStatus
     {
+        InProgress,
         Success,
         Failed,
     }
@@ -163,10 +164,7 @@ namespace GG.Unity.IAP
         public ConnectStatus Status { get; }
         public string Error { get; }
 
-        public StoreConnectResult(
-            ConnectStatus status,
-            string error = null
-        )
+        public StoreConnectResult(ConnectStatus status, string error = null)
         {
             Status = status;
             Error = error;

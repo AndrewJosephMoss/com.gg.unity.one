@@ -12,7 +12,6 @@ namespace GG.Unity.IAP
     {
         private const string UnknownConnectionFailure = "Unknown";
         private const string NoStoreServiceError = "Unity Store service not created";
-        private const string ConnectionAlreadyInProcess = "Store connection attempt already in process";
         private const string StoreConnectionFailedFormat = "Store connection failed: {0}";
         private const string TimeoutErrorFormat = "Store connection timed out after {0}ms.";
         private const string NegativeTimeoutError = "Timeout must be positive.";
@@ -43,26 +42,20 @@ namespace GG.Unity.IAP
             {
                 throw new ArgumentOutOfRangeException(nameof(timeout), NegativeTimeoutError);
             }
-            
+
             if (store == null)
             {
-                return new StoreConnectResult(
-                    ConnectStatus.Failed,
-                    error: NoStoreServiceError);
+                return new StoreConnectResult(ConnectStatus.Failed, error: NoStoreServiceError);
             }
 
             if (store.GetConnectionState() == ConnectionState.Connected)
             {
-                return new StoreConnectResult(
-                    ConnectStatus.Connected
-                );
+                return new StoreConnectResult(ConnectStatus.Connected);
             }
 
             if (connectTcs != null)
             {
-                return new StoreConnectResult(
-                    ConnectStatus.Connecting,
-                    error: ConnectionAlreadyInProcess);
+                return new StoreConnectResult(ConnectStatus.Connecting);
             }
 
             var tcs = new TaskCompletionSource<StoreConnectResult>(
@@ -75,13 +68,9 @@ namespace GG.Unity.IAP
                 try
                 {
                     _ = store.Connect();
-                    var timeoutTask = Task.Delay(
-                        timeout,
-                        timeoutCts.Token);
+                    var timeoutTask = Task.Delay(timeout, timeoutCts.Token);
 
-                    var finished = await Task.WhenAny(
-                        tcs.Task, 
-                        timeoutTask);
+                    var finished = await Task.WhenAny(tcs.Task, timeoutTask);
 
                     if (finished == timeoutTask)
                     {
@@ -93,7 +82,7 @@ namespace GG.Unity.IAP
                         );
                     }
                 }
-                catch(Exception e)
+                catch (Exception e)
                 {
                     StoreConnectResult result = new StoreConnectResult(
                         ConnectStatus.Failed,
@@ -124,10 +113,7 @@ namespace GG.Unity.IAP
         private void HandleStoreDisconnected(StoreConnectionFailureDescription failure)
         {
             string error = failure?.message ?? UnknownConnectionFailure;
-            StoreConnectResult result = new StoreConnectResult(
-                ConnectStatus.Failed,
-                error: error
-            );
+            StoreConnectResult result = new StoreConnectResult(ConnectStatus.Failed, error: error);
             connectTcs?.TrySetResult(result);
             Disconnected?.Invoke(error);
         }
@@ -141,9 +127,7 @@ namespace GG.Unity.IAP
 
             disposed = true;
             connectTcs?.TrySetResult(
-                new StoreConnectResult(
-                    ConnectStatus.Failed,
-                    error: DisposedError)
+                new StoreConnectResult(ConnectStatus.Failed, error: DisposedError)
             );
 
             if (store != null)
@@ -151,6 +135,8 @@ namespace GG.Unity.IAP
                 store.OnStoreConnected -= HandleStoreConnected;
                 store.OnStoreDisconnected -= HandleStoreDisconnected;
             }
+            Connected = null;
+            Disconnected = null;
         }
     }
 }

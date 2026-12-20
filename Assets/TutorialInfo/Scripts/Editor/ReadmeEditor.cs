@@ -89,7 +89,7 @@ public class ReadmeEditor : Editor
                 AssetDatabase.GUIDToAssetPath(ids[0])
             );
 
-            Selection.objects = new UnityEngine.Object[] { readmeObject };
+            Selection.objects = new Object[] { readmeObject };
 
             return (Readme)readmeObject;
         }

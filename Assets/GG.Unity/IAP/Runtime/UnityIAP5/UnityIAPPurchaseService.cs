@@ -101,13 +101,10 @@ namespace GG.Unity.IAP
 
                 return await tcs.Task;
             }
-            catch(Exception e)
+            catch (Exception e)
             {
                 tcs.TrySetResult(
-                    new FetchPurchasesResult(
-                        status: FetchStatus.Failed,
-                        error: e.Message
-                    )
+                    new FetchPurchasesResult(status: FetchStatus.Failed, error: e.Message)
                 );
                 return await tcs.Task;
             }
@@ -285,7 +282,9 @@ namespace GG.Unity.IAP
         private async void HandlePurchasePending(PendingOrder order)
         {
             if (disposed)
+            {
                 return;
+            }
 
             string transactionId = TransactionIdOf(order);
             if (string.IsNullOrEmpty(transactionId))
@@ -335,9 +334,7 @@ namespace GG.Unity.IAP
                     order.Info.Receipt
                 );
 
-                GrantResult grantResult = await grantHandler.GrantProductsAsync(
-                    grantRequest
-                );
+                GrantResult grantResult = await grantHandler.GrantProductsAsync(grantRequest);
 
                 if (grantResult.Status == GrantStatus.Failed)
                 {
@@ -367,7 +364,8 @@ namespace GG.Unity.IAP
                     PurchaseStatus.Failed,
                     productIds: ProductIdsOf(order),
                     transactionId: TransactionIdOf(order),
-                    error: error);
+                    error: error
+                );
                 if (IsCurrentRequestedOrder(order))
                 {
                     purchaseTcs.TrySetResult(result);
@@ -387,7 +385,9 @@ namespace GG.Unity.IAP
         private void HandlePurchaseConfirmed(Order order)
         {
             if (disposed)
+            {
                 return;
+            }
 
             PurchaseResult result = new PurchaseResult(
                 status: order is FailedOrder ? PurchaseStatus.Failed : PurchaseStatus.Success,

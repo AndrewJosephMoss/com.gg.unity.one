@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine.Purchasing;
 using UnityEngine.Purchasing.Extension;
@@ -10,13 +11,15 @@ namespace GG.Unity.IAP
     public class UnityIAPProductService : IIAPProductService, IDisposable
     {
         private const string NoProductServiceError = "No Unity Product Service. Connect First.";
-        private const string FetchAlreadyInProcessError = "A purchases fetch is already in process";
         private const string TimeoutErrorFormat = "Product fetch timed out after {0}ms.";
         private const string ProductFetchErrorFormat = "Product fetch failed: {0}";
         private const string ProductsMissingWarningFormat =
             "{0} Configured products not returned by store: {1}";
+        private const string NegativeTimeoutError = "Timeout must be positive.";
         private const string UnknownFetchError = "Unknown";
+        private const string DisposedError = "Product service disposed during fetch";
 
+        public event Action<FetchProductsResult> ProductsFetched;
         private readonly IAPCatalogConfig config;
         private readonly ICatalogProvider catalogProvider;
         private IProductService productService;
@@ -28,6 +31,11 @@ namespace GG.Unity.IAP
 
         public UnityIAPProductService(IAPCatalogConfig config)
         {
+            if (config == null)
+            {
+                throw new ArgumentNullException(nameof(config));
+            }
+
             this.config = config;
             catalogProvider = UnityIAPCatalogProviderBuilder.GetCatalogProvider(config);
             productService = UnityIAPServices.DefaultProduct();
@@ -35,73 +43,75 @@ namespace GG.Unity.IAP
             productService.OnProductsFetchFailed += HandleProductsFetchFailed;
         }
 
-        public async Task<FetchProductsResult> FetchProductsAsync(float timeoutMilliseconds)
+        public async Task<FetchProductsResult> FetchProductsAsync(TimeSpan timeout)
         {
             if (disposed)
             {
                 throw new ObjectDisposedException(nameof(UnityIAPProductService));
             }
-            
+
+            if (timeout <= TimeSpan.Zero)
+            {
+                throw new ArgumentOutOfRangeException(nameof(timeout), NegativeTimeoutError);
+            }
+
             if (productFetchTcs != null)
             {
-                throw new InvalidOperationException(FetchAlreadyInProcessError);
+                return new FetchProductsResult(FetchStatus.InProgress);
             }
 
             if (productService == null)
             {
-                return new FetchProductsResult(
-                    FetchStatus.Failed,
-                    error: NoProductServiceError
-                );
+                return new FetchProductsResult(FetchStatus.Failed, error: NoProductServiceError);
             }
 
-            var tcs = new TaskCompletionSource<FetchProductsResult>
-            (
+            var tcs = new TaskCompletionSource<FetchProductsResult>(
                 TaskCreationOptions.RunContinuationsAsynchronously
             );
             productFetchTcs = tcs;
 
-            try
+            using (var timeoutCts = new CancellationTokenSource())
             {
-                catalogProvider.FetchProducts(
-                    productService.FetchProductsWithNoRetries,
-                    DefaultStoreHelper.GetDefaultStoreName()
-                );
+                try
+                {
+                    catalogProvider.FetchProducts(
+                        productService.FetchProductsWithNoRetries,
+                        DefaultStoreHelper.GetDefaultStoreName()
+                    );
 
-                var timeoutTask = Task.Delay(TimeSpan.FromMilliseconds(timeoutMilliseconds));
-                var finished = await Task.WhenAny(
-                    tcs.Task,
-                    timeoutTask
-                );
+                    var timeoutTask = Task.Delay(timeout, timeoutCts.Token);
 
-                if (finished == timeoutTask)
+                    var finished = await Task.WhenAny(tcs.Task, timeoutTask);
+
+                    if (finished == timeoutTask)
+                    {
+                        tcs.TrySetResult(
+                            new FetchProductsResult(
+                                status: FetchStatus.Failed,
+                                error: string.Format(TimeoutErrorFormat, timeout.TotalMilliseconds)
+                            )
+                        );
+                    }
+                }
+                catch (Exception e)
                 {
                     tcs.TrySetResult(
                         new FetchProductsResult(
                             status: FetchStatus.Failed,
-                            error: string.Format(TimeoutErrorFormat, timeoutMilliseconds)
+                            error: string.Format(ProductFetchErrorFormat, e.Message)
                         )
                     );
                 }
+                finally
+                {
+                    timeoutCts.Cancel();
+                    if (tcs == productFetchTcs)
+                    {
+                        productFetchTcs = null;
+                    }
+                }
 
                 return await tcs.Task;
-            }
-            catch(Exception e)
-            {
-                tcs.TrySetResult(
-                    new FetchProductsResult(
-                        status: FetchStatus.Failed,
-                        error: e.Message
-                    )
-                );
-                return await tcs.Task;
-            }
-            finally
-            {
-                if (tcs == productFetchTcs)
-                {
-                    productFetchTcs = null;
-                }
             }
         }
 
@@ -109,50 +119,61 @@ namespace GG.Unity.IAP
         {
             FetchProductsResult result = new FetchProductsResult(
                 FetchStatus.Failed,
-                error: string.Format(ProductFetchErrorFormat,
-                    failed?.ToString() ?? UnknownFetchError)
+                error: string.Format(
+                    ProductFetchErrorFormat,
+                    failed?.FailureReason ?? UnknownFetchError
+                )
             );
             productFetchTcs?.TrySetResult(result);
         }
 
         private void HandleProductsFetched(List<Product> list)
         {
-            Products = GetProductsInfo();
-
-            var present = new HashSet<string>(Products.Select(p => p.Id));
-            var missing = config
-                .Products.Where(p => p != null)
-                .Where(p => !string.IsNullOrWhiteSpace(p.id) && !present.Contains(p.id))
-                .Select(p => p.id)
-                .ToHashSet();
-
-            if (missing.Count() > 0)
+            FetchProductsResult result;
+            try
             {
-                IAPLog.Warn(
-                    string.Format(
-                        ProductsMissingWarningFormat,
-                        missing.Count(),
-                        string.Join(", ", missing)
-                    )
+                var products = GetProductsInfo();
+
+                var present = new HashSet<string>(products.Select(p => p.Id));
+                var missing = config
+                    .Products.Where(p => p != null)
+                    .Where(p => !string.IsNullOrWhiteSpace(p.id) && !present.Contains(p.id))
+                    .Select(p => p.id)
+                    .ToHashSet();
+
+                if (missing.Count > 0)
+                {
+                    IAPLog.Warn(
+                        string.Format(
+                            ProductsMissingWarningFormat,
+                            missing.Count,
+                            string.Join(", ", missing)
+                        )
+                    );
+                }
+
+                Products = products;
+                result = new FetchProductsResult(
+                    FetchStatus.Success,
+                    presentProducts: present,
+                    missingProducts: missing
                 );
             }
-
-            FetchProductsResult result = new FetchProductsResult(
-                FetchStatus.Success,
-                presentProducts: present,
-                missingProducts: missing
-            );
+            catch (Exception e)
+            {
+                IAPLog.Error(string.Format(ProductFetchErrorFormat, e.Message));
+                result = new FetchProductsResult(
+                    FetchStatus.Failed,
+                    error: string.Format(ProductFetchErrorFormat, e.Message)
+                );
+            }
             productFetchTcs?.TrySetResult(result);
+            ProductsFetched?.Invoke(result);
         }
 
         public bool VerifyProductExists(string productId)
         {
-            if (productService == null)
-            {
-                throw new InvalidOperationException(NoProductServiceError);
-            }
-
-            return productService?.GetProducts()?.Any(p => p.definition.id == productId) == true;
+            return Products.Any(p => p.Id == productId);
         }
 
         private IReadOnlyList<ProductInfo> GetProductsInfo()
@@ -181,11 +202,21 @@ namespace GG.Unity.IAP
         public void Dispose()
         {
             if (disposed)
+            {
                 return;
+            }
 
             disposed = true;
-            productService.OnProductsFetched -= HandleProductsFetched;
-            productService.OnProductsFetchFailed -= HandleProductsFetchFailed;
+            productFetchTcs?.TrySetResult(
+                new FetchProductsResult(FetchStatus.Failed, error: DisposedError)
+            );
+
+            if (productService != null)
+            {
+                productService.OnProductsFetched -= HandleProductsFetched;
+                productService.OnProductsFetchFailed -= HandleProductsFetchFailed;
+            }
+            ProductsFetched = null;
         }
 
         private static IAPProductType ToIapProductType(ProductType type)

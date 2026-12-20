@@ -11,14 +11,10 @@ namespace GG.Unity.IAP
     public struct GrantRequest
     {
         public IEnumerable<string> ProductIds { get; }
-        public string TransactionId { get;}
+        public string TransactionId { get; }
         public string Receipt { get; }
 
-        public GrantRequest(
-            IEnumerable<string> productIds,
-            string transactionId,
-            string receipt
-        )
+        public GrantRequest(IEnumerable<string> productIds, string transactionId, string receipt)
         {
             ProductIds = productIds;
             TransactionId = transactionId;
