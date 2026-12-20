@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace GG.Unity.IAP
@@ -19,13 +20,22 @@ namespace GG.Unity.IAP
 
     public enum PurchaseStatus
     {
+        Processing,
         Success,
-        Cancelled,
         Failed,
         Deferred,
         NotReady,
         UnknownProduct,
-        Busy,
+    }
+
+    public enum PurchaseFailureKind
+    {
+        None,
+        UserCancelled,
+        StoreError,
+        GrantFailed,
+        ConfirmationFailed,
+        InvalidOrder,
     }
 
     public enum FetchStatus
@@ -79,42 +89,51 @@ namespace GG.Unity.IAP
     public readonly struct PurchaseResult
     {
         public PurchaseStatus Status { get; }
-        public IEnumerable<string> ProductIds { get; }
+        public IReadOnlyList<string> ProductIds { get; }
         public string TransactionId { get; }
         public string Error { get; }
+        public PurchaseFailureKind FailureKind { get; }
 
         public bool IsSuccess => Status == PurchaseStatus.Success;
+        public bool IsUserCancelled => FailureKind == PurchaseFailureKind.UserCancelled;
 
         public PurchaseResult(
             PurchaseStatus status,
-            IEnumerable<string> productIds,
+            IReadOnlyList<string> productIds,
             string transactionId = null,
-            string error = null
+            string error = null,
+            PurchaseFailureKind failureKind = PurchaseFailureKind.None
         )
         {
             Status = status;
-            ProductIds = productIds;
+            ProductIds = productIds ?? Array.Empty<string>();
             TransactionId = transactionId;
             Error = error;
+            FailureKind = failureKind;
         }
 
         public static PurchaseResult FromSingleId(
             PurchaseStatus status,
             string productId,
             string transactionId = null,
-            string error = null
+            string error = null,
+            PurchaseFailureKind failureKind = PurchaseFailureKind.None
         )
         {
             return new PurchaseResult(
                 status,
                 new List<string>() { productId },
                 transactionId,
-                error
+                error,
+                failureKind
             );
         }
 
         public override string ToString() =>
-            $"{Status} (products: {string.Join(",", ProductIds)}, txn: {TransactionId ?? "-"}{(Error != null ? ", error: " + Error : string.Empty)})";
+            $"{Status} (products: {string.Join(",", ProductIds ?? Array.Empty<string>())}, txn: {TransactionId ?? "-"}"
+            + (FailureKind != PurchaseFailureKind.None ? $", kind: {FailureKind}" : string.Empty)
+            + (Error != null ? $", error: {Error}" : string.Empty)
+            + ")";
     }
 
     public readonly struct FetchPurchasesResult
