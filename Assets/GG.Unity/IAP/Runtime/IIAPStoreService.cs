@@ -7,6 +7,6 @@ namespace GG.Unity.IAP
     {
         event Action Connected;
         event Action<string> Disconnected;
-        Task<StoreConnectResult> ConnectAsync(TimeSpan timoeout);
+        Task<StoreConnectResult> ConnectAsync(TimeSpan timeout);
     }
 }
