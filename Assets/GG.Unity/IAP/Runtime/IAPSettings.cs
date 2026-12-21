@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace GG.Unity.IAP
 {
@@ -17,12 +18,19 @@ namespace GG.Unity.IAP
         private float jitterFraction = 0.2f;
 
         [Header("Timeouts")]
-        [SerializeField]
-        private float productFetchTimeoutSeconds = 20f;
+        [SerializeField, Min(1f)]
+        private float connectTimeoutSeconds = 15f;
+
+        [SerializeField, Min(1f), FormerlySerializedAs("productFetchTimeoutSeconds")]
+        private float fetchTimeoutSeconds = 20f;
 
         public float BaseRetryDelaySeconds => baseRetryDelaySeconds;
         public float MaxRetryDelaySeconds => maxRetryDelaySeconds;
         public float JitterFraction => jitterFraction;
-        public float FetchTimeoutSeconds => productFetchTimeoutSeconds;
+        public float ConnectTimeoutSeconds => connectTimeoutSeconds;
+        public float FetchTimeoutSeconds => fetchTimeoutSeconds;
+
+        public TimeSpan ConnectTimeout => TimeSpan.FromSeconds(connectTimeoutSeconds);
+        public TimeSpan FetchTimeout => TimeSpan.FromSeconds(fetchTimeoutSeconds);
     }
 }

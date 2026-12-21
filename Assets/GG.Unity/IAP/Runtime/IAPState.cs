@@ -11,6 +11,16 @@ namespace GG.Unity.IAP
         Ready,
     }
 
+    public enum ProductState
+    {
+        Unavailable,
+        Available,
+        Purchasing,
+        Processing,
+        Deferred,
+        Owned,
+    }
+
     public enum IAPProductType
     {
         Consumable,
