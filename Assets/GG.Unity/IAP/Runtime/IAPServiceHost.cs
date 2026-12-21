@@ -37,8 +37,7 @@ namespace GG.Unity.IAP
                 return;
             }
 
-            // Unity's null check: unassigned inspector references are not C# null in the editor.
-            if (catalog == null || grantHandler == null)
+            if (catalog == null || !grantHandler.HasValue || !serviceFactory.HasValue)
             {
                 Debug.LogError(MissingReferencesError, this);
                 enabled = false;

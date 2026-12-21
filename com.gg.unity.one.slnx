@@ -6,7 +6,9 @@
   <Project Path="Assembly-CSharp-Editor.csproj" />
   <Project Path="GG.Unity.ClickToMove.csproj" />
   <Project Path="GG.Unity.IAP.UnityPurchasing.csproj" />
+  <Project Path="GG.Unity.IAP.Tests.Editor.csproj" />
   <Project Path="GG.Unity.Advertisement.LevelPlay.csproj" />
+  <Project Path="GG.Unity.IAP.Tests.Runtime.csproj" />
   <Project Path="GG.Unity.IAP.csproj" />
   <Project Path="GG.Unity.Timers.csproj" />
   <Project Path="GG.Unity.Clickable.csproj" />
