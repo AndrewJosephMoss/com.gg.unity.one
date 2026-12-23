@@ -1,0 +1,10 @@
+{
+    "name": "com.gg.unity.encryption",
+    "version": "1.0.0",
+    "displayName": "GG Unity Encryption",
+    "description": "Encodes text",
+    "unity": "2021.3",
+    "author": {
+        "name": "Andrew Moss"
+    }
+}
