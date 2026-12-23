@@ -1,7 +1,8 @@
+/* Claude created tests */
 using System;
 using NUnit.Framework;
 
-namespace GG.Unity.Encryption.Tests
+namespace GG.Unity.Obfuscation.Tests
 {
     public class ProtectedTextCodecTests
     {

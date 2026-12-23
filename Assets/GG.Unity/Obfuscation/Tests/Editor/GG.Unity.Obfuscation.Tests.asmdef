@@ -1,10 +1,11 @@
 {
-    "name": "GG.Unity.Encryption.Tests",
+    "name": "GG.Unity.Obfuscation.Tests",
     "rootNamespace": "GG.Unity.Encryption.Tests",
     "references": [
         "GG.Unity.Encryption",
         "UnityEngine.TestRunner",
-        "UnityEditor.TestRunner"
+        "UnityEditor.TestRunner",
+        "GG.Unity.Obfuscation"
     ],
     "includePlatforms": [
         "Editor"

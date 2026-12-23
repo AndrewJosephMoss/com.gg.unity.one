@@ -1,5 +1,5 @@
 {
-    "name": "GG.Unity.Encryption",
+    "name": "GG.Unity.Obfuscation",
     "rootNamespace": "",
     "references": [],
     "includePlatforms": [],
