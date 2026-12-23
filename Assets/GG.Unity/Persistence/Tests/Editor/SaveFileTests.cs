@@ -7,6 +7,7 @@ using NUnit.Framework;
 
 namespace GG.Unity.Persistence.Tests
 {
+    // Ordered by importance: what would hurt players most comes first.
     public class SaveFileTests
     {
         private const string Secret = "test-secret";
@@ -150,6 +151,24 @@ namespace GG.Unity.Persistence.Tests
             saveFile.Save("new game");
 
             AssertLoads(saveFile, LoadResult.Ok, "new game");
+        }
+
+        /// <summary>
+        /// Why: a save has up to three files. If any of them is missed, a deleted save comes
+        /// back the next time the game starts.
+        /// </summary>
+        [Test]
+        public void DeletedSave_DoesNotComeBack()
+        {
+            saveFile.Save("old");
+            saveFile.Save("new");
+            File.Copy(path, tempPath);
+            Assert.IsTrue(saveFile.Exists);
+
+            saveFile.Delete();
+
+            Assert.IsFalse(saveFile.Exists);
+            AssertLoads(saveFile, LoadResult.NotFound, null);
         }
 
         /// <summary>

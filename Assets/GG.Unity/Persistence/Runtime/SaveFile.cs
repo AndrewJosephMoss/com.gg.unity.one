@@ -71,8 +71,24 @@ namespace GG.Unity.Persistence
             if (TryRead(tempPath, out text)) return LoadResult.Recovered;
             if (TryRead(backupPath, out text)) return LoadResult.Recovered;
 
-            bool anyFileExists = File.Exists(path) || File.Exists(tempPath) || File.Exists(backupPath);
-            return anyFileExists ? LoadResult.Invalid : LoadResult.NotFound;
+            return Exists ? LoadResult.Invalid : LoadResult.NotFound;
+        }
+
+        /// <summary>True if any file of this save exists, usable or not.</summary>
+        public bool Exists
+        {
+            get { return File.Exists(path) || File.Exists(tempPath) || File.Exists(backupPath); }
+        }
+
+        /// <summary>
+        /// Deletes the save and its other copies. The main file goes last, so if this is
+        /// interrupted, the current save is still there rather than an older one.
+        /// </summary>
+        public void Delete()
+        {
+            File.Delete(backupPath);
+            File.Delete(tempPath);
+            File.Delete(path);
         }
 
         private bool TryRead(string file, out string text)

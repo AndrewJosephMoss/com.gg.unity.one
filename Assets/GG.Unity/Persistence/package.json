@@ -1,10 +1,14 @@
 {
     "name": "com.gg.unity.persistence",
-    "version": "1.0.0",
+    "version": "1.2.0",
     "displayName": "GG Unity Persistence",
-    "description": "Saves text to a local file. Rejects edited or corrupted saves and recovers from interrupted ones.",
+    "description": "Saves game data to local files, automatically and in slots. Rejects edited or corrupted saves and recovers from interrupted ones.",
     "unity": "2021.3",
     "dependencies": {
-        "com.gg.unity.obfuscation": "1.0.0"
+        "com.gg.unity.obfuscation": "1.0.0",
+        "com.unity.nuget.newtonsoft-json": "3.2.1"
+    },
+    "author": {
+        "name": "GG"
     }
 }
