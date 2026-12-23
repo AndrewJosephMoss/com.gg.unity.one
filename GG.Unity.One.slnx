@@ -8,6 +8,7 @@
   <Project Path="GG.Unity.IAP.UnityPurchasing.csproj" />
   <Project Path="GG.Unity.IAP.Tests.Editor.csproj" />
   <Project Path="GG.Unity.Advertisement.LevelPlay.csproj" />
+  <Project Path="GG.Unity.Persistence.csproj" />
   <Project Path="GG.Unity.IAP.Tests.Runtime.csproj" />
   <Project Path="GG.Unity.IAP.csproj" />
   <Project Path="GG.Unity.Timers.csproj" />
@@ -19,4 +20,5 @@
   <Project Path="GG.Unity.Serialization.csproj" />
   <Project Path="GG.Unity.Serialization.Editor.csproj" />
   <Project Path="GG.Unity.UserInterface.Buttons.csproj" />
+  <Project Path="GG.Unity.Persistence.Tests.csproj" />
 </Solution>

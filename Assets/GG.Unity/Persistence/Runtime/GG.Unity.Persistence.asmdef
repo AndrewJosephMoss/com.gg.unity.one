@@ -1,0 +1,16 @@
+{
+    "name": "GG.Unity.Persistence",
+    "rootNamespace": "GG.Unity.Persistence",
+    "references": [
+        "GG.Unity.Obfuscation"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}
