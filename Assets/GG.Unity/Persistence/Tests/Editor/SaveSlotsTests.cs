@@ -6,7 +6,6 @@ using NUnit.Framework;
 
 namespace GG.Unity.Persistence.Tests
 {
-    // Ordered by importance: what would hurt players most comes first.
     public class SaveSlotsTests
     {
         private class GameData

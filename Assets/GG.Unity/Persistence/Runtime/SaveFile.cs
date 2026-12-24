@@ -65,25 +65,30 @@ namespace GG.Unity.Persistence
 
         public LoadResult TryLoad(out string text)
         {
-            if (TryRead(path, out text)) return LoadResult.Ok;
+            if (TryRead(path, out text))
+            {
+                return LoadResult.Ok;
+            }
 
             // A complete temp file is newer than the backup, so try it first.
-            if (TryRead(tempPath, out text)) return LoadResult.Recovered;
-            if (TryRead(backupPath, out text)) return LoadResult.Recovered;
+            if (TryRead(tempPath, out text))
+            {
+                return LoadResult.Recovered;
+            }
+
+            if (TryRead(backupPath, out text))
+            {
+                return LoadResult.Recovered;
+            }
 
             return Exists ? LoadResult.Invalid : LoadResult.NotFound;
         }
 
-        /// <summary>True if any file of this save exists, usable or not.</summary>
         public bool Exists
         {
             get { return File.Exists(path) || File.Exists(tempPath) || File.Exists(backupPath); }
         }
 
-        /// <summary>
-        /// Deletes the save and its other copies. The main file goes last, so if this is
-        /// interrupted, the current save is still there rather than an older one.
-        /// </summary>
         public void Delete()
         {
             File.Delete(backupPath);
@@ -98,8 +103,14 @@ namespace GG.Unity.Persistence
             {
                 return File.Exists(file) && codec.TryDecode(File.ReadAllBytes(file), out text);
             }
-            catch (IOException) { return false; }
-            catch (UnauthorizedAccessException) { return false; }
+            catch (IOException)
+            {
+                return false;
+            }
+            catch (UnauthorizedAccessException)
+            {
+                return false;
+            }
         }
     }
 }

@@ -67,7 +67,10 @@ namespace GG.Unity.Persistence
         /// <summary>Saves and closes the open slot, if there is one.</summary>
         public void Close()
         {
-            if (openData == null) return;
+            if (openData == null)
+            {
+                return;
+            }
             openData.SaveAutomatically();
             openData.CloseWithoutSaving();
             openData = null;
@@ -88,7 +91,10 @@ namespace GG.Unity.Persistence
 
         private SaveFile FileFor(int slot)
         {
-            if (slot < 0) throw new ArgumentOutOfRangeException(nameof(slot), "Slots start at 0");
+            if (slot < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(slot), "Slots start at 0");
+            }
             return new SaveFile(Path.Combine(folder, "slot_" + slot + ".dat"), secret);
         }
     }

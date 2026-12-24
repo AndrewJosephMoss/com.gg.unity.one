@@ -32,7 +32,9 @@ namespace GG.Unity.Persistence
         public static void SaveAll()
         {
             foreach (IAutoSaved data in Open.ToArray())
+            {
                 data.SaveAutomatically();
+            }
         }
 
         // Static fields survive between play sessions if domain reload is turned off in the
@@ -54,7 +56,10 @@ namespace GG.Unity.Persistence
 
         private void OnApplicationPause(bool paused)
         {
-            if (paused) SaveAll();
+            if (paused)
+            {
+                SaveAll();
+            }
         }
 
         private void OnApplicationQuit()

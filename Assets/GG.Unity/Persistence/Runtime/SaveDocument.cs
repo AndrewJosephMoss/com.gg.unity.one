@@ -18,14 +18,11 @@ namespace GG.Unity.Persistence
 
     internal static class SaveDocument
     {
-        // Create, unlike JsonConvert, ignores global settings that other code may have changed.
         private static readonly JsonSerializer Serializer = JsonSerializer.Create(new JsonSerializerSettings
         {
             // By default, loaded items are added to those a collection starts with. That would
             // duplicate list items and bring back removed dictionary entries.
             ObjectCreationHandling = ObjectCreationHandling.Replace,
-
-            // In fields of type object, text that looks like a date stays text.
             DateParseHandling = DateParseHandling.None
         });
 
@@ -42,10 +39,14 @@ namespace GG.Unity.Persistence
         {
             SaveDocument<T> document;
             using (var reader = new JsonTextReader(new StringReader(json)))
+            {
                 document = Serializer.Deserialize<SaveDocument<T>>(reader);
+            }
 
             if (document == null || document.Metadata == null || document.Data == null)
+            {
                 throw new InvalidDataException("This save was not written by PersistentData.");
+            }
             return document;
         }
     }

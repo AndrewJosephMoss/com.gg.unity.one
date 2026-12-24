@@ -1,6 +1,5 @@
 namespace GG.Unity.Persistence
 {
-    /// <summary>Saves and loads one piece of text, typically a whole game state as JSON.</summary>
     public interface ISaveStore
     {
         /// <summary>Replaces the current save. Throws if it can't be written.</summary>
