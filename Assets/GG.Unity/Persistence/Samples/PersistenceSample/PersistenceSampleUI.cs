@@ -1,5 +1,7 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
@@ -26,6 +28,13 @@ namespace GG.Unity.Persistence.Samples
         private Button startLevelButton;
         private Button finishLevelButton;
 
+        private GameObject checksPanel;
+        private Text checksLog;
+        private Button runAgainButton;
+        private Button leaveChecksButton;
+        private SampleChecks checks;
+        private bool showingChecks;
+
         private Text messages;
 
         private void Start()
@@ -35,7 +44,16 @@ namespace GG.Unity.Persistence.Samples
             Transform root = SampleUIBuilder.CreateScreen(transform);
             BuildMenu(root);
             BuildGame(root);
+            BuildChecks(root);
             messages = SampleUIBuilder.AddLabel(root, 14);
+
+            checks = new SampleChecks(Path.Combine(Application.persistentDataPath, "PersistenceSampleChecks"));
+            string restartResult = checks.FinishRestartCheck();
+            if (restartResult != null)
+            {
+                checksLog.text = restartResult;
+                showingChecks = true;
+            }
 
             sample.Refreshed += Refresh;
             Refresh();
@@ -69,6 +87,8 @@ namespace GG.Unity.Persistence.Samples
             continueButton = SampleUIBuilder.AddButton(shared, "Continue last slot",
                 () => sample.OpenSlot(sample.Shared.Data.lastSlot));
             removeAdsButton = SampleUIBuilder.AddButton(shared, "Buy \"remove ads\"", sample.BuyRemoveAds);
+
+            SampleUIBuilder.AddButton(column, "Run checks on this device", RunChecks);
         }
 
         private void BuildGame(Transform root)
@@ -96,11 +116,55 @@ namespace GG.Unity.Persistence.Samples
             SampleUIBuilder.AddButton(row, "Back to slots", sample.CloseSlot);
         }
 
+        private void BuildChecks(Transform root)
+        {
+            Transform column = SampleUIBuilder.AddColumn(root);
+            checksPanel = column.gameObject;
+            SampleUIBuilder.AddLabel(column, 22).text = "Checks";
+            checksLog = SampleUIBuilder.AddLabel(column, 16);
+
+            Transform row = SampleUIBuilder.AddRow(column);
+            runAgainButton = SampleUIBuilder.AddButton(row, "Run all checks", RunChecks);
+            leaveChecksButton = SampleUIBuilder.AddButton(row, "Back to slots", LeaveChecks);
+        }
+
+        private void RunChecks()
+        {
+            showingChecks = true;
+            Refresh();
+            StartCoroutine(RunChecksOneByOne());
+        }
+
+        private IEnumerator RunChecksOneByOne()
+        {
+            runAgainButton.interactable = false;
+            leaveChecksButton.interactable = false;
+            checksLog.text = "";
+
+            foreach (string line in checks.Run())
+            {
+                checksLog.text += line + "\n";
+                yield return null;
+            }
+
+            runAgainButton.interactable = true;
+            leaveChecksButton.interactable = true;
+        }
+
+        private void LeaveChecks()
+        {
+            showingChecks = false;
+            Refresh();
+        }
+
         private void Refresh()
         {
             bool playing = sample.Game != null;
-            menu.SetActive(!playing);
+            menu.SetActive(!playing && !showingChecks);
             game.SetActive(playing);
+            checksPanel.SetActive(showingChecks);
+            messages.gameObject.SetActive(!showingChecks);
+            if (showingChecks) return;
 
             if (playing) RefreshGame(sample.Game);
             else RefreshMenu();
