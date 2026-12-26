@@ -1,0 +1,17 @@
+{
+    "name": "GG.Unity.UserInterface.Samples.PanelShowcase",
+    "rootNamespace": "",
+    "references": [
+        "GUID:1b758dca32f108e4cb516e7f265a7377",
+        "GUID:8d2ee39a8e8c44988e05e4a7502d96d7"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

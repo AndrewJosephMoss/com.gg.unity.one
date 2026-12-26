@@ -1,0 +1,13 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:gg="GG.Unity.UserInterface.Panels" editor-extension-mode="False">
+    <!-- Wrappers ignore picking, so taps beside the card reach the panel's backdrop. -->
+    <ui:VisualElement class="gg-dialog" picking-mode="Ignore">
+        <ui:VisualElement class="gg-card">
+            <ui:Label name="title" class="gg-title" />
+            <ui:Label name="body" class="gg-body" />
+            <ui:VisualElement class="gg-buttons">
+                <!-- panel-close: the framework closes the panel when this is pressed -->
+                <ui:Button text="OK" class="gg-button gg-button--primary panel-close" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

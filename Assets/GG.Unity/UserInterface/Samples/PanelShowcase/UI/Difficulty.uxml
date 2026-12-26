@@ -1,0 +1,14 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:gg="GG.Unity.UserInterface.Panels" editor-extension-mode="False">
+    <Style src="Showcase.uss" />
+    <!-- A bottom sheet: easier to reach on a phone than a dialog in the middle. -->
+    <ui:VisualElement class="sheet-area" picking-mode="Ignore">
+        <ui:VisualElement class="sheet">
+            <gg:SafeArea>
+                <ui:Label text="Choose a difficulty" class="gg-title" />
+                <ui:Button name="easy" text="Easy" class="gg-button sheet__button" />
+                <ui:Button name="normal" text="Normal" class="gg-button sheet__button" />
+                <ui:Button name="hard" text="Hard" class="gg-button sheet__button" />
+            </gg:SafeArea>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

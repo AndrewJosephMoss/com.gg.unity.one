@@ -1,11 +1,10 @@
 using UnityEngine;
-using UnityEngine.Serialization;
 
 namespace GG.Unity.UserInterface.Panels
 {
     public class PanelOpener : MonoBehaviour
     {
-        [SerializeField, FormerlySerializedAs("service")]
+        [SerializeField]
         private PanelManager manager;
 
         [SerializeField]

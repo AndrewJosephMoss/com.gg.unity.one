@@ -1,0 +1,25 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:gg="GG.Unity.UserInterface.Panels" editor-extension-mode="False">
+    <Style src="Showcase.uss" />
+    <gg:SafeArea>
+        <!-- Leaves room for the HUD, which is a panel of its own on a lower layer. -->
+        <ui:VisualElement class="home" picking-mode="Ignore">
+            <ui:Label name="status" class="home__status" />
+            <ui:ScrollView class="home__list" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden">
+                <ui:Label text="Dialogs" class="home__heading" />
+                <ui:Button name="message" text="Message" class="gg-button home__button" />
+                <ui:Button name="confirm" text="Question with an answer" class="gg-button home__button" />
+                <ui:Button name="queue" text="Two questions at once" class="gg-button home__button" />
+                <ui:Button name="timeout" text="Question with a time limit" class="gg-button home__button" />
+                <ui:Button name="prompt" text="Ask for a name" class="gg-button home__button" />
+                <ui:Button name="difficulty" text="Your own panel: difficulty" class="gg-button home__button" />
+                <ui:Label text="Other panels" class="home__heading" />
+                <ui:Button name="toasts" text="Three toasts" class="gg-button home__button" />
+                <ui:Button name="loading" text="Load two things" class="gg-button home__button" />
+                <ui:Button name="about" text="Open another screen" class="gg-button home__button" />
+                <ui:Label text="Game and UI" class="home__heading" />
+                <ui:Button name="coins" text="Add 10 coins" class="gg-button home__button" />
+                <ui:Button name="reload" text="Rebuild the UI" class="gg-button home__button" />
+            </ui:ScrollView>
+        </ui:VisualElement>
+    </gg:SafeArea>
+</ui:UXML>

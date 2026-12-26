@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90f9c5cf3d7d47acb760ea7238403ab4, type: 3}
+  m_Name: Home
+  m_EditorClassIdentifier: 
+  tree: {fileID: 9197481963319205126, guid: 5c9d6659759240b79fb3fc20a07cc030, type: 3}
+  kind: 0
+  layer: 100
+  singleton: 1
+  modal: 0
+  closeOnBack: 0
+  focusOnOpen: 0
+  closeOnBackdropClick: 0
+  closeDuration: 0.15
+  message: {fileID: 11400000, guid: 78022e512b63471d9de5b04b4abfca2c, type: 2}
+  confirm: {fileID: 11400000, guid: 87e4f08f2be6443099c8aff2e6af31ef, type: 2}
+  prompt: {fileID: 11400000, guid: 5f3cd765fe0c41099e3725e8de79c51a, type: 2}
+  toast: {fileID: 11400000, guid: 3fa699095ddf44bc9051a7ebcea4cf21, type: 2}
+  loading: {fileID: 11400000, guid: 8db80bf54a4e44adaaf10d7071ec70b0, type: 2}
+  difficulty: {fileID: 11400000, guid: c40234545c084d17b9dbac733bd50737, type: 2}
+  about: {fileID: 11400000, guid: 977b5f55d39e4f9283bde1879c5a3231, type: 2}

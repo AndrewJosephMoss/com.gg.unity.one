@@ -1,0 +1,122 @@
+/* Only what the sample adds. The gg- classes come from the package's DefaultPanels.uss. */
+
+/* ---- HUD ---- */
+
+.hud {
+    background-color: var(--gg-surface, rgb(36, 41, 54));
+}
+
+.hud__row {
+    flex-direction: row;
+    justify-content: space-between;
+    margin: 28px 48px 0 48px;
+}
+
+.hud__text {
+    margin: 0;
+    padding: 0;
+    font-size: 44px;
+    -unity-font-style: bold;
+    color: var(--gg-text, rgb(255, 255, 255));
+}
+
+.hud__text--coins {
+    color: rgb(255, 209, 102);
+}
+
+.hud__small {
+    margin: 4px 48px 24px 48px;
+    padding: 0;
+    font-size: 32px;
+    color: var(--gg-text-muted, rgb(178, 186, 204));
+}
+
+/* ---- Home ---- */
+
+.home {
+    flex-grow: 1;
+    flex-shrink: 1;
+    margin-top: 170px; /* the HUD's height below the safe area */
+    padding: 32px 48px 0 48px;
+}
+
+.home__status {
+    min-height: 112px;
+    margin: 0;
+    padding: 0;
+    font-size: 40px;
+    white-space: normal;
+    -unity-text-align: middle-left;
+    color: var(--gg-text, rgb(255, 255, 255));
+}
+
+.home__list {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.home__heading {
+    margin: 32px 0 16px 0;
+    padding: 0;
+    font-size: 34px;
+    color: var(--gg-text-muted, rgb(178, 186, 204));
+}
+
+.home__button {
+    flex-grow: 0;
+    flex-shrink: 0;
+    flex-basis: auto;
+    margin: 0 0 20px 0;
+}
+
+/* ---- Bottom sheet ---- */
+
+.sheet-area {
+    flex-grow: 1;
+    justify-content: flex-end;
+}
+
+.sheet {
+    padding: 56px 48px 80px 48px;
+    border-top-left-radius: 48px;
+    border-top-right-radius: 48px;
+    background-color: var(--gg-surface, rgb(36, 41, 54));
+    translate: 0 100%;
+    transition-property: translate;
+    transition-duration: 0.2s;
+    transition-timing-function: ease-out;
+}
+
+.panel-host--visible .sheet {
+    translate: 0 0;
+}
+
+.sheet__button {
+    flex-grow: 0;
+    flex-shrink: 0;
+    flex-basis: auto;
+    margin: 0 0 20px 0;
+}
+
+/* ---- Full screen ---- */
+
+.screen {
+    flex-grow: 1;
+    background-color: rgb(24, 27, 36);
+}
+
+.screen__content {
+    flex-grow: 1;
+    padding: 64px 48px 48px 48px;
+}
+
+.screen__space {
+    flex-grow: 1;
+}
+
+.screen__button {
+    flex-grow: 0;
+    flex-shrink: 0;
+    flex-basis: auto;
+    margin: 0;
+}

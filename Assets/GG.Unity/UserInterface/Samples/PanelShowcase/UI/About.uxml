@@ -1,0 +1,22 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:gg="GG.Unity.UserInterface.Panels" editor-extension-mode="False">
+    <Style src="Showcase.uss" />
+    <ui:VisualElement class="screen">
+        <gg:SafeArea>
+            <ui:VisualElement class="screen__content">
+                <ui:Label class="gg-title">
+                    <Bindings>
+                        <ui:DataBinding property="text" data-source-path="Title" binding-mode="ToTarget" />
+                    </Bindings>
+                </ui:Label>
+                <ui:Label class="gg-body">
+                    <Bindings>
+                        <ui:DataBinding property="text" data-source-path="Body" binding-mode="ToTarget" />
+                    </Bindings>
+                </ui:Label>
+                <ui:VisualElement class="screen__space" />
+                <!-- panel-close is all it takes; no code -->
+                <ui:Button text="Back" class="gg-button gg-button--primary screen__button panel-close" />
+            </ui:VisualElement>
+        </gg:SafeArea>
+    </ui:VisualElement>
+</ui:UXML>

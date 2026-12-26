@@ -1,0 +1,219 @@
+/*
+ * Default look for the Common panels. Assign it to PanelManager's Style Sheet field.
+ *
+ * Sizes suit a panel that is 1080 units wide (Panel Settings: Scale With Screen Size, 1080 x 1920, Match 0).
+ *
+ * To change the colours, set these variables in your theme (.tss) under :root. The value after each comma in
+ * var() is the default.
+ *   --gg-surface   --gg-control   --gg-text     --gg-text-muted
+ *   --gg-accent    --gg-on-accent --gg-error    --gg-backdrop
+ *   --gg-toast     --gg-on-toast
+ */
+
+/* ---- Hosts: classes the framework sets on every panel's root ---- */
+
+.panel-host {
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.15s; /* keep in step with Close Duration on the definitions */
+}
+
+.panel-host--visible {
+    opacity: 1;
+}
+
+.panel-host--modal {
+    background-color: var(--gg-backdrop, rgba(0, 0, 0, 0.6));
+}
+
+/* ---- Dialogs ---- */
+
+.gg-dialog {
+    flex-grow: 1;
+    align-items: center;
+    justify-content: center;
+}
+
+.gg-dialog--top {
+    justify-content: flex-start;
+}
+
+.gg-dialog--top > .gg-card {
+    margin-top: 120px;
+}
+
+.gg-card {
+    width: 88%;
+    max-width: 960px;
+    padding: 56px;
+    border-radius: 40px;
+    background-color: var(--gg-surface, rgb(36, 41, 54));
+    scale: 0.94;
+    transition-property: scale;
+    transition-duration: 0.15s;
+    transition-timing-function: ease-out;
+}
+
+.panel-host--visible .gg-card {
+    scale: 1;
+}
+
+.gg-title {
+    margin: 0 0 24px 0;
+    padding: 0;
+    font-size: 56px;
+    -unity-font-style: bold;
+    white-space: normal;
+    color: var(--gg-text, rgb(255, 255, 255));
+}
+
+.gg-body {
+    margin: 0 0 24px 0;
+    padding: 0;
+    font-size: 40px;
+    white-space: normal;
+    color: var(--gg-text-muted, rgb(178, 186, 204));
+}
+
+.gg-body--center {
+    -unity-text-align: middle-center;
+}
+
+.gg-error {
+    margin: 0 0 24px 0;
+    padding: 0;
+    font-size: 36px;
+    white-space: normal;
+    color: var(--gg-error, rgb(255, 122, 122));
+}
+
+/* ---- Buttons ---- */
+
+.gg-buttons {
+    flex-direction: row;
+    margin: 32px -12px 0 -12px; /* half the gap between buttons */
+}
+
+.gg-button {
+    flex-grow: 1;
+    flex-basis: 0;
+    height: 128px;
+    margin: 0 12px;
+    padding: 0 24px;
+    border-width: 4px;
+    border-color: rgba(0, 0, 0, 0);
+    border-radius: 28px;
+    font-size: 40px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    color: var(--gg-text, rgb(255, 255, 255));
+    background-color: var(--gg-control, rgb(58, 66, 86));
+}
+
+.gg-button--primary {
+    color: var(--gg-on-accent, rgb(255, 255, 255));
+    background-color: var(--gg-accent, rgb(79, 124, 255));
+}
+
+/* Keyboard and gamepad users need to see where they are. */
+.gg-button:focus {
+    border-color: var(--gg-text, rgb(255, 255, 255));
+}
+
+.gg-button:active {
+    opacity: 0.7;
+}
+
+.gg-button:disabled {
+    opacity: 0.4;
+}
+
+/* ---- Text field ---- */
+
+.gg-field {
+    margin: 8px 0 24px 0;
+    font-size: 44px;
+}
+
+.gg-field .unity-base-text-field__input {
+    height: 128px;
+    padding: 0 32px;
+    border-width: 4px;
+    border-color: rgba(0, 0, 0, 0);
+    border-radius: 28px;
+    color: var(--gg-text, rgb(255, 255, 255));
+    background-color: var(--gg-control, rgb(58, 66, 86));
+}
+
+.gg-field:focus .unity-base-text-field__input {
+    border-color: var(--gg-accent, rgb(79, 124, 255));
+}
+
+/* ---- Toast ---- */
+
+.gg-toast-area {
+    align-items: center;
+    justify-content: flex-end;
+}
+
+.gg-toast {
+    max-width: 90%;
+    margin-bottom: 96px;
+    padding: 32px 48px;
+    border-radius: 48px;
+    background-color: var(--gg-toast, rgb(236, 239, 246)); /* stands out from the UI behind it */
+    translate: 0 40px;
+    transition-property: translate;
+    transition-duration: 0.15s;
+    transition-timing-function: ease-out;
+}
+
+.panel-host--visible .gg-toast {
+    translate: 0 0;
+}
+
+.gg-toast__message {
+    margin: 0;
+    padding: 0;
+    font-size: 40px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    color: var(--gg-on-toast, rgb(28, 32, 43));
+}
+
+/* ---- Loading ---- */
+
+.gg-card--loading {
+    width: 70%;
+    align-items: center;
+}
+
+.gg-spinner {
+    width: 128px;
+    height: 128px;
+    margin-bottom: 40px;
+    border-width: 14px;
+    border-radius: 64px;
+    border-color: var(--gg-control, rgb(58, 66, 86));
+    border-top-color: var(--gg-accent, rgb(79, 124, 255));
+}
+
+.gg-progress {
+    width: 100%;
+    margin-top: 16px;
+}
+
+.gg-progress .unity-progress-bar__background {
+    height: 24px;
+    min-height: 0;
+    border-width: 0;
+    border-radius: 12px;
+    background-color: var(--gg-control, rgb(58, 66, 86));
+}
+
+.gg-progress .unity-progress-bar__progress {
+    min-width: 0;
+    border-width: 0;
+    border-radius: 12px;
+    background-color: var(--gg-accent, rgb(79, 124, 255));
+}

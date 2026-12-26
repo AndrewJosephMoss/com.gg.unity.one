@@ -1,0 +1,16 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:gg="GG.Unity.UserInterface.Panels" editor-extension-mode="False">
+    <!-- At the top, so the phone's keyboard doesn't cover it. -->
+    <gg:SafeArea class="gg-dialog gg-dialog--top" picking-mode="Ignore">
+        <ui:VisualElement class="gg-card">
+            <ui:Label name="title" class="gg-title" />
+            <ui:Label name="body" class="gg-body" />
+            <!-- panel-initial-focus: gets focus when the panel opens, which brings up the keyboard -->
+            <ui:TextField name="input" class="gg-field panel-initial-focus" />
+            <ui:Label name="error" class="gg-error" />
+            <ui:VisualElement class="gg-buttons">
+                <ui:Button name="cancel" class="gg-button" />
+                <ui:Button name="confirm" class="gg-button gg-button--primary" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </gg:SafeArea>
+</ui:UXML>

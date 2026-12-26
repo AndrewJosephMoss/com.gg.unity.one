@@ -1,0 +1,7 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:gg="GG.Unity.UserInterface.Panels" editor-extension-mode="False">
+    <gg:SafeArea class="gg-toast-area" picking-mode="Ignore">
+        <ui:VisualElement name="toast" class="gg-toast">
+            <ui:Label name="message" class="gg-toast__message" picking-mode="Ignore" />
+        </ui:VisualElement>
+    </gg:SafeArea>
+</ui:UXML>

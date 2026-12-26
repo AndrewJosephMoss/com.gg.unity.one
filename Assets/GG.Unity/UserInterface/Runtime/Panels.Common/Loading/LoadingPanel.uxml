@@ -1,0 +1,9 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:gg="GG.Unity.UserInterface.Panels" editor-extension-mode="False">
+    <ui:VisualElement class="gg-dialog">
+        <ui:VisualElement class="gg-card gg-card--loading">
+            <ui:VisualElement name="spinner" class="gg-spinner" />
+            <ui:Label name="message" class="gg-body gg-body--center" />
+            <ui:ProgressBar name="progress" low-value="0" high-value="1" class="gg-progress" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

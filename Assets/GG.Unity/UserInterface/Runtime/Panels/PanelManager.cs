@@ -1,5 +1,3 @@
-using System.Threading;
-using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -7,7 +5,7 @@ namespace GG.Unity.UserInterface.Panels
 {
     /// <summary>
     /// Scene entry point: owns a <see cref="PanelManagingService"/> and keeps it attached to the PanelRenderer's root.
-    /// Runs early so other scripts can open panels from their own Awake/Start.
+    /// Open panels from code through <see cref="Service"/>. It's ready before other scripts' Awake, because this runs early.
     /// </summary>
     [RequireComponent(typeof(PanelRenderer))]
     [DefaultExecutionOrder(-100)]
@@ -27,6 +25,7 @@ namespace GG.Unity.UserInterface.Panels
         private PanelManagingService service;
         private int rendererVersion = -1;
 
+        /// <summary>Opens and closes panels. Null before Awake and after OnDestroy.</summary>
         public IPanelService Service => service;
 
         private void Awake()
@@ -67,35 +66,20 @@ namespace GG.Unity.UserInterface.Panels
             service = null;
         }
 
-        public Panel OpenPanel(PanelDefinition definition, object args = null)
+        // For buttons and other events set up in the Inspector. In code, use Service.
+
+        public void OpenPanel(PanelDefinition definition)
         {
             if (service == null)
             {
                 Debug.LogError($"{name}: panel service is not initialised.", this);
-                return null;
+                return;
             }
-            return service.Open(definition, args);
+            service.Open(definition);
         }
 
-        public Task<T> OpenPanelAsync<T>(
-            PanelDefinition definition,
-            object args = null,
-            CancellationToken cancellationToken = default
-        )
-        {
-            if (service == null)
-            {
-                Debug.LogError($"{name}: panel service is not initialised.", this);
-                return Task.FromResult(default(T));
-            }
-            return service.OpenAsync<T>(definition, args, cancellationToken);
-        }
-
-        /// <summary>
-        /// Back/Cancel entry point. Returns true if the request was consumed
-        /// (a panel closed, or a modal blocked it); false means nothing handled it.
-        /// </summary>
-        public bool CloseTopPanel() => service != null && service.CloseTopPanel();
+        /// <summary>Does what the Back button does. In code, IPanelService.CloseTopPanel also says whether it was handled.</summary>
+        public void CloseTopPanel() => service?.CloseTopPanel();
 
         public void CloseAllPanels() => service?.CloseAll();
 
