@@ -14,7 +14,6 @@
   <Project Path="GG.Unity.IAP.csproj" />
   <Project Path="GG.Unity.Timers.csproj" />
   <Project Path="GG.Unity.Clickable.csproj" />
-  <Project Path="Assembly-CSharp.csproj" />
   <Project Path="GG.Unity.Persistence.Tests.csproj" />
   <Project Path="GG.Unity.Advertisement.Editor.csproj" />
   <Project Path="GG.Unity.Obfuscation.csproj" />
@@ -24,4 +23,5 @@
   <Project Path="GG.Unity.Obfuscation.Tests.csproj" />
   <Project Path="GG.Unity.Serialization.csproj" />
   <Project Path="GG.Unity.Serialization.Editor.csproj" />
+  <Project Path="Assembly-CSharp.csproj" />
 </Solution>
