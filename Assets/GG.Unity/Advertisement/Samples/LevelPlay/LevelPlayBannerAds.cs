@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using GG.Unity.Serialization;
 using Unity.Services.LevelPlay;
 using UnityEngine;
@@ -8,86 +9,108 @@ namespace GG.Unity.Advertisement.LevelPlay
     {
         public InterfaceRef<ILevelPlayBannerAdUnitIdProvider> bannerIdsProvider;
 
-        private ILevelPlayBannerAd topBanner;
-        private ILevelPlayBannerAd bottomBanner;
+        [SerializeField, Tooltip("Optional placement name, used by LevelPlay for reporting only.")]
+        private string placementName;
 
-        public override void InitialiseBannerAds()
+        private readonly Dictionary<Placement, LevelPlayBannerAd> ads =
+            new Dictionary<Placement, LevelPlayBannerAd>();
+
+        protected override bool LoadBanner(Placement placement)
         {
-            if (topBanner != null || bottomBanner != null)
+            // After a failed load the same object is loaded again, as LevelPlay requires.
+            if (!ads.TryGetValue(placement, out LevelPlayBannerAd ad))
             {
-                return; // already initialised
+                ad = Create(placement);
+                if (ad == null)
+                {
+                    return false;
+                }
+                ads.Add(placement, ad);
             }
 
-            Debug.Log("LevelPlay: BannerAds initialisation");
-            string topBannerId = bannerIdsProvider.Ref.TopBannerAdUnitId;
-            string bottomBannerId = bannerIdsProvider.Ref.BottomBannerAdUnitId;
-            topBanner = InitialiseBanner(
-                topBannerId,
-                LevelPlayAdSize.BANNER,
-                LevelPlayBannerPosition.TopCenter
-            );
-            bottomBanner = InitialiseBanner(
-                bottomBannerId,
-                LevelPlayAdSize.BANNER,
-                LevelPlayBannerPosition.BottomCenter
-            );
-
-            // Show any banners whose opportunities were declared before init (e.g. during the consent popup).
-            RefreshBanners();
+            ad.LoadAd();
+            return true;
         }
 
-        private ILevelPlayBannerAd InitialiseBanner(
-            string bannerId,
-            LevelPlayAdSize size,
-            LevelPlayBannerPosition position
-        )
+        private LevelPlayBannerAd Create(Placement placement)
         {
-            var adConfig = new LevelPlayBannerAd.Config.Builder()
-                .SetSize(size)
-                .SetPosition(position)
-                .SetDisplayOnLoad(true)
-                .SetRespectSafeArea(true)
-                .Build();
-            ILevelPlayBannerAd bannerAd = new LevelPlayBannerAd(bannerId, adConfig);
-            bannerAd.LoadAd();
-            bannerAd.HideAd(); // Prevent auto show of loaded ad
-            return bannerAd;
-        }
+            ILevelPlayBannerAdUnitIdProvider ids = bannerIdsProvider?.Ref;
+            string adUnitId =
+                placement == Placement.Top ? ids?.TopBannerAdUnitId : ids?.BottomBannerAdUnitId;
 
-        public override void HideBanner(Placement placement)
-        {
-            switch (placement)
+            if (string.IsNullOrWhiteSpace(adUnitId))
             {
-                case Placement.Top:
-                    topBanner?.HideAd();
-                    break;
-                case Placement.Bottom:
-                    bottomBanner?.HideAd();
-                    break;
+                Debug.LogError(
+                    $"{name}:{GetType().Name}: no {placement} banner ad unit ID for this platform, so that banner is off. Assign a LevelPlayIdsProvider and fill it in.",
+                    this
+                );
+                return null;
+            }
+
+            var config = new LevelPlayBannerAd.Config.Builder()
+                .SetSize(LevelPlayAdSize.BANNER)
+                .SetPosition(
+                    placement == Placement.Top
+                        ? LevelPlayBannerPosition.TopCenter
+                        : LevelPlayBannerPosition.BottomCenter
+                )
+                .SetDisplayOnLoad(false) // BannerAds shows it once loaded, if still needed
+                .SetRespectSafeArea(true);
+
+            if (!string.IsNullOrEmpty(placementName))
+            {
+                config.SetPlacementName(placementName);
+            }
+
+            var ad = new LevelPlayBannerAd(adUnitId, config.Build());
+            ad.OnAdLoaded += _ =>
+            {
+                if (IsCurrent(placement, ad))
+                {
+                    NotifyLoadSucceeded(placement);
+                }
+            };
+            ad.OnAdLoadFailed += _ =>
+            {
+                if (IsCurrent(placement, ad))
+                {
+                    NotifyLoadFailed(placement);
+                }
+            };
+            ad.OnAdImpressionDataReady += LevelPlayRevenue.Report;
+            return ad;
+        }
+
+        // A banner that was thrown away may still report back; its result must not be taken for
+        // its replacement's.
+        private bool IsCurrent(Placement placement, LevelPlayBannerAd ad) =>
+            ads.TryGetValue(placement, out LevelPlayBannerAd current) && ReferenceEquals(current, ad);
+
+        protected override void ShowBanner(Placement placement)
+        {
+            if (ads.TryGetValue(placement, out LevelPlayBannerAd ad))
+            {
+                ad.ShowAd();
+                ad.ResumeAutoRefresh();
             }
         }
 
-        public override void ShowBanner(Placement placement)
+        protected override void HideBanner(Placement placement)
         {
-            switch (placement)
+            if (ads.TryGetValue(placement, out LevelPlayBannerAd ad))
             {
-                case Placement.Top:
-                    topBanner?.ShowAd();
-                    break;
-                case Placement.Bottom:
-                    bottomBanner?.ShowAd();
-                    break;
+                ad.HideAd();
+                ad.PauseAutoRefresh(); // hidden banners keep requesting ads otherwise
             }
         }
 
-        // Replaces the old OnDestroy, which hid Unity's call to the base class guard
-        // and so hid the live banners whenever a duplicate was destroyed.
-        protected override void DisposeBanners()
+        protected override void DestroyBanner(Placement placement)
         {
-            topBanner?.DestroyAd();
-            bottomBanner?.DestroyAd();
-            topBanner = null;
-            bottomBanner = null;
+            if (ads.TryGetValue(placement, out LevelPlayBannerAd ad))
+            {
+                ads.Remove(placement);
+                ad.DestroyAd();
+            }
         }
     }
 }

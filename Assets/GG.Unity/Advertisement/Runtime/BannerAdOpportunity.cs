@@ -1,47 +1,18 @@
-using UnityEngine;
+using System;
 
 namespace GG.Unity.Advertisement
 {
-    public class BannerAdOpportunity : MonoBehaviour
+    /// <summary>Whoever declares this must also rescind it, or the banner stays up.</summary>
+    public class BannerAdOpportunity
     {
-        [SerializeField]
-        private BannerAds.Placement[] placements;
-        public BannerAds.Placement[] Placements => placements;
+        public BannerAds.Placement[] Placements { get; }
 
-        [SerializeField]
-        private bool declareOnEnable = true;
-
-        void OnEnable()
+        public BannerAdOpportunity(params BannerAds.Placement[] placements)
         {
-            if (declareOnEnable)
-            {
-                DeclareOpportunity();
-            }
+            Placements = placements ?? Array.Empty<BannerAds.Placement>();
         }
 
-        void OnDisable()
-        {
-            RescindOpportunity();
-        }
-
-        public void DeclareOpportunity()
-        {
-            if (BannerAds.Instance == null)
-            {
-                Debug.LogWarning("No BannerAds instance");
-                return;
-            }
-            BannerAds.Instance.DeclareOpportunity(this);
-        }
-
-        public void RescindOpportunity()
-        {
-            if (BannerAds.Instance == null)
-            {
-                Debug.LogWarning("No BannerAds instance");
-                return;
-            }
-            BannerAds.Instance.RescindOpportunity(this);
-        }
+        public void DeclareOpportunity() => BannerAds.Declare(this);
+        public void RescindOpportunity() => BannerAds.Rescind(this);
     }
 }

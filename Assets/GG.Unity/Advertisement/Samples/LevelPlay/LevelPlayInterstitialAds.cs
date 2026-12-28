@@ -1,5 +1,6 @@
 using GG.Unity.Serialization;
 using Unity.Services.LevelPlay;
+using UnityEngine;
 
 namespace GG.Unity.Advertisement.LevelPlay
 {
@@ -7,26 +8,50 @@ namespace GG.Unity.Advertisement.LevelPlay
     {
         public InterfaceRef<ILevelPlayInterstitialAdUnitIdProvider> interstitialIdsProvider;
 
+        [
+            SerializeField,
+            Tooltip(
+                "Lowest price to accept, in US dollars per 1000 impressions. 0 = no floor. A floor raises the average price but leaves more requests unfilled."
+            )
+        ]
+        private double bidFloorUsd = 0.4;
+
         public override bool IsReady => interstitialAd != null && interstitialAd.IsAdReady();
 
-        private ILevelPlayInterstitialAd interstitialAd;
+        private LevelPlayInterstitialAd interstitialAd;
 
-        protected override void InitialiseProvider()
+        protected override bool InitialiseProvider()
         {
-            string interstitialAdId = interstitialIdsProvider.Ref.InterstitialAdUnitId;
-            var config = new LevelPlayInterstitialAd.Config.Builder().SetBidFloor(0.4).Build();
-            interstitialAd = new LevelPlayInterstitialAd(interstitialAdId, config);
+            string adUnitId = interstitialIdsProvider?.Ref?.InterstitialAdUnitId;
+            if (string.IsNullOrWhiteSpace(adUnitId))
+            {
+                Debug.LogError(
+                    $"{name}:{GetType().Name}: no interstitial ad unit ID for this platform, so interstitial ads are off. Assign a LevelPlayIdsProvider and fill it in.",
+                    this
+                );
+                return false;
+            }
+
+            var config = new LevelPlayInterstitialAd.Config.Builder();
+            if (bidFloorUsd > 0)
+            {
+                config.SetBidFloor(bidFloorUsd);
+            }
+            interstitialAd = new LevelPlayInterstitialAd(adUnitId, config.Build());
 
             interstitialAd.OnAdLoaded += HandleAdLoaded;
             interstitialAd.OnAdLoadFailed += HandleAdLoadFailed;
             interstitialAd.OnAdDisplayFailed += HandleAdDisplayFailed;
             interstitialAd.OnAdClosed += HandleAdClosed;
             interstitialAd.OnAdDisplayed += HandleAdDisplayed;
+            interstitialAd.OnAdImpressionDataReady += LevelPlayRevenue.Report;
+            return true;
         }
 
         protected override void LoadAd() => interstitialAd.LoadAd();
 
-        protected override void ShowAd() => interstitialAd.ShowAd();
+        protected override void ShowAd(string placementName) =>
+            interstitialAd.ShowAd(placementName);
 
         private void HandleAdLoaded(LevelPlayAdInfo _) => NotifyLoadSucceeded();
 
@@ -50,8 +75,10 @@ namespace GG.Unity.Advertisement.LevelPlay
             interstitialAd.OnAdLoadFailed -= HandleAdLoadFailed;
             interstitialAd.OnAdDisplayFailed -= HandleAdDisplayFailed;
             interstitialAd.OnAdClosed -= HandleAdClosed;
-            interstitialAd.OnAdDisplayed -= HandleAdDisplayed; // was missing
+            interstitialAd.OnAdDisplayed -= HandleAdDisplayed;
+            interstitialAd.OnAdImpressionDataReady -= LevelPlayRevenue.Report;
             interstitialAd.DestroyAd();
+            interstitialAd = null;
         }
     }
 }

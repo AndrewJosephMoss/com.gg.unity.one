@@ -1,3 +1,4 @@
+using System;
 using GG.Unity.Timers;
 using UnityEngine;
 using UnityEngine.Events;
@@ -25,6 +26,7 @@ namespace GG.Unity.Advertisement
 
         private BackOffTimer retryTimer;
         private bool isInitialising;
+        private bool providerInitialised;
 
         public bool IsInitialised { get; private set; }
 
@@ -52,9 +54,6 @@ namespace GG.Unity.Advertisement
                 jitterFraction
             );
 
-            // Privacy flags must reach the SDK before its init call.
-            ApplyConsent(consent);
-            InitialiseProvider();
             AttemptInitialise();
         }
 
@@ -73,7 +72,25 @@ namespace GG.Unity.Advertisement
             }
 
             isInitialising = true;
-            Initialise();
+            try
+            {
+                // Privacy flags must reach the SDK before its init call.
+                ApplyConsent(Consent);
+
+                if (!providerInitialised)
+                {
+                    InitialiseProvider();
+                    providerInitialised = true;
+                }
+
+                Initialise();
+            }
+            catch (Exception e)
+            {
+                // Without this, isInitialising would stay set and block every retry.
+                Debug.LogException(e, this);
+                NotifyInitialisationFailed();
+            }
         }
 
         /// <summary>
@@ -88,30 +105,47 @@ namespace GG.Unity.Advertisement
         /// <summary>Kick off the SDK's init call. Called on the first attempt and on every retry.</summary>
         protected abstract void Initialise();
 
-        /// <summary>Unsubscribe from the SDK's events. Called on destroy, if initialisation was started.</summary>
+        /// <summary>Unsubscribe from the SDK's events. Called on destroy, if <see cref="InitialiseProvider"/> ran.</summary>
         protected virtual void DisposeProvider() { }
 
         // ---- Provider callbacks: forward your SDK's init result to these --------
 
         protected void NotifyInitialisationSucceeded()
         {
+            if (IsInitialised)
+            {
+                return;
+            }
+
             isInitialising = false;
             IsInitialised = true;
             retryTimer.Reset();
             InitialisationComplete?.Invoke(this);
         }
 
-        protected void NotifyInitialisationFailed()
+        /// <param name="retry">
+        /// Pass false when another attempt is pointless (bad app key) or when the SDK retries
+        /// by itself. A success reported later is still accepted.
+        /// </param>
+        protected void NotifyInitialisationFailed(bool retry = true)
         {
+            if (IsInitialised)
+            {
+                return;
+            }
+
             isInitialising = false;
-            retryTimer.Schedule();
+            if (retry)
+            {
+                retryTimer.Schedule();
+            }
             InitialisationFailed?.Invoke(this);
         }
 
         private void OnDestroy()
         {
             retryTimer?.Cancel();
-            if (HasStarted)
+            if (providerInitialised)
             {
                 DisposeProvider();
             }

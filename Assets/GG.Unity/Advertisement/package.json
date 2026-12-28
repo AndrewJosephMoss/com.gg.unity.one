@@ -3,18 +3,18 @@
   "name": "com.golderagames.advertisement",
   "version": "1.0.0",
   "displayName": "GG Unity Advertisement",
-  "description": "Advertisement solutions for Unity.",
+  "description": "Advertisement solutions for Unity. Requires the GG.Unity.Timers package. For the App Tracking Transparency prompt on iOS, also install com.unity.ads.ios-support.",
   "unity": "6000.0",
   "samples": [
     {
       "displayName": "Levelplay implementation",
-      "description": "An implementation of the Advertisement package for Levelplay.",
-      "path": "Samples~/LevelPlay"
+      "description": "An implementation of the Advertisement package for Levelplay. Requires com.unity.services.levelplay 9.5.0 or later and the GG.Unity.Serialization package.",
+      "path": "Samples/LevelPlay"
     },
     {
       "displayName": "A UIToolkit implementation",
       "description": "A UIToolkit implementation - requires LevelPlay sample and GG.Unity.UserInterface package.",
-      "path": "Samples~/UIToolkitImplementation"
+      "path": "Samples/UIToolkitImplementation"
     }
   ]
 }

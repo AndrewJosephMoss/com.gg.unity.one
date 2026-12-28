@@ -98,17 +98,15 @@ namespace GG.Unity.Advertisement
                 return;
             }
 
-            IsBusy = true;
             CancellationToken token = lifetime.Token;
+            AdConsent? consent = null;
+
+            IsBusy = true;
             try
             {
-                AdConsent? consent = await ResolveAsync(forcePrompt, token);
-                if (consent.HasValue && !token.IsCancellationRequested)
-                {
-                    Apply(consent.Value);
-                }
+                consent = await ResolveAsync(forcePrompt, token);
             }
-            catch (OperationCanceledException)
+            catch (OperationCanceledException) when (token.IsCancellationRequested)
             {
                 // Destroyed mid-flow (e.g. scene unloaded). Nothing to apply.
             }
@@ -117,14 +115,21 @@ namespace GG.Unity.Advertisement
                 Debug.LogException(e, this);
                 // A broken consent UI must not leave the game without ads, and must not
                 // assume consent: fall back to the most restrictive settings.
-                if (!forcePrompt && !token.IsCancellationRequested)
+                if (!forcePrompt)
                 {
-                    Apply(AdConsent.Restrictive(childDirected));
+                    consent = AdConsent.Restrictive(childDirected);
                 }
             }
             finally
             {
                 IsBusy = false;
+            }
+
+            // Outside the try: an ad SDK error in here says nothing about the player's choice,
+            // so it must never replace that choice with the fallback above.
+            if (consent.HasValue && !token.IsCancellationRequested)
+            {
+                Apply(consent.Value);
             }
         }
 
@@ -136,22 +141,27 @@ namespace GG.Unity.Advertisement
                 return AdConsent.Restrictive(isChildDirected: true);
             }
 
+            // A certified CMP must be consulted on every launch and keeps its own record.
+            bool useStore = provider == null || !provider.ManagesOwnConsent;
+
             bool? decision;
             if (
-                !forcePrompt && ConsentStore.TryLoad(policyVersion, reaskAfterDays, out bool stored)
+                useStore
+                && !forcePrompt
+                && ConsentStore.TryLoad(policyVersion, reaskAfterDays, out bool stored)
             )
             {
                 decision = stored;
             }
             else
             {
-                decision = await AskAsync(token);
+                decision = await AskAsync(forcePrompt, token);
 
-                if (decision.HasValue)
+                if (decision.HasValue && useStore)
                 {
                     ConsentStore.Save(policyVersion, decision.Value);
                 }
-                else if (forcePrompt)
+                else if (!decision.HasValue && forcePrompt)
                 {
                     return null; // dismissed from settings: keep the current choice
                 }
@@ -172,7 +182,7 @@ namespace GG.Unity.Advertisement
             );
         }
 
-        private async Task<bool?> AskAsync(CancellationToken token)
+        private async Task<bool?> AskAsync(bool isChange, CancellationToken token)
         {
             if (provider == null)
             {
@@ -182,7 +192,9 @@ namespace GG.Unity.Advertisement
                 );
                 return null;
             }
-            return await provider.RequestConsentAsync(token);
+            return isChange
+                ? await provider.ChangeConsentAsync(token)
+                : await provider.RequestConsentAsync(token);
         }
 
         private void Apply(AdConsent consent)
@@ -198,7 +210,14 @@ namespace GG.Unity.Advertisement
             }
             else
             {
-                ads.SetConsent(consent);
+                try
+                {
+                    ads.SetConsent(consent);
+                }
+                catch (Exception e)
+                {
+                    Debug.LogException(e, this);
+                }
             }
 
             try

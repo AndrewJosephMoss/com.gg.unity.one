@@ -12,11 +12,13 @@ namespace GG.Unity.Advertisement.Editor
     {
         private SerializedProperty policyVersion;
         private SerializedProperty reaskAfterDays;
+        private SerializedProperty provider;
 
         private void OnEnable()
         {
             policyVersion = serializedObject.FindProperty("policyVersion");
             reaskAfterDays = serializedObject.FindProperty("reaskAfterDays");
+            provider = serializedObject.FindProperty("provider");
         }
 
         public override void OnInspectorGUI()
@@ -26,7 +28,26 @@ namespace GG.Unity.Advertisement.Editor
             EditorGUILayout.Space();
             EditorGUILayout.LabelField("Consent Testing", EditorStyles.boldLabel);
 
-            DrawStoredState();
+            var consentProvider = provider.objectReferenceValue as ConsentProvider;
+            if (consentProvider == null)
+            {
+                EditorGUILayout.HelpBox(
+                    "No provider assigned: nobody will be asked, and every player gets non-personalised ads.",
+                    MessageType.Warning
+                );
+            }
+
+            if (consentProvider != null && consentProvider.ManagesOwnConsent)
+            {
+                EditorGUILayout.HelpBox(
+                    "This provider keeps its own consent record. Reset it with the consent platform's own tools.",
+                    MessageType.Info
+                );
+            }
+            else
+            {
+                DrawStoredState();
+            }
 
             if (Application.isPlaying)
             {

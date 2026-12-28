@@ -1,5 +1,6 @@
 using System.Threading;
 using System.Threading.Tasks;
+using UnityEngine;
 #if UNITY_IOS && !UNITY_EDITOR && GG_IOS_ATT
 using Unity.Advertisement.IosSupport;
 #endif
@@ -8,9 +9,10 @@ namespace GG.Unity.Advertisement
 {
     /// <summary>
     /// iOS App Tracking Transparency. Requires the "iOS 14 Advertising Support" package
-    /// (com.unity.ads.ios-support), the GG_IOS_ATT scripting define on iOS, and an
-    /// NSUserTrackingUsageDescription entry in Info.plist. On every other platform, or
-    /// without the define, tracking counts as authorised.
+    /// (com.unity.ads.ios-support) and an NSUserTrackingUsageDescription entry in Info.plist:
+    /// iOS terminates an app that asks without one. GG_IOS_ATT is defined by this package's
+    /// asmdef whenever the support package is installed. Without it, iOS counts as not
+    /// authorised. Every other platform counts as authorised.
     /// </summary>
     public static class TrackingAuthorisation
     {
@@ -26,6 +28,11 @@ namespace GG.Unity.Advertisement
         {
 #if UNITY_IOS && !UNITY_EDITOR && GG_IOS_ATT
             return ResolveOnIosAsync(requestIfUndetermined, cancellationToken, timeoutSeconds);
+#elif UNITY_IOS && !UNITY_EDITOR
+            Debug.LogWarning(
+                "[TrackingAuthorisation] com.unity.ads.ios-support is not installed, so the App Tracking Transparency prompt can't be shown."
+            );
+            return Task.FromResult(false);
 #else
             return Task.FromResult(true);
 #endif

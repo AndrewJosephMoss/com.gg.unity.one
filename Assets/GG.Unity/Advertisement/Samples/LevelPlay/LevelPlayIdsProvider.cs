@@ -13,113 +13,57 @@ namespace GG.Unity.Advertisement.LevelPlay
             ILevelPlayInterstitialAdUnitIdProvider,
             ILevelPlayRewardedAdUnitIdProvider
     {
-#if UNITY_ANDROID
+        // Every field exists on every platform. Behind an #if, Unity drops the other platform's
+        // values whenever the asset is saved.
+        [Header("Android")]
         [SerializeField]
-        private string androidAppId = "b972f7a5";
+        private string androidAppId = "";
 
         [SerializeField]
-        private string androidTopBannerId = "1vsqi5144iui8n6l";
+        private string androidTopBannerId = "";
 
         [SerializeField]
-        private string androidBottomBannerId = "ygd5kjp4b6u76k6o";
+        private string androidBottomBannerId = "";
 
         [SerializeField]
-        private string androidInterstitialAdId = "b15n7w0d18xm5kwz";
+        private string androidInterstitialAdId = "";
 
         [SerializeField]
-        private string androidRewardAdId = "3qmuoxx1nqrh8jd8";
-#endif
+        private string androidRewardAdId = "";
 
-#if UNITY_IPHONE
+        [Header("iOS")]
         [SerializeField]
-        private string appleAppId = "1f63257bd";
-
-        [SerializeField]
-        private string iosTopBannerId = "7bfamxvaurjeozc4";
+        private string appleAppId = "";
 
         [SerializeField]
-        private string iosBottomBannerId = "4ym0hjqhs587jasp";
+        private string iosTopBannerId = "";
 
         [SerializeField]
-        private string iosInterstitialAdId = "wb1n9xm2elk14un5";
+        private string iosBottomBannerId = "";
 
         [SerializeField]
-        private string iosRewardAdId = "ns232vyphanew4ks";
-#endif
+        private string iosInterstitialAdId = "";
 
-        public string AppId
+        [SerializeField]
+        private string iosRewardAdId = "";
+
+        public string AppId => ForPlatform(androidAppId, appleAppId);
+        public string TopBannerAdUnitId => ForPlatform(androidTopBannerId, iosTopBannerId);
+        public string BottomBannerAdUnitId => ForPlatform(androidBottomBannerId, iosBottomBannerId);
+        public string InterstitialAdUnitId =>
+            ForPlatform(androidInterstitialAdId, iosInterstitialAdId);
+        public string RewardedAdUnitId => ForPlatform(androidRewardAdId, iosRewardAdId);
+
+        /// <summary>Empty on platforms LevelPlay doesn't support. The caller reports missing IDs.</summary>
+        private static string ForPlatform(string android, string ios)
         {
-            get
-            {
 #if UNITY_ANDROID
-                return androidAppId;
-#elif UNITY_IPHONE
-                return appleAppId;
-#else
-                Debug.LogError("Unsupported platform for LevelPlay ads");
-                return "";
-#endif
-            }
-        }
-
-        public string TopBannerAdUnitId
-        {
-            get
-            {
-#if UNITY_ANDROID
-                return androidTopBannerId;
+            return android;
 #elif UNITY_IOS
-                return iosTopBannerId;
+            return ios;
 #else
-                Debug.LogError("Unsupported platform for Banner Ad ID");
-                return null;
+            return "";
 #endif
-            }
-        }
-
-        public string BottomBannerAdUnitId
-        {
-            get
-            {
-#if UNITY_ANDROID
-                return androidBottomBannerId;
-#elif UNITY_IOS
-                return iosBottomBannerId;
-#else
-                Debug.LogError("Unsupported platform for Banner Ad ID");
-                return null;
-#endif
-            }
-        }
-
-        public string InterstitialAdUnitId
-        {
-            get
-            {
-#if UNITY_ANDROID
-                return androidInterstitialAdId;
-#elif UNITY_IOS
-                return iosInterstitialAdId;
-#else
-                Debug.LogError("Unsupported platform for Interstitial Ad ID");
-                return null;
-#endif
-            }
-        }
-
-        public string RewardedAdUnitId
-        {
-            get
-            {
-#if UNITY_ANDROID
-                return androidRewardAdId;
-#elif UNITY_IOS
-                return iosRewardAdId;
-#else
-                Debug.LogError("Unsupported platform for Rewarded Ad ID");
-                return null;
-#endif
-            }
         }
     }
 

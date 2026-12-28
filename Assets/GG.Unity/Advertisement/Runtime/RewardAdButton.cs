@@ -1,9 +1,15 @@
+using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.Events;
 
 namespace GG.Unity.Advertisement
 {
+    /// <summary>
+    /// Shows a rewarded ad and grants the reward. Stays subscribed while disabled, so a panel
+    /// that closes with the ad still pays out. A destroyed button can't: keep the button alive
+    /// until the reward arrives, or listen to <see cref="RewardAds.AdRewarded"/> elsewhere.
+    /// </summary>
     public abstract class RewardAdButton : MonoBehaviour
     {
         public UnityEvent RewardGranted;
@@ -20,64 +26,117 @@ namespace GG.Unity.Advertisement
         [SerializeField]
         private bool grantRewardIfAdUnavailable = true;
 
+        [
+            SerializeField,
+            Min(0),
+            Tooltip(
+                "Most rewards a player can get per day (UTC) without watching an ad. 0 = no limit."
+            )
+        ]
+        private int maxFreeRewardsPerDay = 3;
+
+        [SerializeField, Tooltip("Optional placement name, exactly as in the ad SDK's dashboard.")]
+        private string placementName;
+
         // RewardAdButtons storing to the same path will jointly accumulate attempt counts
         [SerializeField]
         private string attemptsBasePath = "attempts_";
 
         protected bool IsWaitingForAd { get; private set; }
         private Coroutine waitTimeoutCoroutine;
+        private RewardAds subscribedAds;
 
-        private string AttemptsPath
-        {
-            get
-            {
-                return string.Concat(
-                    attemptsBasePath,
-                    UnityEngine.Device.SystemInfo.deviceUniqueIdentifier
-                );
-            }
-        }
+        // PlayerPrefs is already per install, so the keys need no device ID.
+        private string AttemptsPath => string.Concat(attemptsBasePath, "count");
+        private string FreeRewardDayPath => string.Concat(attemptsBasePath, "free_day");
+        private string FreeRewardCountPath => string.Concat(attemptsBasePath, "free_count");
+
         private int Attempts
         {
             get { return PlayerPrefs.GetInt(AttemptsPath, 0); }
             set { PlayerPrefs.SetInt(AttemptsPath, value); }
         }
 
+        private static string Today => DateTime.UtcNow.ToString("yyyyMMdd");
+
+        private int FreeRewardsToday
+        {
+            get
+            {
+                return PlayerPrefs.GetString(FreeRewardDayPath, "") == Today
+                    ? PlayerPrefs.GetInt(FreeRewardCountPath, 0)
+                    : 0;
+            }
+            set
+            {
+                PlayerPrefs.SetString(FreeRewardDayPath, Today);
+                PlayerPrefs.SetInt(FreeRewardCountPath, value);
+            }
+        }
+
         protected virtual void OnEnable()
         {
-            AttachToRewardAdEvents();
+            EnsureSubscribed();
         }
 
+        /// <summary>
+        /// Resets the loading state if the button was waiting. If you override this and release
+        /// UI references in it, call the base method first.
+        /// </summary>
         protected virtual void OnDisable()
         {
-            DetachFromRewardAdEvents();
-            CancelWait();
+            if (IsWaitingForAd)
+            {
+                CancelWait();
+                SetAdLoadingState(false);
+            }
         }
 
-        private void AttachToRewardAdEvents()
+        protected virtual void OnDestroy()
         {
-            if (AdsManager.Instance == null)
+            Unsubscribe();
+        }
+
+        /// <summary>
+        /// Subscribes to the current AdsManager's reward ads, once. Also called on every tap, so
+        /// a button enabled before the AdsManager existed still hears about its reward.
+        /// </summary>
+        private bool EnsureSubscribed()
+        {
+            AdsManager manager = AdsManager.Instance;
+            RewardAds ads = manager != null ? manager.RewardAds : null;
+            if (ads == null)
+            {
+                return false;
+            }
+
+            if (ads == subscribedAds)
+            {
+                return true;
+            }
+
+            Unsubscribe();
+            subscribedAds = ads;
+            ads.AdLoaded += OnAdLoaded;
+            ads.ShowFailed += OnAdShowFailed;
+            ads.AdRewarded += OnAdRewarded;
+            ads.AdClosed += OnAdClosed;
+            return true;
+        }
+
+        private void Unsubscribe()
+        {
+            // Compare the reference, not Unity's "destroyed" null: the C# events still exist.
+            if (ReferenceEquals(subscribedAds, null))
             {
                 return;
             }
 
-            AdsManager.Instance.RewardAds.AdLoaded += OnAdLoaded;
-            AdsManager.Instance.RewardAds.ShowFailed += OnAdShowFailed;
-            AdsManager.Instance.RewardAds.AdRewarded += OnAdRewarded;
-            AdsManager.Instance.RewardAds.AdClosed += OnAdClosed;
-        }
-
-        private void DetachFromRewardAdEvents()
-        {
-            if (AdsManager.Instance == null)
-            {
-                return;
-            }
-
-            AdsManager.Instance.RewardAds.AdLoaded -= OnAdLoaded;
-            AdsManager.Instance.RewardAds.ShowFailed -= OnAdShowFailed;
-            AdsManager.Instance.RewardAds.AdRewarded -= OnAdRewarded;
-            AdsManager.Instance.RewardAds.AdClosed -= OnAdClosed;
+            subscribedAds.AdLoaded -= OnAdLoaded;
+            subscribedAds.ShowFailed -= OnAdShowFailed;
+            subscribedAds.AdRewarded -= OnAdRewarded;
+            subscribedAds.AdClosed -= OnAdClosed;
+            subscribedAds = null;
         }
 
         protected virtual bool IsInternetReachable()
@@ -89,8 +148,28 @@ namespace GG.Unity.Advertisement
         {
             Debug.Log($"{name}:{GetType()}: ShowRewardAD - IsWaitingForAd:{IsWaitingForAd}");
 
-            if (AdsManager.Instance == null || IsWaitingForAd)
+            if (IsWaitingForAd)
             {
+                return;
+            }
+
+            // Never show an ad whose reward we couldn't hear about.
+            if (!EnsureSubscribed())
+            {
+                Debug.LogWarning($"{name}:{GetType()}: no AdsManager with RewardAds found.", this);
+                return;
+            }
+
+            // Second tap while an ad (from this or any other button) is already on its way.
+            if (subscribedAds.IsShowing)
+            {
+                return;
+            }
+
+            // The dashboard's cap is deliberate, so it doesn't count towards a free reward.
+            if (!string.IsNullOrEmpty(placementName) && subscribedAds.IsPlacementCapped(placementName))
+            {
+                AdFailed?.Invoke();
                 return;
             }
 
@@ -113,15 +192,16 @@ namespace GG.Unity.Advertisement
 
         private bool TryShowAd()
         {
-            bool shown =
-                AdsManager.Instance != null && AdsManager.Instance.RewardAds.ShowRewardAd(this);
-            if (shown)
+            // True means "handed to the SDK", not "on screen": attempts are only reset once
+            // the ad has really been shown (see OnAdRewarded and OnAdClosed).
+            bool handedOver =
+                EnsureSubscribed() && subscribedAds.ShowRewardAd(this, placementName);
+            if (handedOver && IsWaitingForAd)
             {
                 CancelWait();
                 SetAdLoadingState(false);
-                ResetAttemptsIfNeeded();
             }
-            return shown;
+            return handedOver;
         }
 
         private IEnumerator WaitForAdOrTimeout()
@@ -161,17 +241,25 @@ namespace GG.Unity.Advertisement
 
             int attempts = Attempts + 1;
 
-            if (grantRewardIfAdUnavailable && attempts >= attemptsRequiredForReward)
-            {
-                ResetAttemptsIfNeeded();
-                RewardGranted?.Invoke();
-                RewardGrantedDueToFailedAttempts?.Invoke();
-            }
-            else
+            if (!grantRewardIfAdUnavailable || attempts < attemptsRequiredForReward)
             {
                 Attempts = attempts;
                 AdFailed?.Invoke();
+                return;
             }
+
+            ResetAttemptsIfNeeded();
+
+            int freeRewards = FreeRewardsToday;
+            if (maxFreeRewardsPerDay > 0 && freeRewards >= maxFreeRewardsPerDay)
+            {
+                AdFailed?.Invoke();
+                return;
+            }
+
+            FreeRewardsToday = freeRewards + 1;
+            RewardGranted?.Invoke();
+            RewardGrantedDueToFailedAttempts?.Invoke();
         }
 
         private bool IsMine(object requester) => ReferenceEquals(requester, this);
@@ -208,6 +296,7 @@ namespace GG.Unity.Advertisement
             }
 
             CancelWait();
+            ResetAttemptsIfNeeded();
             RewardGranted?.Invoke();
         }
 
@@ -221,6 +310,7 @@ namespace GG.Unity.Advertisement
 
             CancelWait();
             SetAdLoadingState(false);
+            ResetAttemptsIfNeeded();
         }
 
         private void ResetAttemptsIfNeeded()

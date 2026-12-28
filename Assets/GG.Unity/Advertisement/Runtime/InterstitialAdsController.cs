@@ -5,7 +5,7 @@ namespace GG.Unity.Advertisement
 {
     public class InterstitialAdsController : MonoBehaviour
     {
-        private const string LastAdShowTimeKey = "interstitial_last_show_time_ticks_utc_";
+        private const string LastAdShowTimeKey = "interstitial_last_show_time_ticks_utc";
 
         [SerializeField]
         private InterstitialAds interstitialAds;
@@ -16,14 +16,11 @@ namespace GG.Unity.Advertisement
 
         private TimeSpan MinTimeSpan => TimeSpan.FromSeconds(minSecondsBetweenAds);
 
-        private string LastAdShowTimeKeyForDevice =>
-            string.Concat(LastAdShowTimeKey, SystemInfo.deviceUniqueIdentifier);
-
         private DateTime LastAdShowTimeUtc
         {
             get
             {
-                string stored = PlayerPrefs.GetString(LastAdShowTimeKeyForDevice, null);
+                string stored = PlayerPrefs.GetString(LastAdShowTimeKey, null);
                 if (string.IsNullOrEmpty(stored) || !long.TryParse(stored, out long ticks))
                 {
                     return DateTime.MinValue;
@@ -31,7 +28,7 @@ namespace GG.Unity.Advertisement
 
                 return new DateTime(ticks, DateTimeKind.Utc);
             }
-            set { PlayerPrefs.SetString(LastAdShowTimeKeyForDevice, value.Ticks.ToString()); }
+            set { PlayerPrefs.SetString(LastAdShowTimeKey, value.Ticks.ToString()); }
         }
 
         private TimeSpan SpanSinceLastAd => DateTime.UtcNow - LastAdShowTimeUtc;
@@ -65,7 +62,10 @@ namespace GG.Unity.Advertisement
             LastAdShowTimeUtc = DateTime.UtcNow;
         }
 
-        public void DeclareInterstitialAdOpportunity(bool overrideMinWaitTime = false)
+        public void DeclareInterstitialAdOpportunity(bool overrideMinWaitTime = false) =>
+            DeclareInterstitialAdOpportunity(overrideMinWaitTime, null);
+
+        public void DeclareInterstitialAdOpportunity(bool overrideMinWaitTime, string placementName)
         {
             if (interstitialAds == null)
             {
@@ -81,7 +81,7 @@ namespace GG.Unity.Advertisement
                 return;
             }
 
-            interstitialAds.ShowInterstitialAd();
+            interstitialAds.ShowInterstitialAd(placementName);
         }
 
         #region Validation
