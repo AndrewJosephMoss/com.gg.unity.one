@@ -1,8 +1,8 @@
 {
-    "name": "com.gg.unity.encryption",
-    "version": "1.0.0",
-    "displayName": "GG Unity Encryption",
-    "description": "Encodes text",
+    "name": "com.gg.unity.obfuscation",
+    "version": "1.0.1",
+    "displayName": "GG Unity Obfuscation",
+    "description": "Turns text into bytes that can't be read in a text editor and are rejected if edited or corrupted.",
     "unity": "2021.3",
     "author": {
         "name": "Andrew Moss"

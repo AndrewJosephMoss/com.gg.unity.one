@@ -100,10 +100,70 @@ namespace GG.Unity.Advertisement.Tests
         }
 
         /// <summary>
+        /// Tests what happens if the SDK throws while taking the player's new choice: loaded ads are
+        /// discarded, nothing more is requested with the old choice, and ads come back once the SDK
+        /// accepts the settings.
+        /// </summary>
+        [Test, Order(5)]
+        public void SdkThatRejectsANewChoice_GetsNoRequestsUntilItAcceptsIt()
+        {
+            AdsRig rig = CreateRig().ActivateAndInitialise(personalised: true);
+            var banner = new BannerAdOpportunity(BannerAds.Placement.Top);
+            banner.DeclareOpportunity();
+            rig.Rewards.FinishLoad();
+            rig.Interstitials.FinishLoad();
+            rig.Banners.FinishLoad(BannerAds.Placement.Top);
+            LogAssert.Expect(LogType.Exception, "InvalidOperationException: sdk broke");
+
+            rig.Sdk.ThrowOnApplyConsent = new InvalidOperationException("sdk broke");
+            rig.Manager.SetConsent(AdConsent.Restrictive());
+            rig.Rewards.LoadRewardAd();
+            rig.Interstitials.LoadInterstitialAd();
+            new BannerAdOpportunity(BannerAds.Placement.Bottom).DeclareOpportunity();
+
+            Assert.That(rig.Rewards.IsReady, Is.False, "old rewarded ad kept");
+            Assert.That(rig.Interstitials.IsReady, Is.False, "old interstitial kept");
+            Assert.That(rig.Banners.Visible, Is.Empty, "old banner kept");
+            Assert.That(rig.Rewards.LoadCalls, Is.EqualTo(1), "rewarded ad requests");
+            Assert.That(rig.Interstitials.LoadCalls, Is.EqualTo(1), "interstitial requests");
+            Assert.That(rig.Banners.Requests.Count, Is.EqualTo(1), "banner requests");
+
+            rig.Sdk.ThrowOnApplyConsent = null;
+            rig.Manager.SetConsent(AdConsent.Restrictive());
+
+            Assert.That(rig.Rewards.LoadCalls, Is.EqualTo(2), "rewarded ads did not come back");
+            Assert.That(rig.Interstitials.LoadCalls, Is.EqualTo(2), "interstitials did not come back");
+            Assert.That(rig.Banners.Requests.Count, Is.EqualTo(3), "banners did not come back");
+        }
+
+        /// <summary>
+        /// Tests the same rejection while the SDK is still starting: when it then reports success,
+        /// no ad may be requested with the old choice.
+        /// </summary>
+        [Test, Order(6)]
+        public void ChoiceRejectedDuringStartup_KeepsAdsOff()
+        {
+            AdsRig rig = CreateRig().Activate();
+            rig.Manager.SetConsent(new AdConsent(true, false, false));
+            LogAssert.Expect(LogType.Exception, "InvalidOperationException: sdk broke");
+
+            rig.Sdk.ThrowOnApplyConsent = new InvalidOperationException("sdk broke");
+            rig.Manager.SetConsent(AdConsent.Restrictive());
+            rig.Sdk.Succeed();
+            Assert.That(rig.Rewards.LoadCalls, Is.Zero);
+            Assert.That(rig.Interstitials.LoadCalls, Is.Zero);
+
+            rig.Sdk.ThrowOnApplyConsent = null;
+            rig.Manager.SetConsent(AdConsent.Restrictive());
+            Assert.That(rig.Rewards.LoadCalls, Is.EqualTo(1));
+            Assert.That(rig.Interstitials.LoadCalls, Is.EqualTo(1));
+        }
+
+        /// <summary>
         /// Tests that a crash in the consent screen falls back to the most restrictive settings,
         /// still lets ads start, and is not stored as if the player had decided.
         /// </summary>
-        [UnityTest, Order(5)]
+        [UnityTest, Order(7)]
         public IEnumerator BrokenConsentScreen_FallsBackToRestrictiveAndIsNotRemembered()
         {
             AdsRig rig = CreateRig().Activate();
@@ -122,7 +182,7 @@ namespace GG.Unity.Advertisement.Tests
         /// Tests that closing the prompt without choosing counts as "no" for this session only:
         /// nothing is stored, so the player is asked again next launch.
         /// </summary>
-        [UnityTest, Order(6)]
+        [UnityTest, Order(8)]
         public IEnumerator ClosingWithoutChoosing_IsRestrictiveAndAsksAgainNextLaunch()
         {
             AdsRig rig = CreateRig().Activate();
@@ -139,7 +199,7 @@ namespace GG.Unity.Advertisement.Tests
         /// Tests that accepting reaches the SDK as personalised and is stored. This is the
         /// counterpart of the "declining" test: without it, always sending "no" would pass.
         /// </summary>
-        [UnityTest, Order(7)]
+        [UnityTest, Order(9)]
         public IEnumerator Accepting_ConfiguresTheSdkAsPersonalisedAndIsRemembered()
         {
             AdsRig rig = CreateRig().Activate();
@@ -157,7 +217,7 @@ namespace GG.Unity.Advertisement.Tests
         /// Tests that closing the settings prompt without choosing keeps the current choice, both
         /// in the SDK and in storage, and keeps the loaded ads.
         /// </summary>
-        [UnityTest, Order(8)]
+        [UnityTest, Order(10)]
         public IEnumerator ClosingTheSettingsPrompt_KeepsTheCurrentChoice()
         {
             ConsentStore.Save(1, true);
@@ -180,7 +240,7 @@ namespace GG.Unity.Advertisement.Tests
         /// <summary>
         /// Tests that a returning player's stored choice is used without prompting again.
         /// </summary>
-        [UnityTest, Order(9)]
+        [UnityTest, Order(11)]
         public IEnumerator StoredChoice_IsUsedWithoutAskingAgain()
         {
             ConsentStore.Save(1, true);
@@ -197,7 +257,7 @@ namespace GG.Unity.Advertisement.Tests
         /// Tests that a certified consent platform is asked on every launch, that its answer wins
         /// over anything in ConsentStore, and that ConsentStore is left alone.
         /// </summary>
-        [UnityTest, Order(10)]
+        [UnityTest, Order(12)]
         public IEnumerator CertifiedConsentPlatform_IsAlwaysAskedAndOverridesTheStore()
         {
             ConsentStore.Save(1, true);
@@ -217,7 +277,7 @@ namespace GG.Unity.Advertisement.Tests
         /// Tests that an answer arriving after the ads object was destroyed does nothing, for
         /// example when the scene is unloaded while the prompt is open.
         /// </summary>
-        [UnityTest, Order(11)]
+        [UnityTest, Order(13)]
         public IEnumerator AnswerAfterDestruction_IsNotApplied()
         {
             AdsRig rig = CreateRig().Activate();
@@ -237,7 +297,7 @@ namespace GG.Unity.Advertisement.Tests
         /// Tests that an ad already on screen is not destroyed when consent changes, so the player
         /// still gets the reward, and that the next ad is requested once it closes.
         /// </summary>
-        [Test, Order(12)]
+        [Test, Order(14)]
         public void ChangingConsentDuringAnAd_LetsThatAdFinish()
         {
             AdsRig rig = CreateRig().ActivateAndInitialise(personalised: true);
@@ -262,7 +322,7 @@ namespace GG.Unity.Advertisement.Tests
         /// <summary>
         /// Tests that confirming the same choice again keeps the loaded ads instead of wasting them.
         /// </summary>
-        [Test, Order(13)]
+        [Test, Order(15)]
         public void ConfirmingTheSameChoice_KeepsLoadedAds()
         {
             AdsRig rig = CreateRig().ActivateAndInitialise(personalised: true);
@@ -278,7 +338,7 @@ namespace GG.Unity.Advertisement.Tests
         /// <summary>
         /// Tests that asking twice at the same moment opens only one prompt.
         /// </summary>
-        [Test, Order(14)]
+        [Test, Order(16)]
         public void ResolvingTwice_OpensOnePrompt()
         {
             AdsRig rig = CreateRig().Activate();
@@ -293,7 +353,7 @@ namespace GG.Unity.Advertisement.Tests
         /// <summary>
         /// Tests that the flow starts by itself when "resolve on start" is ticked, as in the prefab.
         /// </summary>
-        [UnityTest, Order(15)]
+        [UnityTest, Order(17)]
         public IEnumerator ResolveOnStart_AsksWithoutAnyScriptCallingIt()
         {
             AdsRig rig = CreateRig();
@@ -307,7 +367,7 @@ namespace GG.Unity.Advertisement.Tests
         /// Tests the rules inside AdConsent itself: a child is never personalised, and tracking is
         /// never authorised without personalised ads.
         /// </summary>
-        [Order(16)]
+        [Order(18)]
         [TestCase(true, false, true, true, true)]
         [TestCase(true, false, false, true, false)]
         [TestCase(true, true, true, false, false)]

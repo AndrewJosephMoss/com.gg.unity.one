@@ -55,7 +55,7 @@ namespace GG.Unity.Advertisement
         {
             PlayerPrefs.SetInt(DecisionKey, personalisedAdsAllowed ? 1 : 0);
             PlayerPrefs.SetInt(VersionKey, policyVersion);
-            PlayerPrefs.SetString(DecidedAtKey, DateTime.UtcNow.Ticks.ToString());
+            StoredTime.Set(DecidedAtKey, DateTime.UtcNow);
             PlayerPrefs.Save();
         }
 
@@ -67,18 +67,6 @@ namespace GG.Unity.Advertisement
             PlayerPrefs.Save();
         }
 
-        public static DateTime? DecidedAtUtc
-        {
-            get
-            {
-                string stored = PlayerPrefs.GetString(DecidedAtKey, null);
-                if (string.IsNullOrEmpty(stored) || !long.TryParse(stored, out long ticks))
-                {
-                    return null;
-                }
-
-                return new DateTime(ticks, DateTimeKind.Utc);
-            }
-        }
+        public static DateTime? DecidedAtUtc => StoredTime.Load(DecidedAtKey);
     }
 }

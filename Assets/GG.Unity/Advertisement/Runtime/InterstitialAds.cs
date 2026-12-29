@@ -22,9 +22,15 @@ namespace GG.Unity.Advertisement
         /// <summary>The player closed the ad: resume what you paused on <see cref="AdDisplayed"/>.</summary>
         public event Action AdClosed;
 
+        /// <summary>
+        /// The ad was started but couldn't be shown, so <see cref="AdClosed"/> won't follow.
+        /// </summary>
+        public event Action ShowFailed;
+
         private BackOffTimer loadRetryTimer;
         private bool isLoading;
         private bool isInitialised;
+        private bool isSuspended;
 
         /// <summary>True from the moment an ad is handed to the SDK until it closes or fails to show.</summary>
         public bool IsShowing { get; private set; }
@@ -57,7 +63,7 @@ namespace GG.Unity.Advertisement
 
         public void LoadInterstitialAd()
         {
-            if (!isInitialised || isLoading || IsShowing || IsReady)
+            if (!isInitialised || isSuspended || isLoading || IsShowing || IsReady)
             {
                 return;
             }
@@ -77,13 +83,22 @@ namespace GG.Unity.Advertisement
             }
         }
 
-        public void ShowInterstitialAd() => ShowInterstitialAd(null);
+        // Both return nothing so they can be picked in the Inspector for a UnityEvent.
+        public void ShowInterstitialAd() => TryShowInterstitialAd();
 
-        public void ShowInterstitialAd(string placementName)
+        public void ShowInterstitialAd(string placementName) =>
+            TryShowInterstitialAd(placementName);
+
+        /// <summary>
+        /// Shows the ad if ready. Returns true if it was handed to the SDK: either
+        /// <see cref="AdClosed"/> or <see cref="ShowFailed"/> then follows, possibly before this
+        /// method returns. Returns false if there is nothing to wait for.
+        /// </summary>
+        public bool TryShowInterstitialAd(string placementName = null)
         {
             if (!isInitialised || IsShowing)
             {
-                return;
+                return false;
             }
 
             if (!IsReady)
@@ -94,7 +109,7 @@ namespace GG.Unity.Advertisement
                 {
                     LoadInterstitialAd();
                 }
-                return;
+                return false;
             }
 
             IsShowing = true;
@@ -106,6 +121,25 @@ namespace GG.Unity.Advertisement
             {
                 Debug.LogException(e, this);
                 NotifyShowFailed();
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// Stops requesting ads while the SDK doesn't have the player's current consent choice.
+        /// Ending it requests an ad again.
+        /// </summary>
+        internal void SetSuspended(bool suspended)
+        {
+            if (isSuspended == suspended)
+            {
+                return;
+            }
+
+            isSuspended = suspended;
+            if (!suspended)
+            {
+                LoadInterstitialAd();
             }
         }
 
@@ -161,6 +195,7 @@ namespace GG.Unity.Advertisement
             IsShowing = false;
             isLoading = false;
             LoadInterstitialAd();
+            SafeInvoke(ShowFailed);
         }
 
         protected void NotifyAdDisplayed()
@@ -207,6 +242,7 @@ namespace GG.Unity.Advertisement
 
             AdDisplayed = null;
             AdClosed = null;
+            ShowFailed = null;
         }
     }
 }

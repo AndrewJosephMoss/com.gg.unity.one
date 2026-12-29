@@ -18,8 +18,12 @@ namespace GG.Unity.Timers
 
         private int attemptCount;
         private Coroutine coroutine;
+        private float dueTime;
 
-        public bool IsPending => coroutine != null && anchor != null;
+        // Checks the time as well: deactivating the anchor's GameObject stops the coroutine without
+        // telling us, and the timer would otherwise count as pending for good.
+        public bool IsPending =>
+            coroutine != null && anchor != null && Time.realtimeSinceStartup < dueTime;
 
         public int AttemptCount => attemptCount;
 
@@ -55,8 +59,10 @@ namespace GG.Unity.Timers
                 return;
             }
 
+            Cancel(); // it may be overdue but still about to run
             float delay = GetBackoffDelay(attemptCount);
             attemptCount++;
+            dueTime = Time.realtimeSinceStartup + delay;
             coroutine = anchor.StartCoroutine(WaitAndInvoke(delay));
         }
 

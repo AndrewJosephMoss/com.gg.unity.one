@@ -1,3 +1,4 @@
+using System;
 using GG.Unity.Serialization;
 using Unity.Services.LevelPlay;
 using UnityEngine;
@@ -82,7 +83,14 @@ namespace GG.Unity.Advertisement.LevelPlay
             }
 
             Debug.Log($"LevelPlay initialisation complete: {configuration}");
-            LevelPlayInitialisationComplete?.Invoke(configuration);
+            try
+            {
+                LevelPlayInitialisationComplete?.Invoke(configuration);
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e, this); // must not stop ads from starting
+            }
             NotifyInitialisationSucceeded();
 
             if (IsTestMode)

@@ -78,9 +78,29 @@ namespace GG.Unity.Advertisement.Tests
         }
 
         /// <summary>
-        /// Tests that a listener that throws on one impression still gets the following ones.
+        /// Tests that an error in one listener, say analytics, doesn't hide the impression from
+        /// the others, say attribution.
         /// </summary>
         [UnityTest, Order(3)]
+        public IEnumerator ListenerThatThrows_DoesNotBlockTheOthers()
+        {
+            AdsRig rig = CreateRig().Activate();
+            int received = 0;
+            rig.Manager.RevenueReported += _ =>
+                throw new InvalidOperationException("analytics failed");
+            rig.Manager.RevenueReported += _ => received++;
+            LogAssert.Expect(LogType.Exception, "InvalidOperationException: analytics failed");
+
+            AdsManager.ReportRevenue(Impression("a"));
+            yield return WaitForThingsToSettle();
+
+            Assert.That(received, Is.EqualTo(1));
+        }
+
+        /// <summary>
+        /// Tests that a listener that throws on one impression still gets the following ones.
+        /// </summary>
+        [UnityTest, Order(4)]
         public IEnumerator ListenerThatThrows_StillGetsTheNextImpression()
         {
             AdsRig rig = CreateRig().Activate();

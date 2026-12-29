@@ -27,6 +27,7 @@ namespace GG.Unity.Advertisement
         private BackOffTimer loadRetryTimer;
         private bool isLoading;
         private bool isInitialised;
+        private bool isSuspended;
         private bool rewardDelivered;
 
         private object activeRequester;
@@ -71,7 +72,7 @@ namespace GG.Unity.Advertisement
 
         public void LoadRewardAd()
         {
-            if (!isInitialised || isLoading || IsShowing || IsReady)
+            if (!isInitialised || isSuspended || isLoading || IsShowing || IsReady)
             {
                 return;
             }
@@ -126,6 +127,24 @@ namespace GG.Unity.Advertisement
                 NotifyShowFailed();
             }
             return true;
+        }
+
+        /// <summary>
+        /// Stops requesting ads while the SDK doesn't have the player's current consent choice.
+        /// Ending it requests an ad again.
+        /// </summary>
+        internal void SetSuspended(bool suspended)
+        {
+            if (isSuspended == suspended)
+            {
+                return;
+            }
+
+            isSuspended = suspended;
+            if (!suspended)
+            {
+                LoadRewardAd();
+            }
         }
 
         /// <summary>

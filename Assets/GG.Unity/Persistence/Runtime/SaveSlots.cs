@@ -4,19 +4,19 @@ using System.IO;
 namespace GG.Unity.Persistence
 {
     /// <summary>
-    /// Numbered saves in one folder, with one slot open at a time.
+    /// Numbered saves, with one slot open at a time.
     ///
     /// Data shared by all slots, such as purchases or the last used slot, belongs in a
     /// separate <see cref="PersistentData{T}"/>.
     /// </summary>
     public sealed class SaveSlots
     {
-        private readonly string folder;
-        private readonly string secret;
+        private readonly Func<int, ISlotStore> storeFor;
 
         private IAutoSaved openData;
         private int openSlot;
 
+        /// <summary>Keeps every slot in its own file in one folder.</summary>
         /// <param name="folder">Created if it doesn't exist.</param>
         /// <param name="secret">See <see cref="SaveFile"/>. Never change it after release.</param>
         public SaveSlots(string folder, string secret)
@@ -26,15 +26,22 @@ namespace GG.Unity.Persistence
             if (string.IsNullOrEmpty(secret))
                 throw new ArgumentException("Secret is required", nameof(secret));
 
-            this.folder = folder;
-            this.secret = secret;
             Directory.CreateDirectory(folder);
+            storeFor = slot => new SaveFile(Path.Combine(folder, "slot_" + slot + ".dat"), secret);
+        }
+
+        /// <summary>Keeps slots wherever you like, e.g. in a store that also uploads them.</summary>
+        /// <param name="storeFor">Returns the storage for a slot number. Called whenever a slot is
+        /// needed, so it must be quick and always lead to the same save.</param>
+        public SaveSlots(Func<int, ISlotStore> storeFor)
+        {
+            this.storeFor = storeFor ?? throw new ArgumentNullException(nameof(storeFor));
         }
 
         /// <summary>True if the slot has been saved, even if that save is now unusable.</summary>
         public bool Exists(int slot)
         {
-            return FileFor(slot).Exists;
+            return StoreFor(slot).Exists;
         }
 
         /// <summary>
@@ -43,7 +50,7 @@ namespace GG.Unity.Persistence
         /// </summary>
         public LoadResult TryLoadMetadata(int slot, out SaveMetadata metadata)
         {
-            LoadResult result = FileFor(slot).TryLoad(out string json);
+            LoadResult result = StoreFor(slot).TryLoad(out string json);
             metadata = json == null ? null : SaveDocument.FromJson<object>(json).Metadata;
             return result;
         }
@@ -55,10 +62,10 @@ namespace GG.Unity.Persistence
         /// <param name="migrate">See <see cref="PersistentData{T}"/>.</param>
         public PersistentData<T> Open<T>(int slot, Action<T> migrate = null) where T : class, new()
         {
-            SaveFile file = FileFor(slot);
+            ISlotStore store = StoreFor(slot);
             Close();
 
-            var data = new PersistentData<T>(file, migrate);
+            var data = new PersistentData<T>(store, migrate);
             openData = data;
             openSlot = slot;
             return data;
@@ -80,22 +87,22 @@ namespace GG.Unity.Persistence
         /// can't come back.</summary>
         public void Delete(int slot)
         {
-            SaveFile file = FileFor(slot);
+            ISlotStore store = StoreFor(slot);
             if (openData != null && openSlot == slot)
             {
                 openData.CloseWithoutSaving();
                 openData = null;
             }
-            file.Delete();
+            store.Delete();
         }
 
-        private SaveFile FileFor(int slot)
+        private ISlotStore StoreFor(int slot)
         {
             if (slot < 0)
             {
                 throw new ArgumentOutOfRangeException(nameof(slot), "Slots start at 0");
             }
-            return new SaveFile(Path.Combine(folder, "slot_" + slot + ".dat"), secret);
+            return storeFor(slot);
         }
     }
 }

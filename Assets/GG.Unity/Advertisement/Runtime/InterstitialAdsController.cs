@@ -18,17 +18,14 @@ namespace GG.Unity.Advertisement
 
         private DateTime LastAdShowTimeUtc
         {
-            get
+            get => StoredTime.Load(LastAdShowTimeKey) ?? DateTime.MinValue;
+            set
             {
-                string stored = PlayerPrefs.GetString(LastAdShowTimeKey, null);
-                if (string.IsNullOrEmpty(stored) || !long.TryParse(stored, out long ticks))
-                {
-                    return DateTime.MinValue;
-                }
+                StoredTime.Set(LastAdShowTimeKey, value);
 
-                return new DateTime(ticks, DateTimeKind.Utc);
+                // Players often close the app during an ad, and Unity only saves on a normal quit.
+                PlayerPrefs.Save();
             }
-            set { PlayerPrefs.SetString(LastAdShowTimeKey, value.Ticks.ToString()); }
         }
 
         private TimeSpan SpanSinceLastAd => DateTime.UtcNow - LastAdShowTimeUtc;
@@ -65,7 +62,20 @@ namespace GG.Unity.Advertisement
         public void DeclareInterstitialAdOpportunity(bool overrideMinWaitTime = false) =>
             DeclareInterstitialAdOpportunity(overrideMinWaitTime, null);
 
-        public void DeclareInterstitialAdOpportunity(bool overrideMinWaitTime, string placementName)
+        public void DeclareInterstitialAdOpportunity(
+            bool overrideMinWaitTime,
+            string placementName
+        ) => TryShowInterstitialAd(overrideMinWaitTime, placementName);
+
+        /// <summary>
+        /// Shows an ad if one is ready and the minimum gap has passed. Returns true if one was
+        /// started: wait for <see cref="InterstitialAds.AdClosed"/> or
+        /// <see cref="InterstitialAds.ShowFailed"/>. Returns false if the game can carry on.
+        /// </summary>
+        public bool TryShowInterstitialAd(
+            bool overrideMinWaitTime = false,
+            string placementName = null
+        )
         {
             if (interstitialAds == null)
             {
@@ -73,15 +83,15 @@ namespace GG.Unity.Advertisement
                     $"{gameObject.name}:{GetType()} has no interstitialAds assigned.",
                     this
                 );
-                return;
+                return false;
             }
 
             if (!overrideMinWaitTime && !MinTimeHasPassed)
             {
-                return;
+                return false;
             }
 
-            interstitialAds.ShowInterstitialAd(placementName);
+            return interstitialAds.TryShowInterstitialAd(placementName);
         }
 
         #region Validation

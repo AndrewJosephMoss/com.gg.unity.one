@@ -11,7 +11,7 @@ namespace GG.Unity.Persistence
     /// Uses up to three files: the save itself, ".tmp" (a save being written) and
     /// ".bak" (the previous save). Not thread-safe: use one instance per path, from one thread.
     /// </summary>
-    public sealed class SaveFile : ISaveStore
+    public sealed class SaveFile : ISlotStore
     {
         private readonly string path;
         private readonly string tempPath;

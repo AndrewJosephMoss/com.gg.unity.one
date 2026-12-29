@@ -103,9 +103,49 @@ namespace GG.Unity.Advertisement.Tests
         }
 
         /// <summary>
+        /// Tests what TryShowInterstitialAd tells the game: false means carry on now, true means
+        /// wait, and then exactly one of AdClosed and ShowFailed follows.
+        /// </summary>
+        [Order(5)]
+        [TestCase(true)]
+        [TestCase(false)]
+        public void TryShow_TellsTheGameWhetherToWait(bool adFails)
+        {
+            AdsRig rig = CreateRig().ActivateAndInitialise();
+            int closed = 0;
+            int failed = 0;
+            rig.Interstitials.AdClosed += () => closed++;
+            rig.Interstitials.ShowFailed += () => failed++;
+
+            Assert.That(rig.InterstitialController.TryShowInterstitialAd(), Is.False, "no ad yet");
+            rig.Interstitials.FinishLoad();
+            Assert.That(rig.InterstitialController.TryShowInterstitialAd(), Is.True);
+            Assert.That(rig.InterstitialController.TryShowInterstitialAd(), Is.False, "already showing");
+
+            if (adFails)
+            {
+                rig.Interstitials.FailShow();
+            }
+            else
+            {
+                rig.Interstitials.Display();
+                rig.Interstitials.Close();
+                rig.Interstitials.FinishLoad();
+                Assert.That(
+                    rig.InterstitialController.TryShowInterstitialAd(),
+                    Is.False,
+                    "inside the minimum gap"
+                );
+            }
+
+            Assert.That(closed, Is.EqualTo(adFails ? 0 : 1));
+            Assert.That(failed, Is.EqualTo(adFails ? 1 : 0));
+        }
+
+        /// <summary>
         /// Tests that a failed load is retried by itself.
         /// </summary>
-        [UnityTest, Order(5)]
+        [UnityTest, Order(6)]
         public IEnumerator FailedLoad_IsRetried()
         {
             AdsRig rig = CreateRig().ActivateAndInitialise();
@@ -119,7 +159,7 @@ namespace GG.Unity.Advertisement.Tests
         /// Tests that opportunities during a retry delay don't send extra requests, so the backoff
         /// is respected.
         /// </summary>
-        [Test, Order(6)]
+        [Test, Order(7)]
         public void OpportunityDuringARetryDelay_WaitsForTheSchedule()
         {
             AdsRig rig = CreateRig();
@@ -137,7 +177,7 @@ namespace GG.Unity.Advertisement.Tests
         /// <summary>
         /// Tests that moving the device clock back doesn't block interstitials until that date.
         /// </summary>
-        [Test, Order(7)]
+        [Test, Order(8)]
         public void ClockMovedBack_DoesNotBlockAds()
         {
             StoreLastShown(DateTime.UtcNow.AddYears(1));
@@ -149,10 +189,28 @@ namespace GG.Unity.Advertisement.Tests
         }
 
         /// <summary>
+        /// Tests that an impossible stored time is ignored. It used to throw into the game code
+        /// that declared the opportunity.
+        /// </summary>
+        [Order(9)]
+        [TestCase("-1")]
+        [TestCase("9000000000000000000")]
+        [TestCase("not a number")]
+        public void CorruptStoredTime_DoesNotBlockAds(string stored)
+        {
+            PlayerPrefs.SetString(LastInterstitialKey, stored);
+            AdsRig rig = CreateRigWithLoadedAd();
+
+            rig.InterstitialController.DeclareInterstitialAdOpportunity();
+
+            Assert.That(rig.Interstitials.ShowCalls, Is.EqualTo(1));
+        }
+
+        /// <summary>
         /// Tests that the opportunity component passes on its placement name and can ignore the
         /// minimum gap when told to.
         /// </summary>
-        [Order(8)]
+        [Order(10)]
         [TestCase(false, 0)]
         [TestCase(true, 1)]
         public void OpportunityComponent_PassesOnItsSettings(bool ignoreGap, int expectedShows)
@@ -173,7 +231,7 @@ namespace GG.Unity.Advertisement.Tests
         /// <summary>
         /// Tests that the opportunity component does nothing in a scene without ads.
         /// </summary>
-        [Test, Order(9)]
+        [Test, Order(11)]
         public void OpportunityWithoutAnAdsManager_DoesNothing()
         {
             var opportunity = Track(new GameObject("Opportunity"))

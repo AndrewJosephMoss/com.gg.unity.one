@@ -54,7 +54,7 @@ namespace GG.Unity.Advertisement.LevelPlay.Tests
             initialisation.InitialisationFailed.AddListener(_ => failures++);
 
             initialisation.BeginInitialisation(AdConsent.Restrictive());
-            yield return new WaitForSecondsRealtime(0.3f);
+            yield return new WaitForSecondsRealtime(0.8f); // BackOffTimer waits at least 0.5
 
             Assert.That(failures, Is.EqualTo(1));
             Assert.That(initialisation.IsInitialised, Is.False);

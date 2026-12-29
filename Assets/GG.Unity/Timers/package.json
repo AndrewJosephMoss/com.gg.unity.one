@@ -1,6 +1,7 @@
 {
     "name": "com.golderagames.timers",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "displayName": "GG Unity Timers",
-    "unity": "6000.6"
+    "description": "Retry timers with exponential backoff, and a check for daily resets.",
+    "unity": "6000.0"
 }

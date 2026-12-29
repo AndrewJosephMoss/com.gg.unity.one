@@ -1,8 +1,7 @@
 {
     "name": "GG.Unity.Obfuscation.Tests",
-    "rootNamespace": "GG.Unity.Encryption.Tests",
+    "rootNamespace": "GG.Unity.Obfuscation.Tests",
     "references": [
-        "GG.Unity.Encryption",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "GG.Unity.Obfuscation"

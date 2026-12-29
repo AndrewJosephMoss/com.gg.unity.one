@@ -35,10 +35,31 @@ namespace GG.Unity.Advertisement.Tests
         }
 
         /// <summary>
+        /// Tests that an error in the game's own InitialisationComplete listener doesn't stop ads
+        /// from starting. AdsManager used to miss the event, which cost the whole session its ads.
+        /// </summary>
+        [Test, Order(2)]
+        public void BrokenInitListener_DoesNotStopAdsFromStarting()
+        {
+            AdsRig rig = CreateRig();
+            rig.Sdk.InitialisationComplete.AddListener(
+                _ => throw new InvalidOperationException("bad listener")
+            );
+            rig.Activate();
+            LogAssert.Expect(LogType.Exception, "InvalidOperationException: bad listener");
+
+            rig.Manager.SetConsent(AdConsent.Restrictive());
+            rig.Sdk.Succeed();
+
+            Assert.That(rig.Rewards.LoadCalls, Is.EqualTo(1));
+            Assert.That(rig.Interstitials.LoadCalls, Is.EqualTo(1));
+        }
+
+        /// <summary>
         /// Tests that a failed init is retried, that consent is applied again before the retry,
         /// and that the SDK's events are subscribed to only once.
         /// </summary>
-        [UnityTest, Order(2)]
+        [UnityTest, Order(3)]
         public IEnumerator FailedInit_IsRetriedWithConsentAppliedFirst()
         {
             AdsRig rig = CreateRig().Activate();
@@ -57,7 +78,7 @@ namespace GG.Unity.Advertisement.Tests
         /// Tests that an exception thrown by the SDK's init call is logged and retried instead of
         /// leaving initialisation stuck.
         /// </summary>
-        [UnityTest, Order(3)]
+        [UnityTest, Order(4)]
         public IEnumerator InitThatThrows_IsLoggedAndRetried()
         {
             AdsRig rig = CreateRig().Activate();
@@ -75,7 +96,7 @@ namespace GG.Unity.Advertisement.Tests
         /// <summary>
         /// Tests that one misconfigured ad format doesn't stop the others from starting.
         /// </summary>
-        [Test, Order(4)]
+        [Test, Order(5)]
         public void OneBrokenAdFormat_DoesNotStopTheOthers()
         {
             AdsRig rig = CreateRig().Activate();
@@ -94,7 +115,7 @@ namespace GG.Unity.Advertisement.Tests
         /// Tests that a permanent failure, such as a bad app key, is not retried, but that a
         /// success the SDK reports later by itself is still accepted.
         /// </summary>
-        [UnityTest, Order(5)]
+        [UnityTest, Order(6)]
         public IEnumerator PermanentFailure_IsNotRetriedButLateSuccessCounts()
         {
             AdsRig rig = CreateRig().Activate();
@@ -115,7 +136,7 @@ namespace GG.Unity.Advertisement.Tests
         /// Tests that changing consent while the SDK is still starting updates the settings
         /// without a second init call.
         /// </summary>
-        [Test, Order(6)]
+        [Test, Order(7)]
         public void ConsentChangedDuringInit_UpdatesSettingsWithoutASecondInit()
         {
             AdsRig rig = CreateRig().Activate();
@@ -131,7 +152,7 @@ namespace GG.Unity.Advertisement.Tests
         /// Tests that a second ads object, for example after reloading the first scene, removes
         /// itself and leaves the original one working.
         /// </summary>
-        [UnityTest, Order(7)]
+        [UnityTest, Order(8)]
         public IEnumerator SecondAdsObject_RemovesItself()
         {
             AdsRig original = CreateRig().ActivateAndInitialise();
@@ -145,7 +166,7 @@ namespace GG.Unity.Advertisement.Tests
         /// <summary>
         /// Tests that destroying the ads object unsubscribes from the SDK and releases loaded ads.
         /// </summary>
-        [Test, Order(8)]
+        [Test, Order(9)]
         public void Destroying_ReleasesTheSdk()
         {
             AdsRig rig = CreateRig().ActivateAndInitialise();

@@ -1,6 +1,7 @@
 /*Claude written tests*/
 
 using System;
+using System.Collections.Generic;
 using System.IO;
 using NUnit.Framework;
 
@@ -139,6 +140,63 @@ namespace GG.Unity.Persistence.Tests
             Assert.AreEqual(LoadResult.Invalid, slots.TryLoadMetadata(2, out metadata));
             Assert.IsNull(metadata);
             Assert.IsTrue(slots.Exists(2));
+        }
+
+        /// <summary>
+        /// Why: slots that live elsewhere, e.g. with an upload added, must work exactly like local
+        /// ones: kept apart, loaded again after a restart, listed in menus and deletable.
+        /// </summary>
+        [Test]
+        public void CustomStores_WorkLikeFiles()
+        {
+            var stores = new Dictionary<int, MemorySlot>();
+            Func<int, ISlotStore> storeFor = slot =>
+            {
+                if (!stores.TryGetValue(slot, out MemorySlot store))
+                {
+                    stores[slot] = store = new MemorySlot();
+                }
+                return store;
+            };
+
+            var custom = new SaveSlots(storeFor);
+            custom.Open<GameData>(1).Update(d => d.level = 10);
+            custom.Open<GameData>(2).Update(d => d.level = 20);
+            custom.Close();
+
+            var restarted = new SaveSlots(storeFor);
+            Assert.AreEqual(10, restarted.Open<GameData>(1).Data.level);
+            Assert.AreEqual(LoadResult.Ok, restarted.TryLoadMetadata(2, out SaveMetadata metadata));
+            Assert.IsNotNull(metadata.SavedAtUtc);
+
+            restarted.Delete(2);
+            Assert.IsFalse(restarted.Exists(2));
+            Assert.IsTrue(restarted.Exists(1));
+            Assert.IsEmpty(Directory.GetFiles(folder), "Nothing should be written to local files.");
+            Assert.Throws<ArgumentOutOfRangeException>(() => restarted.Exists(-1));
+        }
+
+        private sealed class MemorySlot : ISlotStore
+        {
+            private string text;
+
+            public bool Exists { get { return text != null; } }
+
+            public void Save(string value)
+            {
+                text = value;
+            }
+
+            public LoadResult TryLoad(out string value)
+            {
+                value = text;
+                return text == null ? LoadResult.NotFound : LoadResult.Ok;
+            }
+
+            public void Delete()
+            {
+                text = null;
+            }
         }
 
         /// <summary>

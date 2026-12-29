@@ -72,7 +72,7 @@ namespace GG.Unity.Advertisement
 
             if (initialisation != null)
             {
-                initialisation.InitialisationComplete.AddListener(OnSdkInitialised);
+                initialisation.Initialised += OnSdkInitialised;
             }
         }
 
@@ -85,7 +85,7 @@ namespace GG.Unity.Advertisement
 
             if (initialisation != null)
             {
-                initialisation.InitialisationComplete.RemoveListener(OnSdkInitialised);
+                initialisation.Initialised -= OnSdkInitialised;
             }
 
             _instance = null;
@@ -98,13 +98,14 @@ namespace GG.Unity.Advertisement
         {
             while (pendingRevenue.TryDequeue(out AdRevenue revenue))
             {
-                try
+                if (RevenueReported == null)
                 {
-                    RevenueReported?.Invoke(revenue);
+                    continue;
                 }
-                catch (Exception e)
+
+                foreach (Delegate handler in RevenueReported.GetInvocationList())
                 {
-                    Debug.LogException(e, this);
+                    RunIsolated(() => ((Action<AdRevenue>)handler)(revenue));
                 }
             }
         }
@@ -112,7 +113,8 @@ namespace GG.Unity.Advertisement
         /// <summary>
         /// Configure the SDK's privacy settings. The first call starts SDK initialisation;
         /// later calls (the player changed their choice) update the privacy settings and
-        /// replace any ads that were loaded under the old ones.
+        /// replace any ads that were loaded under the old ones. If the SDK fails to take the new
+        /// settings, no more ads are requested until a later call succeeds.
         /// </summary>
         public void SetConsent(AdConsent consent)
         {
@@ -132,12 +134,46 @@ namespace GG.Unity.Advertisement
                 return;
             }
 
-            initialisation.BeginInitialisation(consent);
+            RunIsolated(() => initialisation.BeginInitialisation(consent));
+
+            if (!formatsInitialised)
+            {
+                return;
+            }
+
+            // Before discarding, so nothing is requested with the player's old choice.
+            if (!initialisation.IsConsentApplied)
+            {
+                SetSuspended(true);
+            }
 
             // The SDK applies new settings to future requests only.
-            if (changed && formatsInitialised)
+            if (changed)
             {
                 DiscardLoadedAds();
+            }
+
+            if (initialisation.IsConsentApplied)
+            {
+                SetSuspended(false);
+            }
+        }
+
+        private void SetSuspended(bool suspended)
+        {
+            if (rewardAds != null)
+            {
+                RunIsolated(() => rewardAds.SetSuspended(suspended));
+            }
+
+            if (interstitialAds != null)
+            {
+                RunIsolated(() => interstitialAds.SetSuspended(suspended));
+            }
+
+            if (bannerAds != null)
+            {
+                RunIsolated(() => bannerAds.SetSuspended(suspended));
             }
         }
 
@@ -159,7 +195,7 @@ namespace GG.Unity.Advertisement
             }
         }
 
-        // One misconfigured ad format must not take the others down with it.
+        // One failure, such as a misconfigured ad format, must not take the rest down with it.
         private void RunIsolated(Action action)
         {
             try
@@ -172,7 +208,7 @@ namespace GG.Unity.Advertisement
             }
         }
 
-        private void OnSdkInitialised(AdvertisementInitialisation _)
+        private void OnSdkInitialised()
         {
             if (formatsInitialised)
             {
@@ -180,6 +216,7 @@ namespace GG.Unity.Advertisement
             }
 
             formatsInitialised = true;
+            SetSuspended(!initialisation.IsConsentApplied);
 
             if (rewardAds != null)
             {
@@ -195,6 +232,14 @@ namespace GG.Unity.Advertisement
             {
                 RunIsolated(bannerAds.InitialiseBannerAds);
             }
+        }
+
+        // Static fields survive between play sessions if domain reload is turned off in the Editor.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            _instance = null;
+            while (pendingRevenue.TryDequeue(out _)) { }
         }
 
         #region Validation

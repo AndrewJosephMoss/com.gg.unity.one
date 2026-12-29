@@ -118,10 +118,32 @@ namespace GG.Unity.Advertisement.Tests
         }
 
         /// <summary>
+        /// Tests that opening, closing and reopening screens during a retry delay sends no extra
+        /// requests, and that the banner is still requested when the delay is over.
+        /// </summary>
+        [UnityTest, Order(6)]
+        public IEnumerator ScreenChangesDuringARetryDelay_WaitForTheSchedule()
+        {
+            AdsRig rig = CreateRig().ActivateAndInitialise();
+            var first = new BannerAdOpportunity(Placement.Top);
+            var second = new BannerAdOpportunity(Placement.Top);
+            first.DeclareOpportunity();
+            rig.Banners.FailLoad(Placement.Top);
+
+            second.DeclareOpportunity();
+            second.RescindOpportunity();
+            first.RescindOpportunity();
+            first.DeclareOpportunity();
+            Assert.That(rig.Banners.Requests.Count, Is.EqualTo(1));
+
+            yield return WaitFor(() => rig.Banners.Requests.Count == 2, "the scheduled retry");
+        }
+
+        /// <summary>
         /// Tests that disabling the banner component, such as when its screen closes, hides the
         /// banner.
         /// </summary>
-        [Test, Order(6)]
+        [Test, Order(7)]
         public void DisablingTheBannerComponent_HidesTheBanner()
         {
             AdsRig rig = CreateRig().ActivateAndInitialise();
@@ -142,7 +164,7 @@ namespace GG.Unity.Advertisement.Tests
         /// Tests that a banner without an ad unit ID stays off without repeated requests, while
         /// the other banner keeps working.
         /// </summary>
-        [Test, Order(7)]
+        [Test, Order(8)]
         public void BannerWithoutAnAdUnit_StaysOffAndTheOtherWorks()
         {
             AdsRig rig = CreateRig().ActivateAndInitialise();
@@ -163,7 +185,7 @@ namespace GG.Unity.Advertisement.Tests
         /// Tests that the SDK's own automatic refreshes, successful or not, leave a visible banner
         /// alone.
         /// </summary>
-        [UnityTest, Order(8)]
+        [UnityTest, Order(9)]
         public IEnumerator AutomaticRefreshes_DoNotDisturbTheBanner()
         {
             AdsRig rig = CreateRig().ActivateAndInitialise();

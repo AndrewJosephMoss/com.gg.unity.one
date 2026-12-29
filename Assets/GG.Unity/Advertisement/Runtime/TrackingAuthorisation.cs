@@ -52,11 +52,19 @@ namespace GG.Unity.Advertisement
                 && requestIfUndetermined
             )
             {
+                // The timeout stops ads being blocked forever if the system never shows the prompt.
+                float deadline = Time.realtimeSinceStartup + timeoutSeconds;
+
+                // iOS ignores the request unless the app is active, which it may not be yet
+                // during launch.
+                while (!Application.isFocused && Time.realtimeSinceStartup < deadline)
+                {
+                    await Task.Delay(100, cancellationToken);
+                }
+
                 ATTrackingStatusBinding.RequestAuthorizationTracking();
 
-                // The binding has no completion callback in all versions, so poll. The timeout
-                // stops ads being blocked forever if the system never shows the prompt.
-                float deadline = Time.realtimeSinceStartup + timeoutSeconds;
+                // The binding has no completion callback in all versions, so poll.
                 while (
                     status == ATTrackingStatusBinding.AuthorizationTrackingStatus.NOT_DETERMINED
                     && Time.realtimeSinceStartup < deadline

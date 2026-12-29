@@ -93,11 +93,14 @@ namespace GG.Unity.Advertisement.Tests
         }
 
         /// <summary>
-        /// Tests that a missing or unreadable date counts as expired when decisions can expire.
+        /// Tests that a missing, unreadable or impossible date counts as expired when decisions can
+        /// expire. An impossible one used to throw, so the player was never asked again.
         /// </summary>
         [Order(7)]
         [TestCase("")]
         [TestCase("not a number")]
+        [TestCase("-1")]
+        [TestCase("9000000000000000000")]
         public void DecisionWithoutAReadableDate_IsRejected(string storedDate)
         {
             ConsentStore.Save(1, true);

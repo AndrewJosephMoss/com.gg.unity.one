@@ -59,6 +59,7 @@ namespace GG.Unity.Advertisement
         };
 
         private bool isInitialised;
+        private bool isSuspended;
 
         void Awake()
         {
@@ -169,6 +170,24 @@ namespace GG.Unity.Advertisement
             }
         }
 
+        /// <summary>
+        /// Stops requesting banners while the SDK doesn't have the player's current consent choice.
+        /// Ending it requests the banners that are needed.
+        /// </summary>
+        internal void SetSuspended(bool suspended)
+        {
+            if (isSuspended == suspended)
+            {
+                return;
+            }
+
+            isSuspended = suspended;
+            foreach (Placement placement in banners.Keys)
+            {
+                Refresh(placement);
+            }
+        }
+
         private void Refresh(Placement placement)
         {
             if (!isInitialised)
@@ -180,9 +199,11 @@ namespace GG.Unity.Advertisement
 
             if (banner.State == LoadState.NotLoaded)
             {
-                banner.RetryTimer.Cancel();
-                if (banner.IsWanted)
+                // After a failed load, leave the next request to the timer. Otherwise every screen
+                // that opens or closes would send one.
+                if (banner.IsWanted && !isSuspended && !banner.RetryTimer.IsPending)
                 {
+                    banner.RetryTimer.Cancel();
                     Load(placement, banner);
                 }
             }
@@ -256,11 +277,9 @@ namespace GG.Unity.Advertisement
                 return; // a failed automatic refresh; the SDK tries again by itself
             }
 
+            // Also when nobody wants the banner now: someone may again before the delay is over.
             banner.State = LoadState.NotLoaded;
-            if (banner.IsWanted)
-            {
-                banner.RetryTimer.Schedule();
-            }
+            banner.RetryTimer.Schedule();
         }
 
         // Subclasses must not declare their own OnDestroy: Unity would call only theirs,

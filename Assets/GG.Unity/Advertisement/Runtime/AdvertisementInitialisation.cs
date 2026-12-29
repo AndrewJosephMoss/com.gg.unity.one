@@ -24,6 +24,9 @@ namespace GG.Unity.Advertisement
         [SerializeField, Range(0f, 0.5f)]
         private float jitterFraction = 0.2f;
 
+        /// <summary>Like <see cref="InitialisationComplete"/>, but no other listener can block it.</summary>
+        internal event Action Initialised;
+
         private BackOffTimer retryTimer;
         private bool isInitialising;
         private bool providerInitialised;
@@ -34,6 +37,9 @@ namespace GG.Unity.Advertisement
         public bool HasStarted => retryTimer != null;
 
         public AdConsent Consent { get; private set; } = AdConsent.Restrictive();
+
+        /// <summary>False if the SDK failed to take the current <see cref="Consent"/>.</summary>
+        internal bool IsConsentApplied { get; private set; }
 
         /// <summary>Apply consent, then start initialising the SDK. Later calls only update consent.</summary>
         public void BeginInitialisation(AdConsent consent)
@@ -61,7 +67,14 @@ namespace GG.Unity.Advertisement
         public void UpdateConsent(AdConsent consent)
         {
             Consent = consent;
-            ApplyConsent(consent);
+            ApplyCurrentConsent();
+        }
+
+        private void ApplyCurrentConsent()
+        {
+            IsConsentApplied = false;
+            ApplyConsent(Consent);
+            IsConsentApplied = true;
         }
 
         private void AttemptInitialise()
@@ -75,7 +88,7 @@ namespace GG.Unity.Advertisement
             try
             {
                 // Privacy flags must reach the SDK before its init call.
-                ApplyConsent(Consent);
+                ApplyCurrentConsent();
 
                 if (!providerInitialised)
                 {
@@ -120,7 +133,8 @@ namespace GG.Unity.Advertisement
             isInitialising = false;
             IsInitialised = true;
             retryTimer.Reset();
-            InitialisationComplete?.Invoke(this);
+            InvokeSafely(InitialisationComplete);
+            Initialised?.Invoke();
         }
 
         /// <param name="retry">
@@ -139,7 +153,20 @@ namespace GG.Unity.Advertisement
             {
                 retryTimer.Schedule();
             }
-            InitialisationFailed?.Invoke(this);
+            InvokeSafely(InitialisationFailed);
+        }
+
+        // An error in game code must not stop ads from starting.
+        private void InvokeSafely(UnityEvent<AdvertisementInitialisation> listeners)
+        {
+            try
+            {
+                listeners?.Invoke(this);
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e, this);
+            }
         }
 
         private void OnDestroy()

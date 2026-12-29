@@ -1,10 +1,12 @@
 // Claude written tests
-// Priority 3 of 7: rewarded ads and the reward button. A failure here means players lose a reward
-// they earned, or get rewards for free.
+// Priority 3 of 7: rewarded ads and free rewards. A failure here means players lose a reward they
+// earned, or get rewards for free.
 // Tests are listed most important first.
 
 using System;
 using System.Collections;
+using System.Collections.Generic;
+using GG.Unity.Advertisement.Rewards;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -13,7 +15,17 @@ namespace GG.Unity.Advertisement.Tests
 {
     public class P3_RewardTests : AdsTestBase
     {
-        private const float ShortWait = 0.05f;
+        private static readonly DateTime Noon = new DateTime(2030, 5, 10, 12, 0, 0, DateTimeKind.Utc);
+
+        private RewardLog log;
+        private FreeRewardState state;
+
+        [SetUp]
+        public void CreateLogAndState()
+        {
+            log = new RewardLog();
+            state = new FreeRewardState();
+        }
 
         private AdsRig CreateRigWithLoadedAd()
         {
@@ -22,11 +34,28 @@ namespace GG.Unity.Advertisement.Tests
             return rig;
         }
 
-        private static IEnumerator TapAndWaitForTimeout(FakeRewardAdButton button)
+        /// <summary>The ad never finishes loading, and requests give up almost at once.</summary>
+        private AdsRig CreateRigWithoutAds()
         {
-            button.ShowRewardAd();
-            Assert.That(button.IsWaiting, Is.True, "The tap should start a wait for an ad.");
-            yield return WaitFor(() => !button.IsWaiting, "the wait for an ad to time out");
+            AdsRig rig = CreateRig().ActivateAndInitialise();
+            Fields.Set(rig.RewardFlow, "maxWaitSeconds", 0.05f);
+            return rig;
+        }
+
+        private FreeRewardPolicy CreatePolicy(
+            int attemptsRequired,
+            int maxPerDay,
+            Func<DateTime> utcNow = null
+        ) => new FreeRewardPolicy(attemptsRequired, maxPerDay, change => change(state), utcNow);
+
+        private RewardAdRequest Request(AdsRig rig, string placement = null) =>
+            rig.RewardFlow.Request(log.OnReward, log.OnEnded, placement);
+
+        private IEnumerator RequestAndWaitForTheEnd(AdsRig rig)
+        {
+            int before = log.Ends.Count;
+            Assert.That(Request(rig), Is.Not.Null, "the flow was still busy");
+            yield return WaitFor(() => log.Ends.Count > before, "the request to end");
         }
 
         /// <summary>
@@ -37,16 +66,16 @@ namespace GG.Unity.Advertisement.Tests
         public void WatchingAnAd_PaysOutExactlyOnce()
         {
             AdsRig rig = CreateRigWithLoadedAd();
-            FakeRewardAdButton button = CreateButton();
 
-            button.ShowRewardAd();
-            Assert.That(button.Granted, Is.Zero, "paid out before the ad was watched");
+            Request(rig);
+            Assert.That(log.FromAds, Is.Zero, "paid out before the ad was watched");
             rig.Rewards.Reward();
             rig.Rewards.Reward();
             rig.Rewards.Close();
 
-            Assert.That(button.Granted, Is.EqualTo(1));
-            Assert.That(button.GrantedWithoutAd, Is.Zero);
+            Assert.That(log.FromAds, Is.EqualTo(1));
+            Assert.That(log.Free, Is.Zero);
+            Assert.That(log.Ends, Is.EqualTo(new[] { RewardAdEnd.AdClosed }));
         }
 
         /// <summary>
@@ -56,298 +85,378 @@ namespace GG.Unity.Advertisement.Tests
         public void RewardReportedAfterClosing_StillPaysOut()
         {
             AdsRig rig = CreateRigWithLoadedAd();
-            FakeRewardAdButton button = CreateButton();
 
-            button.ShowRewardAd();
+            Request(rig);
             rig.Rewards.Close();
             rig.Rewards.Reward();
 
-            Assert.That(button.Granted, Is.EqualTo(1));
+            Assert.That(log.FromAds, Is.EqualTo(1));
+            Assert.That(log.Ends, Is.EqualTo(new[] { RewardAdEnd.AdClosed }));
         }
 
         /// <summary>
-        /// Tests that closing the ad early pays nothing and does not count as a technical failure.
+        /// Tests that closing the ad early pays nothing.
         /// </summary>
         [Test, Order(3)]
         public void ClosingTheAdEarly_PaysNothing()
         {
             AdsRig rig = CreateRigWithLoadedAd();
-            FakeRewardAdButton button = CreateButton();
+            rig.RewardFlow.FreeRewards = CreatePolicy(attemptsRequired: 1, maxPerDay: 0);
 
-            button.ShowRewardAd();
+            Request(rig);
             rig.Rewards.Close();
 
-            Assert.That(button.Granted, Is.Zero);
-            Assert.That(button.Failed, Is.Zero);
+            Assert.That(log.FromAds + log.Free, Is.Zero);
         }
 
         /// <summary>
-        /// Tests that with several buttons on screen, only the one that was tapped pays out.
+        /// Tests that a second request while the first is waiting is refused. It used to time out
+        /// behind the first one's ad, which could pay out a free reward although ads were working.
         /// </summary>
-        [Test, Order(4)]
-        public void OnlyTheTappedButton_PaysOut()
+        [UnityTest, Order(4)]
+        public IEnumerator SecondRequestWhileOneIsWaiting_IsRefused()
         {
-            AdsRig rig = CreateRigWithLoadedAd();
-            FakeRewardAdButton tapped = CreateButton();
-            FakeRewardAdButton other = CreateButton();
+            AdsRig rig = CreateRig().ActivateAndInitialise();
+            Fields.Set(rig.RewardFlow, "maxWaitSeconds", 0.3f);
+            rig.RewardFlow.FreeRewards = CreatePolicy(attemptsRequired: 1, maxPerDay: 0);
+            var second = new RewardLog();
 
-            tapped.ShowRewardAd();
+            Request(rig);
+            RewardAdRequest refused = rig.RewardFlow.Request(second.OnReward, second.OnEnded);
+            rig.Rewards.FinishLoad();
+            yield return WaitForThingsToSettle();
             rig.Rewards.Reward();
             rig.Rewards.Close();
 
-            Assert.That(tapped.Granted, Is.EqualTo(1));
-            Assert.That(other.Granted, Is.Zero);
+            Assert.That(refused, Is.Null);
+            Assert.That(second.FromAds + second.Free, Is.Zero);
+            Assert.That(second.Ends, Is.Empty);
+            Assert.That(log.FromAds, Is.EqualTo(1));
+            Assert.That(rig.Rewards.ShowCalls, Is.EqualTo(1));
         }
 
         /// <summary>
-        /// Tests that a button whose panel is hidden while the ad plays still pays out.
+        /// Tests that the reward still arrives if the screen that asked for it closes while the ad
+        /// is playing. Cancelling must only affect a request that is still waiting.
         /// </summary>
         [Test, Order(5)]
-        public void ButtonHiddenDuringTheAd_StillPaysOut()
+        public void CancellingDuringTheAd_StillPaysOut()
         {
             AdsRig rig = CreateRigWithLoadedAd();
-            FakeRewardAdButton button = CreateButton();
 
-            button.ShowRewardAd();
-            button.gameObject.SetActive(false);
+            RewardAdRequest request = Request(rig);
+            request.Cancel();
             rig.Rewards.Reward();
             rig.Rewards.Close();
 
-            Assert.That(button.Granted, Is.EqualTo(1));
+            Assert.That(log.FromAds, Is.EqualTo(1));
+            Assert.That(log.Ends, Is.EqualTo(new[] { RewardAdEnd.AdClosed }));
         }
 
         /// <summary>
-        /// Tests the limit on free rewards: after the daily maximum, failed attempts pay nothing.
+        /// Tests the daily limit on free rewards, that it is lifted the next day, and that setting
+        /// the clock back and forth doesn't lift it.
         /// </summary>
-        [UnityTest, Order(6)]
-        public IEnumerator FreeRewards_StopAtTheDailyLimit()
+        [Test, Order(6)]
+        public void FreeRewards_AreLimitedPerDay()
         {
-            CreateRig().ActivateAndInitialise(); // the ad never finishes loading
-            FakeRewardAdButton button = CreateButton(
-                maxWaitSeconds: ShortWait,
-                attemptsForFreeReward: 1,
-                maxFreeRewardsPerDay: 2
-            );
+            DateTime now = Noon;
+            FreeRewardPolicy policy = CreatePolicy(1, maxPerDay: 2, utcNow: () => now);
 
-            for (int i = 0; i < 4; i++)
+            Assert.That(CountGranted(policy, attempts: 5), Is.EqualTo(2), "first day");
+
+            now = Noon.AddDays(-1);
+            Assert.That(CountGranted(policy, attempts: 5), Is.Zero, "clock set back");
+            now = Noon;
+            Assert.That(CountGranted(policy, attempts: 5), Is.Zero, "clock set right again");
+
+            now = Noon.AddDays(1);
+            Assert.That(CountGranted(policy, attempts: 5), Is.EqualTo(2), "next day");
+        }
+
+        private static int CountGranted(FreeRewardPolicy policy, int attempts)
+        {
+            int granted = 0;
+            for (int i = 0; i < attempts; i++)
             {
-                yield return TapAndWaitForTimeout(button);
+                if (policy.RecordFailedAttempt())
+                {
+                    granted++;
+                }
             }
-
-            Assert.That(button.Granted, Is.EqualTo(2));
-            Assert.That(button.Failed, Is.EqualTo(2));
+            return granted;
         }
 
         /// <summary>
-        /// Tests that a free reward needs the configured number of failed attempts, and that the
+        /// Tests that a free reward needs the configured number of failed requests, and that the
         /// count starts again afterwards.
         /// </summary>
         [UnityTest, Order(7)]
-        public IEnumerator FreeReward_NeedsTheConfiguredNumberOfFailedAttempts()
+        public IEnumerator FreeReward_NeedsTheConfiguredNumberOfFailures()
         {
-            CreateRig().ActivateAndInitialise();
-            FakeRewardAdButton button = CreateButton(
-                maxWaitSeconds: ShortWait,
-                attemptsForFreeReward: 3
-            );
+            AdsRig rig = CreateRigWithoutAds();
+            rig.RewardFlow.FreeRewards = CreatePolicy(attemptsRequired: 3, maxPerDay: 0);
 
-            yield return TapAndWaitForTimeout(button);
-            yield return TapAndWaitForTimeout(button);
-            Assert.That(button.Granted, Is.Zero);
-            Assert.That(button.Failed, Is.EqualTo(2));
+            yield return RequestAndWaitForTheEnd(rig);
+            yield return RequestAndWaitForTheEnd(rig);
+            Assert.That(log.Free, Is.Zero);
 
-            yield return TapAndWaitForTimeout(button);
-            Assert.That(button.Granted, Is.EqualTo(1));
-            Assert.That(button.GrantedWithoutAd, Is.EqualTo(1));
+            yield return RequestAndWaitForTheEnd(rig);
+            Assert.That(log.Free, Is.EqualTo(1));
 
-            yield return TapAndWaitForTimeout(button);
-            Assert.That(button.Granted, Is.EqualTo(1), "the count did not start again");
+            yield return RequestAndWaitForTheEnd(rig);
+            Assert.That(log.Free, Is.EqualTo(1), "the count did not start again");
+            Assert.That(log.Ends, Is.All.EqualTo(RewardAdEnd.Unavailable));
         }
 
         /// <summary>
-        /// Tests that no free reward is ever given when that option is off.
+        /// Tests that a free reward is counted before it is given, so closing the app at that
+        /// moment can't be used to get around the limit.
         /// </summary>
         [UnityTest, Order(8)]
-        public IEnumerator FreeRewardsTurnedOff_NeverPaysWithoutAnAd()
+        public IEnumerator FreeReward_IsCountedBeforeItIsGiven()
         {
-            CreateRig().ActivateAndInitialise();
-            FakeRewardAdButton button = CreateButton(
-                maxWaitSeconds: ShortWait,
-                attemptsForFreeReward: 1,
-                grantIfUnavailable: false
-            );
+            AdsRig rig = CreateRigWithoutAds();
+            rig.RewardFlow.FreeRewards = CreatePolicy(attemptsRequired: 1, maxPerDay: 3);
+            int countWhenGiven = -1;
 
-            yield return TapAndWaitForTimeout(button);
-            yield return TapAndWaitForTimeout(button);
+            rig.RewardFlow.Request(_ => countWhenGiven = state.grantedToday);
+            yield return WaitFor(() => !rig.RewardFlow.IsBusy, "the request to end");
 
-            Assert.That(button.Granted, Is.Zero);
-            Assert.That(button.Failed, Is.EqualTo(2));
+            Assert.That(countWhenGiven, Is.EqualTo(1));
         }
 
         /// <summary>
-        /// Tests that tapping while offline, or on a placement capped in the ad dashboard, neither
-        /// shows an ad nor counts towards a free reward.
+        /// Tests that nothing is ever free when no policy is set, which is the default.
         /// </summary>
-        [Order(9)]
-        [TestCase(false, false)]
-        [TestCase(true, true)]
-        public void OfflineOrCappedTaps_DoNotCountTowardsAFreeReward(bool online, bool capped)
+        [UnityTest, Order(9)]
+        public IEnumerator WithoutAPolicy_NothingIsFree()
         {
-            AdsRig rig = CreateRigWithLoadedAd();
-            rig.Rewards.PlacementCapped = capped;
-            FakeRewardAdButton button = CreateButton(attemptsForFreeReward: 1, placement: "shop");
-            button.Online = online;
+            AdsRig rig = CreateRigWithoutAds();
 
-            button.ShowRewardAd();
-            button.ShowRewardAd();
+            for (int i = 0; i < 5; i++)
+            {
+                yield return RequestAndWaitForTheEnd(rig);
+            }
 
-            Assert.That(rig.Rewards.ShowCalls, Is.Zero);
-            Assert.That(button.Granted, Is.Zero);
-            Assert.That(button.IsWaiting, Is.False);
-            Assert.That(button.OfflineNotices, Is.EqualTo(online ? 0 : 2));
-            Assert.That(button.Failed, Is.EqualTo(capped ? 2 : 0));
+            Assert.That(log.FromAds + log.Free, Is.Zero);
         }
 
         /// <summary>
-        /// Tests that a failed show, whether reported by the SDK or thrown by it, tells the button
-        /// and leaves rewarded ads usable: the next ad loads and can be shown.
+        /// Tests that a request while offline, or on a placement capped in the ad dashboard, ends
+        /// at once without an ad and doesn't count towards a free reward.
         /// </summary>
         [Order(10)]
-        [TestCase(true)]
-        [TestCase(false)]
-        public void FailedShow_IsReportedAndTheNextAdStillWorks(bool sdkThrows)
+        [TestCase(false, false, RewardAdEnd.Offline)]
+        [TestCase(true, true, RewardAdEnd.Capped)]
+        public void OfflineAndCappedRequests_AreNotCounted(
+            bool online,
+            bool capped,
+            RewardAdEnd expected
+        )
         {
             AdsRig rig = CreateRigWithLoadedAd();
-            FakeRewardAdButton button = CreateButton();
+            rig.RewardFlow.FreeRewards = CreatePolicy(attemptsRequired: 1, maxPerDay: 0);
+            rig.RewardFlow.Online = online;
+            rig.Rewards.PlacementCapped = capped;
+
+            Request(rig, "shop");
+
+            Assert.That(log.Ends, Is.EqualTo(new[] { expected }));
+            Assert.That(log.Free, Is.Zero);
+            Assert.That(state.failedAttempts, Is.Zero);
+            Assert.That(rig.Rewards.ShowCalls, Is.Zero);
+            Assert.That(rig.RewardFlow.IsBusy, Is.False);
+        }
+
+        /// <summary>
+        /// Tests that a failed show, whether reported by the SDK or thrown by it, ends the request
+        /// as a failed attempt, and that the next ad can still be shown.
+        /// </summary>
+        [Order(11)]
+        [TestCase(true)]
+        [TestCase(false)]
+        public void FailedShow_EndsTheRequestAndTheNextAdWorks(bool sdkThrows)
+        {
+            AdsRig rig = CreateRigWithLoadedAd();
+            rig.RewardFlow.FreeRewards = CreatePolicy(attemptsRequired: 5, maxPerDay: 0);
             if (sdkThrows)
             {
                 rig.Rewards.ThrowOnShow = new InvalidOperationException("cannot show");
                 LogAssert.Expect(LogType.Exception, "InvalidOperationException: cannot show");
             }
 
-            button.ShowRewardAd();
+            Request(rig);
             if (!sdkThrows)
             {
                 rig.Rewards.FailShow();
             }
-
-            Assert.That(button.Failed, Is.EqualTo(1));
-            Assert.That(button.ShowsLoading, Is.False);
-            Assert.That(rig.Rewards.IsShowing, Is.False);
+            Assert.That(log.Ends, Is.EqualTo(new[] { RewardAdEnd.Unavailable }));
+            Assert.That(state.failedAttempts, Is.EqualTo(1));
 
             rig.Rewards.ThrowOnShow = null;
             rig.Rewards.FinishLoad();
-            button.ShowRewardAd();
+            Request(rig);
             rig.Rewards.Reward();
 
-            Assert.That(button.Granted, Is.EqualTo(1));
+            Assert.That(log.FromAds, Is.EqualTo(1));
         }
 
         /// <summary>
-        /// Tests that tapping before an ad is ready shows the loading state, then plays the ad as
-        /// soon as it has loaded.
-        /// </summary>
-        [Test, Order(11)]
-        public void TapBeforeTheAdIsReady_ShowsItOnceLoaded()
-        {
-            AdsRig rig = CreateRig().ActivateAndInitialise();
-            FakeRewardAdButton button = CreateButton();
-
-            button.ShowRewardAd();
-            Assert.That(button.ShowsLoading, Is.True);
-            Assert.That(rig.Rewards.ShowCalls, Is.Zero);
-
-            rig.Rewards.FinishLoad();
-
-            Assert.That(rig.Rewards.ShowCalls, Is.EqualTo(1));
-            Assert.That(button.ShowsLoading, Is.False);
-        }
-
-        /// <summary>
-        /// Tests that an ad does not pop up later if the player left the screen while waiting.
+        /// Tests that a request made before an ad is ready plays it as soon as it has loaded, with
+        /// the right placement.
         /// </summary>
         [Test, Order(12)]
-        public void LeavingTheScreenWhileWaiting_CancelsTheAd()
+        public void RequestBeforeTheAdIsReady_ShowsItOnceLoaded()
         {
             AdsRig rig = CreateRig().ActivateAndInitialise();
-            FakeRewardAdButton button = CreateButton();
 
-            button.ShowRewardAd();
-            button.gameObject.SetActive(false);
+            RewardAdRequest request = Request(rig, "shop");
+            Assert.That(request.IsWaiting, Is.True);
+            Assert.That(rig.Rewards.ShowCalls, Is.Zero);
+
+            rig.Rewards.FinishLoad();
+
+            Assert.That(request.IsWaiting, Is.False);
+            Assert.That(rig.Rewards.ShowCalls, Is.EqualTo(1));
+            Assert.That(rig.Rewards.LastPlacement, Is.EqualTo("shop"));
+        }
+
+        /// <summary>
+        /// Tests that no ad pops up later if the player left the screen while waiting, and that the
+        /// flow is free for the next request.
+        /// </summary>
+        [Test, Order(13)]
+        public void CancellingWhileWaiting_ShowsNoAd()
+        {
+            AdsRig rig = CreateRig().ActivateAndInitialise();
+            rig.RewardFlow.FreeRewards = CreatePolicy(attemptsRequired: 1, maxPerDay: 0);
+
+            Request(rig).Cancel();
             rig.Rewards.FinishLoad();
 
             Assert.That(rig.Rewards.ShowCalls, Is.Zero);
-            Assert.That(button.ShowsLoading, Is.False);
+            Assert.That(log.Ends, Is.EqualTo(new[] { RewardAdEnd.Cancelled }));
+            Assert.That(log.Free, Is.Zero);
+            Assert.That(rig.RewardFlow.IsBusy, Is.False);
         }
 
         /// <summary>
-        /// Tests that extra taps while an ad is on screen, on any button or straight from code, don't
-        /// start another one.
+        /// Tests that an ad that was really shown clears earlier failures, whether the player
+        /// watched it to the end or not.
         /// </summary>
-        [Test, Order(13)]
-        public void TapsWhileAnAdIsShowing_AreIgnored()
+        [Order(14)]
+        [TestCase(true)]
+        [TestCase(false)]
+        public void ShowingAnAd_ClearsFailedAttempts(bool watchedToTheEnd)
         {
             AdsRig rig = CreateRigWithLoadedAd();
-            FakeRewardAdButton first = CreateButton();
-            FakeRewardAdButton second = CreateButton();
+            rig.RewardFlow.FreeRewards = CreatePolicy(attemptsRequired: 3, maxPerDay: 0);
+            state.failedAttempts = 2;
 
-            first.ShowRewardAd();
-            rig.Rewards.Ready = true; // even if the SDK already has another ad
-            first.ShowRewardAd();
-            second.ShowRewardAd();
-            bool shownFromCode = rig.Rewards.ShowRewardAd(this);
-
-            Assert.That(shownFromCode, Is.False);
-            Assert.That(rig.Rewards.ShowCalls, Is.EqualTo(1));
-            Assert.That(second.IsWaiting, Is.False);
-        }
-
-        /// <summary>
-        /// Tests that watching a real ad clears earlier failed attempts, so they don't add up to a
-        /// free reward later.
-        /// </summary>
-        [UnityTest, Order(14)]
-        public IEnumerator WatchingAnAd_ClearsFailedAttempts()
-        {
-            AdsRig rig = CreateRig().ActivateAndInitialise();
-            FakeRewardAdButton button = CreateButton(
-                maxWaitSeconds: ShortWait,
-                attemptsForFreeReward: 2
-            );
-            yield return TapAndWaitForTimeout(button);
-
-            rig.Rewards.FinishLoad();
-            button.ShowRewardAd();
-            rig.Rewards.Reward();
+            Request(rig);
+            if (watchedToTheEnd)
+            {
+                rig.Rewards.Reward();
+            }
             rig.Rewards.Close();
-            yield return TapAndWaitForTimeout(button);
 
-            Assert.That(button.Granted, Is.EqualTo(1), "only the watched ad should pay");
-            Assert.That(button.GrantedWithoutAd, Is.Zero);
+            Assert.That(state.failedAttempts, Is.Zero);
         }
 
         /// <summary>
-        /// Tests that an error in one listener doesn't stop the others from hearing about a reward.
+        /// Tests that an error in the game's reward code doesn't leave the flow stuck.
         /// </summary>
         [Test, Order(15)]
+        public void ErrorInTheRewardCallback_DoesNotBlockLaterRequests()
+        {
+            AdsRig rig = CreateRigWithLoadedAd();
+            LogAssert.Expect(LogType.Exception, "InvalidOperationException: bad reward code");
+
+            rig.RewardFlow.Request(
+                _ => throw new InvalidOperationException("bad reward code"),
+                log.OnEnded
+            );
+            rig.Rewards.Reward();
+            rig.Rewards.Close();
+            Assert.That(log.Ends, Is.EqualTo(new[] { RewardAdEnd.AdClosed }));
+
+            rig.Rewards.FinishLoad();
+            Request(rig);
+            rig.Rewards.Reward();
+            Assert.That(log.FromAds, Is.EqualTo(1));
+        }
+
+        /// <summary>
+        /// Tests that a free reward that couldn't be saved, for example because the save slot was
+        /// closed, isn't given, and that the request still ends.
+        /// </summary>
+        [UnityTest, Order(16)]
+        public IEnumerator FreeRewardThatCannotBeSaved_IsNotGiven()
+        {
+            AdsRig rig = CreateRigWithoutAds();
+            rig.RewardFlow.FreeRewards = new FreeRewardPolicy(
+                1,
+                0,
+                _ => throw new InvalidOperationException("save is closed")
+            );
+            LogAssert.Expect(LogType.Exception, "InvalidOperationException: save is closed");
+
+            yield return RequestAndWaitForTheEnd(rig);
+
+            Assert.That(log.Free, Is.Zero);
+            Assert.That(log.Ends, Is.EqualTo(new[] { RewardAdEnd.Unavailable }));
+        }
+
+        /// <summary>
+        /// Tests that an ad started elsewhere, without the flow, makes the flow busy, and is never
+        /// taken for a failed attempt.
+        /// </summary>
+        [UnityTest, Order(17)]
+        public IEnumerator AdShownWithoutTheFlow_IsNotAFailure()
+        {
+            AdsRig rig = CreateRig().ActivateAndInitialise();
+            Fields.Set(rig.RewardFlow, "maxWaitSeconds", 0.3f);
+            rig.RewardFlow.FreeRewards = CreatePolicy(attemptsRequired: 1, maxPerDay: 0);
+
+            Request(rig);
+            rig.Rewards.Ready = true;
+            Assert.That(rig.Rewards.ShowRewardAd("other code"), Is.True);
+            yield return WaitFor(() => log.Ends.Count == 1, "the waiting request to end");
+
+            Assert.That(log.Ends[0], Is.EqualTo(RewardAdEnd.Cancelled));
+            Assert.That(log.Free, Is.Zero);
+            Assert.That(rig.RewardFlow.IsBusy, Is.True);
+            Assert.That(Request(rig), Is.Null);
+            rig.Rewards.Ready = true; // even if the SDK already has another ad
+            Assert.That(rig.Rewards.ShowRewardAd("more code"), Is.False);
+        }
+
+        /// <summary>
+        /// Tests RewardAds without the flow: an error in one listener doesn't stop the others from
+        /// hearing about a reward, once, with the requester passed along.
+        /// </summary>
+        [Test, Order(18)]
         public void BrokenListener_DoesNotBlockTheReward()
         {
             AdsRig rig = CreateRigWithLoadedAd();
+            var rewarded = new List<object>();
             rig.Rewards.AdRewarded += _ => throw new InvalidOperationException("bad listener");
-            FakeRewardAdButton button = CreateButton();
+            rig.Rewards.AdRewarded += rewarded.Add;
             LogAssert.Expect(LogType.Exception, "InvalidOperationException: bad listener");
 
-            button.ShowRewardAd();
+            rig.Rewards.ShowRewardAd(this);
+            rig.Rewards.Reward();
             rig.Rewards.Reward();
 
-            Assert.That(button.Granted, Is.EqualTo(1));
+            Assert.That(rewarded, Is.EqualTo(new object[] { this }));
         }
 
         /// <summary>
         /// Tests that a failed load is retried without anyone asking, and that the next ad is
         /// requested as soon as one closes.
         /// </summary>
-        [UnityTest, Order(16)]
+        [UnityTest, Order(19)]
         public IEnumerator Ads_AreReloadedAfterAFailureAndAfterClosing()
         {
             AdsRig rig = CreateRig().ActivateAndInitialise();
@@ -360,6 +469,20 @@ namespace GG.Unity.Advertisement.Tests
             rig.Rewards.ShowRewardAd(this);
             rig.Rewards.Close();
             Assert.That(rig.Rewards.LoadCalls, Is.EqualTo(3));
+        }
+
+        /// <summary>
+        /// Tests that game code can find the flow through the current AdsManager, and gets null in
+        /// a scene without ads.
+        /// </summary>
+        [Test, Order(20)]
+        public void Instance_IsTheFlowOnTheCurrentAdsManager()
+        {
+            Assert.That(RewardAdFlow.Instance == null, Is.True);
+
+            AdsRig rig = CreateRig().Activate();
+
+            Assert.That(RewardAdFlow.Instance, Is.SameAs(rig.RewardFlow));
         }
     }
 }

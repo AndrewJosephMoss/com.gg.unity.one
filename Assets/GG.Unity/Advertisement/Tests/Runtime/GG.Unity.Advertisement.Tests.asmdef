@@ -3,6 +3,7 @@
     "rootNamespace": "",
     "references": [
         "GG.Unity.Advertisement",
+        "GG.Unity.Advertisement.Rewards",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

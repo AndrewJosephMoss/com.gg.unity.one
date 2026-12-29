@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
+using GG.Unity.Advertisement.Rewards;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.Events;
@@ -65,6 +66,7 @@ namespace GG.Unity.Advertisement.Tests
         public int DisposeCalls { get; set; }
         public Exception ThrowOnInitialise { get; set; }
         public Exception ThrowOnShow { get; set; }
+        public string LastPlacement { get; set; }
 
         public override bool IsReady => Ready;
 
@@ -84,6 +86,7 @@ namespace GG.Unity.Advertisement.Tests
         protected override void ShowAd(string placementName)
         {
             ShowCalls++;
+            LastPlacement = placementName;
             Ready = false;
             if (ThrowOnShow != null)
             {
@@ -213,33 +216,34 @@ namespace GG.Unity.Advertisement.Tests
         public void Answer(bool? choice) => answer.SetResult(choice);
     }
 
-    public class FakeRewardAdButton : RewardAdButton
+    public class FakeRewardAdFlow : RewardAdFlow
     {
         public bool Online { get; set; } = true;
-        public bool ShowsLoading { get; set; }
-        public int Granted { get; set; }
-        public int GrantedWithoutAd { get; set; }
-        public int Failed { get; set; }
-        public int OfflineNotices { get; set; }
-
-        public bool IsWaiting => IsWaitingForAd;
 
         protected override bool IsInternetReachable() => Online;
+    }
 
-        protected override void SetAdLoadingState(bool isLoading) => ShowsLoading = isLoading;
+    /// <summary>Records what one or more reward requests reported.</summary>
+    public class RewardLog
+    {
+        public readonly List<RewardAdEnd> Ends = new List<RewardAdEnd>();
 
-        public void CountEvents()
+        public int FromAds { get; private set; }
+        public int Free { get; private set; }
+
+        public void OnReward(RewardSource source)
         {
-            RewardGranted ??= new UnityEvent();
-            RewardGrantedDueToFailedAttempts ??= new UnityEvent();
-            AdFailed ??= new UnityEvent();
-            InternetAvailabilityNotDetected ??= new UnityEvent();
-
-            RewardGranted.AddListener(() => Granted++);
-            RewardGrantedDueToFailedAttempts.AddListener(() => GrantedWithoutAd++);
-            AdFailed.AddListener(() => Failed++);
-            InternetAvailabilityNotDetected.AddListener(() => OfflineNotices++);
+            if (source == RewardSource.Ad)
+            {
+                FromAds++;
+            }
+            else
+            {
+                Free++;
+            }
         }
+
+        public void OnEnded(RewardAdEnd end) => Ends.Add(end);
     }
 
     /// <summary>One fully wired ads object, like the LevelPlayAds prefab but with fakes.</summary>
@@ -254,6 +258,7 @@ namespace GG.Unity.Advertisement.Tests
         public readonly FakeBannerAds Banners;
         public readonly FakeConsentProvider ConsentScreen;
         public readonly ConsentFlow Consent;
+        public readonly FakeRewardAdFlow RewardFlow;
 
         /// <summary>The object is still inactive, so a test can configure it before Awake runs.</summary>
         public AdsRig()
@@ -269,6 +274,7 @@ namespace GG.Unity.Advertisement.Tests
             ConsentScreen = Root.AddComponent<FakeConsentProvider>();
             Consent = Root.AddComponent<ConsentFlow>();
             Manager = Root.AddComponent<AdsManager>();
+            RewardFlow = Root.AddComponent<FakeRewardAdFlow>();
 
             Sdk.InitialisationComplete ??= new UnityEvent<AdvertisementInitialisation>();
             Sdk.InitialisationFailed ??= new UnityEvent<AdvertisementInitialisation>();
@@ -346,8 +352,6 @@ namespace GG.Unity.Advertisement.Tests
         protected const string ConsentDateKey = "gg_ads_consent_decided_utc_ticks";
         protected const string LastInterstitialKey = "interstitial_last_show_time_ticks_utc";
 
-        protected const string TestAttemptsPath = "gg_ads_tests_attempts_";
-
         private static readonly string[] intKeys = { ConsentDecisionKey, ConsentVersionKey };
         private static readonly string[] stringKeys = { ConsentDateKey, LastInterstitialKey };
 
@@ -416,10 +420,6 @@ namespace GG.Unity.Advertisement.Tests
             {
                 PlayerPrefs.DeleteKey(key);
             }
-            foreach (string suffix in new[] { "count", "free_day", "free_count" })
-            {
-                PlayerPrefs.DeleteKey(TestAttemptsPath + suffix);
-            }
         }
 
         protected GameObject Track(GameObject item)
@@ -433,28 +433,6 @@ namespace GG.Unity.Advertisement.Tests
             var rig = new AdsRig();
             Track(rig.Root);
             return rig;
-        }
-
-        protected FakeRewardAdButton CreateButton(
-            float maxWaitSeconds = 1000f,
-            int attemptsForFreeReward = 3,
-            int maxFreeRewardsPerDay = 3,
-            bool grantIfUnavailable = true,
-            string placement = ""
-        )
-        {
-            GameObject item = Track(new GameObject("Reward button under test"));
-            item.SetActive(false);
-            var button = item.AddComponent<FakeRewardAdButton>();
-            Fields.Set(button, "attemptsBasePath", TestAttemptsPath);
-            Fields.Set(button, "maxWaitSeconds", maxWaitSeconds);
-            Fields.Set(button, "attemptsRequiredForReward", attemptsForFreeReward);
-            Fields.Set(button, "maxFreeRewardsPerDay", maxFreeRewardsPerDay);
-            Fields.Set(button, "grantRewardIfAdUnavailable", grantIfUnavailable);
-            Fields.Set(button, "placementName", placement);
-            button.CountEvents();
-            item.SetActive(true);
-            return button;
         }
 
         protected static void StoreConsentDate(DateTime utc) =>
@@ -477,10 +455,13 @@ namespace GG.Unity.Advertisement.Tests
             }
         }
 
-        /// <summary>Long enough for a queued continuation or a due retry to have run.</summary>
+        /// <summary>
+        /// Long enough for a queued continuation or a due retry to have run. BackOffTimer never
+        /// waits less than 0.5 seconds, so a shorter wait would miss an unwanted retry.
+        /// </summary>
         protected static IEnumerator WaitForThingsToSettle()
         {
-            yield return new WaitForSecondsRealtime(0.3f);
+            yield return new WaitForSecondsRealtime(0.8f);
         }
     }
 }
