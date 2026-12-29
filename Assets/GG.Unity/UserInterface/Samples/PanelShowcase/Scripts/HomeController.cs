@@ -30,6 +30,7 @@ namespace GG.Unity.UserInterface.Samples
             OnClick("about", OpenAbout);
             OnClick("coins", AddCoins);
             OnClick("reload", ReloadUi);
+            Root.Q<LoadingButton>("save").OnClickAsync(Save);
 
             ShowStatus(status);
         }
@@ -180,6 +181,16 @@ namespace GG.Unity.UserInterface.Samples
                 loading.Report((float)i / steps);
                 await Task.Delay(100);
             }
+        }
+
+        /// <summary>
+        /// Only the button shows that it's busy, and the player can carry on meanwhile. LoadingButton takes
+        /// care of the spinner, extra presses and errors, so it doesn't need Run below.
+        /// </summary>
+        private async Task Save()
+        {
+            await Task.Delay(2000);
+            Service.ShowToast(panels.Toast, "Saved");
         }
 
         // ---- Game state and reloads ----

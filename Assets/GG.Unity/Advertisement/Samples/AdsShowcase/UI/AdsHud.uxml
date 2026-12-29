@@ -1,0 +1,18 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:gg="GG.Unity.UserInterface.Panels" xmlns:ads="GG.Unity.Advertisement.Showcase" editor-extension-mode="False">
+    <Style src="AdsShowcase.uss" />
+    <!-- The bar is outside the safe area so its colour reaches the top edge, behind the notch. -->
+    <ui:VisualElement class="hud" picking-mode="Ignore">
+        <gg:SafeArea>
+            <ads:BannerSpace placement="Top" />
+            <ui:VisualElement class="hud__content" picking-mode="Ignore">
+                <ui:VisualElement class="hud__row" picking-mode="Ignore">
+                    <ui:Label name="level" class="hud__text" picking-mode="Ignore" />
+                    <ui:Label name="coins" class="hud__text hud__text--coins" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:Label name="ads" class="hud__small" picking-mode="Ignore" />
+                <ui:Label name="formats" class="hud__small" picking-mode="Ignore" />
+                <ui:Label name="revenue" class="hud__small" picking-mode="Ignore" />
+            </ui:VisualElement>
+        </gg:SafeArea>
+    </ui:VisualElement>
+</ui:UXML>

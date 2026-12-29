@@ -3,7 +3,9 @@
 // or missing where they should be.
 // Tests are listed most important first.
 
+using System;
 using System.Collections;
+using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -161,10 +163,56 @@ namespace GG.Unity.Advertisement.Tests
         }
 
         /// <summary>
+        /// Tests that the UI is told exactly when a banner covers part of the screen: when it appears,
+        /// is hidden, is thrown away for a new consent choice, and when the ads object is destroyed.
+        /// </summary>
+        [Test, Order(8)]
+        public void VisibilityChanges_AreReportedOnce()
+        {
+            AdsRig rig = CreateRig().ActivateAndInitialise();
+            var reports = new List<string>();
+            rig.Banners.VisibilityChanged += (_, __) => throw new InvalidOperationException("bad UI");
+            rig.Banners.VisibilityChanged += (placement, visible) =>
+                reports.Add($"{placement} {visible} {rig.Banners.GetHeight(placement)}");
+            for (int i = 0; i < 6; i++)
+            {
+                LogAssert.Expect(LogType.Exception, "InvalidOperationException: bad UI");
+            }
+            var opportunity = new BannerAdOpportunity(Placement.Top);
+
+            opportunity.DeclareOpportunity();
+            Assert.That(reports, Is.Empty, "reported before it was visible");
+            rig.Banners.FinishLoad(Placement.Top);
+            rig.Banners.FinishLoad(Placement.Top); // an automatic refresh
+            Assert.That(rig.Banners.IsVisible(Placement.Top), Is.True);
+            opportunity.RescindOpportunity();
+            opportunity.DeclareOpportunity();
+            rig.Manager.SetConsent(AdConsent.Restrictive());
+            Assert.That(rig.Banners.IsVisible(Placement.Top), Is.False);
+            rig.Banners.FinishLoad(Placement.Top);
+            UnityEngine.Object.DestroyImmediate(rig.Root);
+
+            Assert.That(
+                reports,
+                Is.EqualTo(
+                    new[]
+                    {
+                        "Top True 100",
+                        "Top False 0",
+                        "Top True 100",
+                        "Top False 0",
+                        "Top True 100",
+                        "Top False 0",
+                    }
+                )
+            );
+        }
+
+        /// <summary>
         /// Tests that a banner without an ad unit ID stays off without repeated requests, while
         /// the other banner keeps working.
         /// </summary>
-        [Test, Order(8)]
+        [Test, Order(9)]
         public void BannerWithoutAnAdUnit_StaysOffAndTheOtherWorks()
         {
             AdsRig rig = CreateRig().ActivateAndInitialise();
@@ -185,7 +233,7 @@ namespace GG.Unity.Advertisement.Tests
         /// Tests that the SDK's own automatic refreshes, successful or not, leave a visible banner
         /// alone.
         /// </summary>
-        [UnityTest, Order(9)]
+        [UnityTest, Order(10)]
         public IEnumerator AutomaticRefreshes_DoNotDisturbTheBanner()
         {
             AdsRig rig = CreateRig().ActivateAndInitialise();

@@ -15,6 +15,7 @@
                 <ui:Label text="Other panels" class="home__heading" />
                 <ui:Button name="toasts" text="Three toasts" class="gg-button home__button" />
                 <ui:Button name="loading" text="Load two things" class="gg-button home__button" />
+                <gg:LoadingButton name="save" text="Save, with a loading button" class="gg-button home__button" />
                 <ui:Button name="about" text="Open another screen" class="gg-button home__button" />
                 <ui:Label text="Game and UI" class="home__heading" />
                 <ui:Button name="coins" text="Add 10 coins" class="gg-button home__button" />

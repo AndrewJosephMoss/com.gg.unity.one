@@ -185,6 +185,8 @@ namespace GG.Unity.Advertisement.Tests
             Visible.Remove(placement);
         }
 
+        protected override float MeasureHeight(Placement placement) => 100f;
+
         public void FinishLoad(Placement placement) => NotifyLoadSucceeded(placement);
 
         public void FailLoad(Placement placement) => NotifyLoadFailed(placement);

@@ -1,25 +1,19 @@
-
 {
   "name": "com.golderagames.advertisement",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "displayName": "GG Unity Advertisement",
-  "description": "Advertisement solutions for Unity. Requires the GG.Unity.Timers package, 1.1.0 or later. For the App Tracking Transparency prompt on iOS, also install com.unity.ads.ios-support.",
+  "description": "Advertisement solutions for Unity, with LevelPlay built in. Requires the GG.Unity.Timers package, 1.1.0 or later. LevelPlay support switches on when com.unity.services.levelplay 9.5.0 or later is installed, and then also requires the GG.Unity.Serialization package. For the App Tracking Transparency prompt on iOS, also install com.unity.ads.ios-support.",
   "unity": "6000.0",
   "samples": [
     {
-      "displayName": "Levelplay implementation",
-      "description": "An implementation of the Advertisement package for Levelplay. Requires com.unity.services.levelplay 9.5.0 or later and the GG.Unity.Serialization package.",
-      "path": "Samples/LevelPlay"
+      "displayName": "Ads Showcase (UI Toolkit + LevelPlay)",
+      "description": "A portrait scene for phones that covers the whole package: consent, rewarded ads with free rewards, interstitials, banners and revenue. Requires Unity 6000.5, LevelPlay, and the GG.Unity.UserInterface (3.2.0 or later), GG.Unity.Persistence and GG.Unity.Serialization packages.",
+      "path": "Samples/AdsShowcase"
     },
     {
-      "displayName": "Reward button",
-      "description": "Connects any UI button to RewardAdFlow. Works with any UI system.",
+      "displayName": "Reward button (uGUI)",
+      "description": "Connects a uGUI button, or anything else that uses UnityEvents, to RewardAdFlow. For UI Toolkit, use the button in Ads Showcase.",
       "path": "Samples/RewardButton"
-    },
-    {
-      "displayName": "A UIToolkit implementation",
-      "description": "A UIToolkit implementation - requires LevelPlay sample and GG.Unity.UserInterface package.",
-      "path": "Samples/UIToolkitImplementation"
     }
   ]
 }

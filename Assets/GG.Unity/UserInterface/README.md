@@ -9,7 +9,7 @@ Requires Unity 6.5 (6000.5) or newer, because it uses `PanelRenderer`. Use 6000.
 | Assembly | Contents |
 | --- | --- |
 | `GG.Unity.UserInterface.Panels` | The framework: `PanelManager`, `IPanelService`, `PanelDefinition`, `PanelController` |
-| `GG.Unity.UserInterface.Panels.Common` | Ready-made Message, Confirm, Prompt, Toast and Loading panels, and `SafeArea` |
+| `GG.Unity.UserInterface.Panels.Common` | Ready-made Message, Confirm, Prompt, Toast and Loading panels, and the elements `LoadingButton`, `Spinner` and `SafeArea` |
 
 If your code is in its own assembly definition and uses `MessageArgs` or `ConfirmArgs`, reference both.
 
@@ -113,7 +113,19 @@ You can replace the UXML with your own. The controllers look for these names:
 | Confirm | `Button` named `confirm` | `Button` named `cancel`; `Label` named `title`, `body` |
 | Prompt | `TextField` named `input`; `Button` named `confirm` | `Button` named `cancel`; `Label` named `title`, `body`, `error` |
 | Toast | `Label` named `message` | Any element named `toast` (tap it to close) |
-| Loading | none | `Label` named `message`; `ProgressBar` named `progress`; any element named `spinner` (it's rotated) |
+| Loading | none | `Label` named `message`; `ProgressBar` named `progress`; a `Spinner`, or any other element, named `spinner` (it's rotated) |
+
+### Loading button
+
+`LoadingButton` is a `Button` for something that takes a while. Add it in UXML or the UI Builder, then:
+
+```csharp
+Root.Q<LoadingButton>("save").OnClickAsync(SaveGame);
+```
+
+Until `SaveGame` is done, the button shows a spinner instead of its text, keeps its size and ignores presses. If the work isn't a `Task`, use `clicked` and set `IsLoading` yourself. For work that should block the whole screen, use `ShowLoading` instead.
+
+`Spinner` is also an element of its own. Its look comes from `DefaultPanels.uss`.
 
 To change the colours, set the variables listed at the top of `DefaultPanels.uss` under `:root` in your theme.
 

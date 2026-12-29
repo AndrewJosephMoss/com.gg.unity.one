@@ -9,6 +9,8 @@ namespace GG.Unity.Advertisement.LevelPlay
     {
         public InterfaceRef<ILevelPlayBannerAdUnitIdProvider> bannerIdsProvider;
 
+        private static LevelPlayAdSize Size => LevelPlayAdSize.BANNER;
+
         [SerializeField, Tooltip("Optional placement name, used by LevelPlay for reporting only.")]
         private string placementName;
 
@@ -48,7 +50,7 @@ namespace GG.Unity.Advertisement.LevelPlay
             }
 
             var config = new LevelPlayBannerAd.Config.Builder()
-                .SetSize(LevelPlayAdSize.BANNER)
+                .SetSize(Size)
                 .SetPosition(
                     placement == Placement.Top
                         ? LevelPlayBannerPosition.TopCenter
@@ -111,6 +113,25 @@ namespace GG.Unity.Advertisement.LevelPlay
                 ads.Remove(placement);
                 ad.DestroyAd();
             }
+        }
+
+        // LevelPlay gives sizes in density-independent pixels.
+        protected override float MeasureHeight(Placement placement) =>
+            Size.Height * PixelsPerUnit(UnityEngine.Device.Screen.dpi);
+
+        internal static float PixelsPerUnit(float dpi)
+        {
+            if (dpi <= 0f)
+            {
+                return 1f; // unknown
+            }
+#if UNITY_IOS
+            // iPhones and iPads scale by a whole number: 1x is about 163 dpi (132 on large iPads),
+            // and 3x screens are a little less than 3 x 163.
+            return Mathf.Ceil(dpi / 163f);
+#else
+            return dpi / 160f;
+#endif
         }
     }
 }

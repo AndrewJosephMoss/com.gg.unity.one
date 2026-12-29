@@ -1,0 +1,32 @@
+{
+    "name": "GG.Unity.Advertisement.Samples.AdsShowcase",
+    "rootNamespace": "",
+    "references": [
+        "GG.Unity.Advertisement",
+        "GG.Unity.Advertisement.Rewards",
+        "GG.Unity.Advertisement.LevelPlay",
+        "GG.Unity.Persistence",
+        "GG.Unity.Serialization",
+        "GG.Unity.Timers",
+        "GG.Unity.UserInterface.Panels",
+        "GG.Unity.UserInterface.Panels.Common"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "GG_LEVELPLAY",
+        "UNITY_6000_5_OR_NEWER"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.services.levelplay",
+            "expression": "9.5.0",
+            "define": "GG_LEVELPLAY"
+        }
+    ],
+    "noEngineReferences": false
+}

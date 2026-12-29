@@ -1,5 +1,5 @@
 // Claude written tests
-// The LevelPlay sample: only the parts that need no ad from the SDK. The shared behaviour of all
+// The LevelPlay provider: only the parts that need no ad from the SDK. The shared behaviour of all
 // ad formats is covered by the package's own tests.
 // Tests are listed most important first.
 
@@ -142,10 +142,37 @@ namespace GG.Unity.Advertisement.LevelPlay.Tests
         }
 
         /// <summary>
+        /// Tests the conversion from LevelPlay's banner sizes to pixels, with the density of real
+        /// screens. Too small, and the banner covers part of the game's UI.
+        /// </summary>
+        [Order(4)]
+#if UNITY_IOS
+        [TestCase(326f, 2f)] // iPhone 11, 2x
+        [TestCase(460f, 3f)] // iPhone 15, 3x
+        [TestCase(476f, 3f)] // iPhone 13 mini, 3x
+        [TestCase(264f, 2f)] // iPad Pro, 2x
+#else
+        [TestCase(160f, 1f)]
+        [TestCase(420f, 2.625f)] // Pixel 8
+        [TestCase(480f, 3f)]
+#endif
+        [TestCase(0f, 1f)] // unknown
+        public void BannerSizes_AreConvertedToPixels(float dpi, float expected)
+        {
+            MethodInfo convert = typeof(LevelPlayBannerAds).GetMethod(
+                "PixelsPerUnit",
+                BindingFlags.Static | BindingFlags.NonPublic
+            );
+            Assert.That(convert, Is.Not.Null, "PixelsPerUnit was renamed. Update the test.");
+
+            Assert.That(convert.Invoke(null, new object[] { dpi }), Is.EqualTo(expected));
+        }
+
+        /// <summary>
         /// Tests which init errors the package retries: not the ones LevelPlay retries by itself,
         /// not the ones a retry can't fix, but anything else.
         /// </summary>
-        [Order(4)]
+        [Order(5)]
         [TestCase(520, false)] // LevelPlay retries: no internet
         [TestCase(2070, false)] // LevelPlay retries: request failed
         [TestCase(2080, false)] // LevelPlay retries: invalid response

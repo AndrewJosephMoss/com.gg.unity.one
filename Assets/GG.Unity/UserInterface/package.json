@@ -1,6 +1,6 @@
 {
   "name": "com.golderagames.userinterface",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "displayName": "GG Unity UserInterface",
   "description": "UserInterface solutions for Unity.",
   "unity": "6000.5",
@@ -12,16 +12,6 @@
       "displayName": "Panel Showcase",
       "description": "A portrait scene for phones that tries out every kind of panel, with a script example for each.",
       "path": "Samples~/PanelShowcase"
-    },
-    {
-      "displayName": "Basic Panels Example",
-      "description": "Demonstrates of basic panels implementation.",
-      "path": "Samples~/Panels"
-    },
-    {
-      "displayName": "Spinner loading button USS",
-      "description": "Demonstrates of basic spinner loading button USS.",
-      "path": "Samples~/SpinnerLoadingButtonUSS"
     }
   ]
 }

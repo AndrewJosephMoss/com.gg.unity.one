@@ -1,0 +1,9 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:gg="GG.Unity.UserInterface.Panels" xmlns:ads="GG.Unity.Advertisement.Showcase" editor-extension-mode="False">
+    <!-- The package's toast, plus room for a banner beneath it. -->
+    <gg:SafeArea class="gg-toast-area" picking-mode="Ignore">
+        <ui:VisualElement name="toast" class="gg-toast">
+            <ui:Label name="message" class="gg-toast__message" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ads:BannerSpace placement="Bottom" />
+    </gg:SafeArea>
+</ui:UXML>

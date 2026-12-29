@@ -1,0 +1,31 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:gg="GG.Unity.UserInterface.Panels" xmlns:ads="GG.Unity.Advertisement.Showcase" editor-extension-mode="False">
+    <Style src="AdsShowcase.uss" />
+    <gg:SafeArea>
+        <!-- Both make room while a banner is visible. -->
+        <ads:BannerSpace placement="Top" />
+        <!-- Leaves room for the HUD, which is a panel of its own on a lower layer. -->
+        <ui:VisualElement class="home" picking-mode="Ignore">
+            <ui:Label name="status" class="home__status" />
+            <ui:ScrollView class="home__list" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden">
+                <ui:Label text="Rewarded ads" class="home__heading" />
+                <ads:RewardAdButton name="reward" placement-name="Home" text="Watch an ad for 50 coins" class="gg-button home__button" />
+                <ui:Label name="free" class="home__note" />
+                <ui:Label text="Interstitial ads, at most every 30 seconds" class="home__heading" />
+                <gg:LoadingButton name="level" text="Finish the level" class="gg-button home__button" />
+                <gg:LoadingButton name="boss" text="Finish the level, ignoring the 30 seconds" class="gg-button home__button" />
+                <ui:Label text="Banners" class="home__heading" />
+                <ui:Button name="top-banner" class="gg-button home__button" />
+                <ui:Button name="bottom-banner" class="gg-button home__button" />
+                <ui:Button name="shop" text="Open the shop, which has no banners" class="gg-button home__button" />
+                <ui:Label text="Privacy" class="home__heading" />
+                <ui:Button name="privacy" text="Privacy settings" class="gg-button home__button" />
+                <ui:Label text="Testing" class="home__heading" />
+                <ui:Button name="no-ads" class="gg-button home__button" />
+                <ui:Button name="offline" class="gg-button home__button" />
+                <ui:Button name="forget-consent" text="Forget my consent and ask again" class="gg-button home__button" />
+                <ui:Button name="forget-free" text="Reset the free rewards" class="gg-button home__button" />
+            </ui:ScrollView>
+        </ui:VisualElement>
+        <ads:BannerSpace placement="Bottom" />
+    </gg:SafeArea>
+</ui:UXML>

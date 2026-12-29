@@ -188,14 +188,30 @@
     align-items: center;
 }
 
+.gg-card--loading .gg-spinner {
+    margin-bottom: 40px;
+}
+
 .gg-spinner {
     width: 128px;
     height: 128px;
-    margin-bottom: 40px;
     border-width: 14px;
     border-radius: 64px;
     border-color: var(--gg-control, rgb(58, 66, 86));
     border-top-color: var(--gg-accent, rgb(79, 124, 255));
+}
+
+.gg-spinner--small {
+    width: 56px;
+    height: 56px;
+    border-width: 7px;
+    border-radius: 28px;
+}
+
+/* In a button, the accent colour could be the same as the button's own. */
+.gg-button .gg-spinner {
+    border-color: rgba(255, 255, 255, 0.3);
+    border-top-color: var(--gg-text, rgb(255, 255, 255));
 }
 
 .gg-progress {

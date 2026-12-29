@@ -5,8 +5,6 @@ namespace GG.Unity.UserInterface.Panels
 {
     internal sealed class LoadingPanelController : PanelController<LoadingState>
     {
-        private const float SpinnerDegreesPerSecond = 360f;
-
         private readonly LoadingPanelDefinition definition;
 
         public LoadingPanelController(LoadingPanelDefinition definition) =>
@@ -14,15 +12,12 @@ namespace GG.Unity.UserInterface.Panels
 
         protected override void Bind()
         {
+            // A Spinner turns by itself. Your own UXML may use any other element.
             var spinner = Root.Q("spinner");
-            spinner
-                ?.schedule.Execute(() =>
-                {
-                    // Real time, so it keeps turning while the game is paused.
-                    float degrees = Time.realtimeSinceStartup * SpinnerDegreesPerSecond % 360f;
-                    spinner.style.rotate = new Rotate(Angle.Degrees(degrees));
-                })
-                .Every(16);
+            if (spinner != null && spinner is not Spinner)
+            {
+                Spinner.Turn(spinner);
+            }
 
             Refresh();
         }

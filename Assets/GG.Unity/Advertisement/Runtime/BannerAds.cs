@@ -32,12 +32,19 @@ namespace GG.Unity.Advertisement
                 new HashSet<BannerAdOpportunity>();
             public LoadState State;
             public bool IsShown;
+            public bool AnnouncedVisible;
             public BackOffTimer RetryTimer;
 
             public bool IsWanted => Opportunities.Count > 0;
         }
 
         public static BannerAds Instance = null;
+
+        /// <summary>
+        /// A banner appeared (true) or disappeared (false). Banners are drawn over your UI, so make
+        /// room for them; see <see cref="GetHeight"/>.
+        /// </summary>
+        public event Action<Placement, bool> VisibilityChanged;
 
         [Header("Load retry (exponential backoff)")]
         [SerializeField]
@@ -149,6 +156,15 @@ namespace GG.Unity.Advertisement
             }
         }
 
+        public bool IsVisible(Placement placement) => banners[placement].AnnouncedVisible;
+
+        /// <summary>
+        /// How much room a visible banner takes, in screen pixels from the edge of the safe area. 0
+        /// if it isn't visible, or if the provider doesn't know.
+        /// </summary>
+        public float GetHeight(Placement placement) =>
+            IsVisible(placement) ? MeasureHeight(placement) : 0f;
+
         /// <summary>
         /// Throws away banners that were requested under an earlier consent choice. Those still
         /// needed are requested again straight away.
@@ -166,6 +182,7 @@ namespace GG.Unity.Advertisement
                 DestroyBanner(entry.Key);
                 banner.State = LoadState.NotLoaded;
                 banner.IsShown = false;
+                AnnounceVisibility(entry.Key, banner);
                 Refresh(entry.Key);
             }
         }
@@ -218,6 +235,34 @@ namespace GG.Unity.Advertisement
                 {
                     HideBanner(placement);
                 }
+                AnnounceVisibility(placement, banner);
+            }
+        }
+
+        private void AnnounceVisibility(Placement placement, Banner banner)
+        {
+            bool visible = banner.State == LoadState.Loaded && banner.IsShown;
+            if (visible == banner.AnnouncedVisible)
+            {
+                return;
+            }
+            banner.AnnouncedVisible = visible;
+
+            if (VisibilityChanged == null)
+            {
+                return;
+            }
+
+            foreach (Delegate handler in VisibilityChanged.GetInvocationList())
+            {
+                try
+                {
+                    ((Action<Placement, bool>)handler)(placement, visible);
+                }
+                catch (Exception e)
+                {
+                    Debug.LogException(e, this);
+                }
             }
         }
 
@@ -252,6 +297,9 @@ namespace GG.Unity.Advertisement
 
         /// <summary>Release the SDK's banner object, if there is one.</summary>
         protected abstract void DestroyBanner(Placement placement);
+
+        /// <summary>See <see cref="GetHeight"/>. Only called for a visible banner.</summary>
+        protected virtual float MeasureHeight(Placement placement) => 0f;
 
         protected void NotifyLoadSucceeded(Placement placement)
         {
@@ -295,8 +343,11 @@ namespace GG.Unity.Advertisement
             {
                 entry.Value.RetryTimer?.Cancel();
                 DestroyBanner(entry.Key);
+                entry.Value.IsShown = false;
+                AnnounceVisibility(entry.Key, entry.Value);
             }
 
+            VisibilityChanged = null;
             Instance = null;
         }
 

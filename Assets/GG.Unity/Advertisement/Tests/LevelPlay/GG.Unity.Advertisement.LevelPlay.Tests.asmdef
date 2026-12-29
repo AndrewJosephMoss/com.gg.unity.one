@@ -17,8 +17,15 @@
     ],
     "autoReferenced": false,
     "defineConstraints": [
-        "UNITY_INCLUDE_TESTS"
+        "UNITY_INCLUDE_TESTS",
+        "GG_LEVELPLAY"
     ],
-    "versionDefines": [],
+    "versionDefines": [
+        {
+            "name": "com.unity.services.levelplay",
+            "expression": "9.5.0",
+            "define": "GG_LEVELPLAY"
+        }
+    ],
     "noEngineReferences": false
 }

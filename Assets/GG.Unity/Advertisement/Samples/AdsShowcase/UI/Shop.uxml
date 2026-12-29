@@ -1,0 +1,15 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:gg="GG.Unity.UserInterface.Panels" xmlns:ads="GG.Unity.Advertisement.Showcase" editor-extension-mode="False">
+    <Style src="AdsShowcase.uss" />
+    <ui:VisualElement class="screen">
+        <gg:SafeArea>
+            <ui:VisualElement class="screen__content">
+                <ui:Label text="Shop" class="gg-title" />
+                <ui:Label name="coins" class="gg-body" />
+                <ads:RewardAdButton name="reward" placement-name="Shop" text="Watch an ad for 200 coins" class="gg-button screen__button" />
+                <ui:VisualElement class="screen__space" />
+                <!-- panel-close is all it takes; no code -->
+                <ui:Button text="Back" class="gg-button gg-button--primary screen__button panel-close" />
+            </ui:VisualElement>
+        </gg:SafeArea>
+    </ui:VisualElement>
+</ui:UXML>
