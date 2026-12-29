@@ -5,6 +5,7 @@
   <Project Path="GG.Unity.ClickToMove.csproj" />
   <Project Path="GG.Unity.UserInterface.Panels.Common.csproj" />
   <Project Path="GG.Unity.IAP.UnityPurchasing.csproj" />
+  <Project Path="GG.Unity.Advertisement.Tests.csproj" />
   <Project Path="GG.Unity.IAP.Tests.Editor.csproj" />
   <Project Path="GG.Unity.Advertisement.LevelPlay.csproj" />
   <Project Path="GG.Unity.UserInterface.Panels.Tests.csproj" />
@@ -23,5 +24,6 @@
   <Project Path="GG.Unity.Obfuscation.Tests.csproj" />
   <Project Path="GG.Unity.Serialization.csproj" />
   <Project Path="GG.Unity.Serialization.Editor.csproj" />
+  <Project Path="GG.Unity.Advertisement.LevelPlay.Tests.csproj" />
   <Project Path="Assembly-CSharp.csproj" />
 </Solution>

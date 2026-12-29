@@ -1,0 +1,24 @@
+{
+    "name": "GG.Unity.Advertisement.LevelPlay.Tests",
+    "rootNamespace": "",
+    "references": [
+        "GG.Unity.Advertisement",
+        "GG.Unity.Advertisement.LevelPlay",
+        "GG.Unity.Serialization",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
