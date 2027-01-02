@@ -3,10 +3,8 @@ namespace GG.Unity.Advertisement
     /// <summary>One paid ad impression, for forwarding to analytics or attribution.</summary>
     public readonly struct AdRevenue
     {
-        /// <summary>The ad format as the SDK names it, e.g. "REWARDED".</summary>
         public string Format { get; }
 
-        /// <summary>The network that filled the impression.</summary>
         public string Network { get; }
 
         public string AdUnitId { get; }
