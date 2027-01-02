@@ -65,7 +65,6 @@ namespace GG.Unity.Advertisement.Rewards
 
         public string PlacementName { get; }
 
-        /// <summary>True while no ad has been shown yet, e.g. to display a loading state.</summary>
         public bool IsWaiting => CurrentStage == Stage.Waiting;
 
         /// <summary>Gives up waiting for an ad. Does nothing once an ad is showing or the request has ended.</summary>
