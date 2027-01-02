@@ -8,7 +8,7 @@ namespace GG.Unity.Advertisement.Interstitials
     {
         [Header("Load retry (exponential backoff)")]
         [SerializeField]
-        public BackOffTimerSettings backOffTimerSettings = new BackOffTimerSettings();
+        public BackOffTimerSettings backOffTimerSettings = BackOffTimerSettings.Default;
 
         /// <summary>The ad is on screen: a good moment to pause audio and gameplay.</summary>
         public event Action AdDisplayed;

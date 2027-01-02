@@ -20,7 +20,7 @@ namespace GG.Unity.Advertisement.Rewards
 
         [Header("Load retry (exponential backoff)")]
         [SerializeField]
-        public BackOffTimerSettings backOffTimerSettings = new BackOffTimerSettings();
+        public BackOffTimerSettings backOffTimerSettings = BackOffTimerSettings.Default;
 
         private BackOffTimer loadRetryTimer;
         private bool isLoading;

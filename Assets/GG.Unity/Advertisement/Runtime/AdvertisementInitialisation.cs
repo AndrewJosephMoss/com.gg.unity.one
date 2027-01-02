@@ -16,7 +16,7 @@ namespace GG.Unity.Advertisement
         public UnityEvent<AdvertisementInitialisation> InitialisationFailed;
 
         [SerializeField]
-        public BackOffTimerSettings backOffTimerSettings;
+        public BackOffTimerSettings backOffTimerSettings = BackOffTimerSettings.Default;
 
         /// <summary>Like <see cref="InitialisationComplete"/>, but no other listener can block it.</summary>
         internal event Action Initialised;

@@ -9,7 +9,7 @@ namespace GG.Unity.IAP
     {
         [Header("Init / reconnect retry (exponential backoff)")]
         [SerializeField]
-        public BackOffTimerSettings backOffTimerSettings = new BackOffTimerSettings();
+        public BackOffTimerSettings backOffTimerSettings = BackOffTimerSettings.Default;
 
         [Header("Timeouts")]
         [SerializeField, Min(1f)]

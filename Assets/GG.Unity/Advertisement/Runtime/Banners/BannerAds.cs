@@ -48,7 +48,7 @@ namespace GG.Unity.Advertisement.Banners
 
         [Header("Load retry (exponential backoff)")]
         [SerializeField]
-        public BackOffTimerSettings backOffTimerSettings = new BackOffTimerSettings();
+        public BackOffTimerSettings backOffTimerSettings = BackOffTimerSettings.Default;
 
         private static readonly HashSet<BannerAdOpportunity> earlyOpportunities =
             new HashSet<BannerAdOpportunity>();

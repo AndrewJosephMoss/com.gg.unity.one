@@ -7,19 +7,19 @@ namespace GG.Unity.Timers
     public struct BackOffTimerSettings
     {
         [Header("Load retry (exponential backoff)")]
-        [SerializeField]
         public float baseRetryDelaySeconds;
 
-        [SerializeField]
         public float maxRetryDelaySeconds;
 
-        [SerializeField, Range(0f, 0.5f)]
+        [Range(0f, 0.5f)]
         public float jitterFraction;
 
+        public static BackOffTimerSettings Default => new BackOffTimerSettings(2f, 60f, 0.2f);
+
         public BackOffTimerSettings(
-            float baseRetryDelaySeconds = 2f,
-            float maxRetryDelaySeconds = 60f,
-            float jitterFraction = 0.2f
+            float baseRetryDelaySeconds,
+            float maxRetryDelaySeconds,
+            float jitterFraction
         )
         {
             this.baseRetryDelaySeconds = baseRetryDelaySeconds;
@@ -28,4 +28,3 @@ namespace GG.Unity.Timers
         }
     }
 }
-
