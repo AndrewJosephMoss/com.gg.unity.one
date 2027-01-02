@@ -30,16 +30,14 @@ namespace GG.Unity.Timers
         public BackOffTimer(
             MonoBehaviour anchor,
             Action onComplete,
-            float baseDelaySeconds = 2f,
-            float maxDelaySeconds = 45f,
-            float jitterFraction = 0.2f
+            BackOffTimerSettings settings
         )
         {
             this.anchor = anchor;
             this.onComplete = onComplete;
-            this.baseDelaySeconds = baseDelaySeconds;
-            this.maxDelaySeconds = maxDelaySeconds;
-            this.jitterFraction = jitterFraction;
+            baseDelaySeconds = settings.baseRetryDelaySeconds;
+            maxDelaySeconds = settings.maxRetryDelaySeconds;
+            jitterFraction = settings.jitterFraction;
         }
 
         /// <summary>

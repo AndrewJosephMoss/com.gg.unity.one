@@ -16,13 +16,7 @@ namespace GG.Unity.Advertisement
         public UnityEvent<AdvertisementInitialisation> InitialisationFailed;
 
         [SerializeField]
-        private float baseRetryDelaySeconds = 2f;
-
-        [SerializeField]
-        private float maxRetryDelaySeconds = 60f;
-
-        [SerializeField, Range(0f, 0.5f)]
-        private float jitterFraction = 0.2f;
+        public BackOffTimerSettings backOffTimerSettings;
 
         /// <summary>Like <see cref="InitialisationComplete"/>, but no other listener can block it.</summary>
         internal event Action Initialised;
@@ -59,9 +53,7 @@ namespace GG.Unity.Advertisement
             retryTimer = new BackOffTimer(
                 this,
                 AttemptInitialise,
-                baseRetryDelaySeconds,
-                maxRetryDelaySeconds,
-                jitterFraction
+                backOffTimerSettings
             );
 
             AttemptInitialise();

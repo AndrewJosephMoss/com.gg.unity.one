@@ -8,13 +8,7 @@ namespace GG.Unity.Advertisement.Interstitials
     {
         [Header("Load retry (exponential backoff)")]
         [SerializeField]
-        private float baseRetryDelaySeconds = 2f;
-
-        [SerializeField]
-        private float maxRetryDelaySeconds = 60f;
-
-        [SerializeField, Range(0f, 0.5f)]
-        private float jitterFraction = 0.2f;
+        public BackOffTimerSettings backOffTimerSettings = new BackOffTimerSettings();
 
         /// <summary>The ad is on screen: a good moment to pause audio and gameplay.</summary>
         public event Action AdDisplayed;
@@ -62,9 +56,7 @@ namespace GG.Unity.Advertisement.Interstitials
             loadRetryTimer = new BackOffTimer(
                 this,
                 LoadInterstitialAd,
-                baseRetryDelaySeconds,
-                maxRetryDelaySeconds,
-                jitterFraction
+                backOffTimerSettings
             );
 
             isInitialised = true;

@@ -20,13 +20,7 @@ namespace GG.Unity.Advertisement.Rewards
 
         [Header("Load retry (exponential backoff)")]
         [SerializeField]
-        private float baseRetryDelaySeconds = 2f;
-
-        [SerializeField]
-        private float maxRetryDelaySeconds = 60f;
-
-        [SerializeField, Range(0f, 0.5f)]
-        private float jitterFraction = 0.2f;
+        public BackOffTimerSettings backOffTimerSettings = new BackOffTimerSettings();
 
         private BackOffTimer loadRetryTimer;
         private bool isLoading;
@@ -210,9 +204,7 @@ namespace GG.Unity.Advertisement.Rewards
             loadRetryTimer = new BackOffTimer(
                 this,
                 LoadRewardAd,
-                baseRetryDelaySeconds,
-                maxRetryDelaySeconds,
-                jitterFraction
+                backOffTimerSettings
             );
 
             isInitialised = true;

@@ -1,6 +1,6 @@
 using System;
+using GG.Unity.Timers;
 using UnityEngine;
-using UnityEngine.Serialization;
 
 namespace GG.Unity.IAP
 {
@@ -9,24 +9,18 @@ namespace GG.Unity.IAP
     {
         [Header("Init / reconnect retry (exponential backoff)")]
         [SerializeField]
-        private float baseRetryDelaySeconds = 2f;
-
-        [SerializeField]
-        private float maxRetryDelaySeconds = 60f;
-
-        [SerializeField, Range(0f, 0.5f)]
-        private float jitterFraction = 0.2f;
+        public BackOffTimerSettings backOffTimerSettings = new BackOffTimerSettings();
 
         [Header("Timeouts")]
         [SerializeField, Min(1f)]
         private float connectTimeoutSeconds = 15f;
 
-        [SerializeField, Min(1f), FormerlySerializedAs("productFetchTimeoutSeconds")]
+        [SerializeField, Min(1f)]
         private float fetchTimeoutSeconds = 20f;
 
-        public float BaseRetryDelaySeconds => baseRetryDelaySeconds;
-        public float MaxRetryDelaySeconds => maxRetryDelaySeconds;
-        public float JitterFraction => jitterFraction;
+        public float BaseRetryDelaySeconds => backOffTimerSettings.baseRetryDelaySeconds;
+        public float MaxRetryDelaySeconds => backOffTimerSettings.maxRetryDelaySeconds;
+        public float JitterFraction => backOffTimerSettings.jitterFraction;
         public float ConnectTimeoutSeconds => connectTimeoutSeconds;
         public float FetchTimeoutSeconds => fetchTimeoutSeconds;
 

@@ -5,6 +5,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Runtime.Remoting.Messaging;
 using System.Threading;
 using System.Threading.Tasks;
 using NUnit.Framework;
@@ -35,8 +36,15 @@ namespace GG.Unity.Timers.Tests
         [TearDown]
         public void TearDown() => UnityEngine.Object.DestroyImmediate(item);
 
-        private BackOffTimer CreateTimer() =>
-            new BackOffTimer(anchor, () => calls++, ShortestDelay, ShortestDelay, 0f);
+        private BackOffTimer CreateTimer() => 
+                new BackOffTimer(anchor, () => calls++, 
+                    new BackOffTimerSettings (
+                    ShortestDelay,
+                    ShortestDelay,
+                    0f
+                )
+            );
+        
 
         /// <summary>
         /// Tests that the callback runs once, after the delay and not before, even if the timer is

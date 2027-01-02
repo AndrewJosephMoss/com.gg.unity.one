@@ -48,13 +48,7 @@ namespace GG.Unity.Advertisement.Banners
 
         [Header("Load retry (exponential backoff)")]
         [SerializeField]
-        private float baseRetryDelaySeconds = 2f;
-
-        [SerializeField]
-        private float maxRetryDelaySeconds = 60f;
-
-        [SerializeField, Range(0f, 0.5f)]
-        private float jitterFraction = 0.2f;
+        public BackOffTimerSettings backOffTimerSettings = new BackOffTimerSettings();
 
         private static readonly HashSet<BannerAdOpportunity> earlyOpportunities =
             new HashSet<BannerAdOpportunity>();
@@ -98,9 +92,7 @@ namespace GG.Unity.Advertisement.Banners
                 entry.Value.RetryTimer = new BackOffTimer(
                     this,
                     () => Refresh(placement),
-                    baseRetryDelaySeconds,
-                    maxRetryDelaySeconds,
-                    jitterFraction
+                    backOffTimerSettings
                 );
                 Refresh(placement);
             }
