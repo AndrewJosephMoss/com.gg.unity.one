@@ -1,0 +1,24 @@
+{
+    "name": "GG.Unity.Advertisement.Ump",
+    "rootNamespace": "",
+    "references": [
+        "GG.Unity.Advertisement"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "GG_UMP"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.google.ads.mobile",
+            "expression": "11.0.0",
+            "define": "GG_UMP"
+        }
+    ],
+    "noEngineReferences": false
+}

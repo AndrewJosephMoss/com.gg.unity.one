@@ -105,19 +105,3 @@
     flex-basis: auto;
     margin: 0;
 }
-
-/* ---- Consent ---- */
-
-.link {
-    align-self: flex-start;
-    margin: 0;
-    padding: 16px 0;
-    border-width: 0;
-    font-size: 40px;
-    color: var(--gg-text, rgb(255, 255, 255));
-    background-color: rgba(0, 0, 0, 0);
-}
-
-.link:focus {
-    -unity-font-style: bold;
-}

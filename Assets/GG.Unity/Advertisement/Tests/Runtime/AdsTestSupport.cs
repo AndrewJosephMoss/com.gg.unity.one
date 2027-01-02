@@ -5,7 +5,6 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
-using System.Threading;
 using System.Threading.Tasks;
 using GG.Unity.Advertisement.Rewards;
 using NUnit.Framework;
@@ -20,23 +19,23 @@ namespace GG.Unity.Advertisement.Tests
     /// <summary>An ad SDK whose init result the test decides.</summary>
     public class FakeInitialisation : AdvertisementInitialisation
     {
-        /// <summary>Every call the SDK received, in order: "subscribe", "consent", "init", "dispose".</summary>
+        /// <summary>Every call the SDK received, in order: "subscribe", "privacy", "init", "dispose".</summary>
         public readonly List<string> Calls = new List<string>();
-        public readonly List<AdConsent> ReceivedConsents = new List<AdConsent>();
-        public Exception ThrowOnApplyConsent { get; set; }
+        public readonly List<AdPrivacy> ReceivedPrivacy = new List<AdPrivacy>();
+        public Exception ThrowOnApplyPrivacy { get; set; }
         public Exception ThrowOnInitialise { get; set; }
 
         public int InitCalls => Calls.FindAll(call => call == "init").Count;
-        public AdConsent LastConsent => ReceivedConsents[ReceivedConsents.Count - 1];
+        public AdPrivacy LastPrivacy => ReceivedPrivacy[ReceivedPrivacy.Count - 1];
 
-        protected override void ApplyConsent(AdConsent consent)
+        protected override void ApplyPrivacy(AdPrivacy privacy)
         {
-            if (ThrowOnApplyConsent != null)
+            if (ThrowOnApplyPrivacy != null)
             {
-                throw ThrowOnApplyConsent;
+                throw ThrowOnApplyPrivacy;
             }
-            Calls.Add("consent");
-            ReceivedConsents.Add(consent);
+            Calls.Add("privacy");
+            ReceivedPrivacy.Add(privacy);
         }
 
         protected override void InitialiseProvider() => Calls.Add("subscribe");
@@ -192,30 +191,44 @@ namespace GG.Unity.Advertisement.Tests
         public void FailLoad(Placement placement) => NotifyLoadFailed(placement);
     }
 
-    /// <summary>A consent screen that stays open until the test answers it.</summary>
-    public class FakeConsentProvider : ConsentProvider
+    /// <summary>A consent platform that takes its time until the test answers for the player.</summary>
+    public class FakeConsentFlow : ConsentFlow
     {
-        private TaskCompletionSource<bool?> answer;
+        private TaskCompletionSource<ConsentState> answer;
 
-        public bool OwnsConsent { get; set; }
-        public int TimesAsked { get; set; }
-        public Exception ThrowOnRequest { get; set; }
+        public int TimesAsked { get; private set; }
+        public int TimesOptionsShown { get; private set; }
+        public bool AskedAsChild { get; private set; }
+        public Exception ThrowOnAsk { get; set; }
 
-        public override bool ManagesOwnConsent => OwnsConsent;
-
-        public override Task<bool?> RequestConsentAsync(CancellationToken cancellationToken)
+        protected override Task<ConsentState> AskIfRequiredAsync(bool childDirected)
         {
             TimesAsked++;
-            if (ThrowOnRequest != null)
+            AskedAsChild = childDirected;
+            if (ThrowOnAsk != null)
             {
-                throw ThrowOnRequest;
+                throw ThrowOnAsk;
             }
-            answer = new TaskCompletionSource<bool?>();
+            answer = new TaskCompletionSource<ConsentState>();
             return answer.Task;
         }
 
-        /// <param name="choice">True = accept, false = decline, null = closed without choosing.</param>
-        public void Answer(bool? choice) => answer.SetResult(choice);
+        protected override Task<ConsentState> ShowPrivacyOptionsAsync()
+        {
+            TimesOptionsShown++;
+            answer = new TaskCompletionSource<ConsentState>();
+            return answer.Task;
+        }
+
+        public void Answer(
+            bool canRequestAds,
+            bool needsButton = false,
+            bool saleOptOut = false,
+            bool allowsPersonalised = false
+        ) =>
+            answer.SetResult(
+                new ConsentState(canRequestAds, needsButton, saleOptOut, allowsPersonalised)
+            );
     }
 
     public class FakeRewardAdFlow : RewardAdFlow
@@ -258,8 +271,7 @@ namespace GG.Unity.Advertisement.Tests
         public readonly FakeInterstitialAds Interstitials;
         public readonly InterstitialAdsController InterstitialController;
         public readonly FakeBannerAds Banners;
-        public readonly FakeConsentProvider ConsentScreen;
-        public readonly ConsentFlow Consent;
+        public readonly FakeConsentFlow Consent;
         public readonly FakeRewardAdFlow RewardFlow;
 
         /// <summary>The object is still inactive, so a test can configure it before Awake runs.</summary>
@@ -273,8 +285,7 @@ namespace GG.Unity.Advertisement.Tests
             Interstitials = Root.AddComponent<FakeInterstitialAds>();
             InterstitialController = Root.AddComponent<InterstitialAdsController>();
             Banners = Root.AddComponent<FakeBannerAds>();
-            ConsentScreen = Root.AddComponent<FakeConsentProvider>();
-            Consent = Root.AddComponent<ConsentFlow>();
+            Consent = Root.AddComponent<FakeConsentFlow>();
             Manager = Root.AddComponent<AdsManager>();
             RewardFlow = Root.AddComponent<FakeRewardAdFlow>();
 
@@ -287,9 +298,7 @@ namespace GG.Unity.Advertisement.Tests
             Fields.Set(Manager, "interstitialAdsController", InterstitialController);
             Fields.Set(Manager, "bannerAds", Banners);
             Fields.Set(InterstitialController, "interstitialAds", Interstitials);
-            Fields.Set(Consent, "provider", ConsentScreen);
             Fields.Set(Consent, "resolveOnStart", false);
-            Fields.Set(Consent, "requestIosTrackingAuthorisation", false);
 
             SetRetryDelay(0.05f);
         }
@@ -310,11 +319,11 @@ namespace GG.Unity.Advertisement.Tests
             return this;
         }
 
-        /// <summary>Activate, answer consent and let the SDK initialise. The first loads are then pending.</summary>
-        public AdsRig ActivateAndInitialise(bool personalised = true)
+        /// <summary>Activate, allow ads and let the SDK initialise. The first loads are then pending.</summary>
+        public AdsRig ActivateAndInitialise()
         {
             Activate();
-            Manager.SetConsent(new AdConsent(personalised, false, false));
+            Manager.SetPrivacy(default);
             Sdk.Succeed();
             return this;
         }
@@ -347,19 +356,12 @@ namespace GG.Unity.Advertisement.Tests
     /// </summary>
     public abstract class AdsTestBase
     {
-        // Repeated here on purpose: renaming one of these keys would make every existing
-        // player lose the stored value, so a rename should make tests fail.
-        protected const string ConsentDecisionKey = "gg_ads_consent_personalised";
-        protected const string ConsentVersionKey = "gg_ads_consent_policy_version";
-        protected const string ConsentDateKey = "gg_ads_consent_decided_utc_ticks";
+        // Repeated here on purpose: renaming the key would make every existing player lose the
+        // stored value, so a rename should make tests fail.
         protected const string LastInterstitialKey = "interstitial_last_show_time_ticks_utc";
 
-        private static readonly string[] intKeys = { ConsentDecisionKey, ConsentVersionKey };
-        private static readonly string[] stringKeys = { ConsentDateKey, LastInterstitialKey };
-
-        private readonly Dictionary<string, int> savedInts = new Dictionary<string, int>();
-        private readonly Dictionary<string, string> savedStrings = new Dictionary<string, string>();
         private readonly List<GameObject> created = new List<GameObject>();
+        private string savedInterstitialTime;
 
         [SetUp]
         public void PrepareCleanState()
@@ -369,23 +371,10 @@ namespace GG.Unity.Advertisement.Tests
                 "The project already has an AdsManager running (created by a bootstrap script?). Turn that off for test runs."
             );
 
-            savedInts.Clear();
-            savedStrings.Clear();
-            foreach (string key in intKeys)
-            {
-                if (PlayerPrefs.HasKey(key))
-                {
-                    savedInts[key] = PlayerPrefs.GetInt(key);
-                }
-            }
-            foreach (string key in stringKeys)
-            {
-                if (PlayerPrefs.HasKey(key))
-                {
-                    savedStrings[key] = PlayerPrefs.GetString(key);
-                }
-            }
-            DeleteTestedKeys();
+            savedInterstitialTime = PlayerPrefs.HasKey(LastInterstitialKey)
+                ? PlayerPrefs.GetString(LastInterstitialKey)
+                : null;
+            PlayerPrefs.DeleteKey(LastInterstitialKey);
         }
 
         [TearDown]
@@ -400,28 +389,12 @@ namespace GG.Unity.Advertisement.Tests
             }
             created.Clear();
 
-            DeleteTestedKeys();
-            foreach (KeyValuePair<string, int> entry in savedInts)
+            PlayerPrefs.DeleteKey(LastInterstitialKey);
+            if (savedInterstitialTime != null)
             {
-                PlayerPrefs.SetInt(entry.Key, entry.Value);
-            }
-            foreach (KeyValuePair<string, string> entry in savedStrings)
-            {
-                PlayerPrefs.SetString(entry.Key, entry.Value);
+                PlayerPrefs.SetString(LastInterstitialKey, savedInterstitialTime);
             }
             PlayerPrefs.Save();
-        }
-
-        private static void DeleteTestedKeys()
-        {
-            foreach (string key in intKeys)
-            {
-                PlayerPrefs.DeleteKey(key);
-            }
-            foreach (string key in stringKeys)
-            {
-                PlayerPrefs.DeleteKey(key);
-            }
         }
 
         protected GameObject Track(GameObject item)
@@ -436,9 +409,6 @@ namespace GG.Unity.Advertisement.Tests
             Track(rig.Root);
             return rig;
         }
-
-        protected static void StoreConsentDate(DateTime utc) =>
-            PlayerPrefs.SetString(ConsentDateKey, utc.Ticks.ToString());
 
         protected static IEnumerator WaitFor(
             Func<bool> condition,

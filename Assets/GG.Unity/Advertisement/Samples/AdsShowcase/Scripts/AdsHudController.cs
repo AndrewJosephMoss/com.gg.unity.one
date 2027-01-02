@@ -57,13 +57,18 @@ namespace GG.Unity.Advertisement.Showcase
 #if !UNITY_ANDROID && !UNITY_IOS
             return "Ads are off: set the build target to Android or iOS";
 #else
-            string personalised = ads.Consent.PersonalisedAdsAllowed ? "yes" : "no";
+            var consent = ads.GetComponent<ConsentFlow>();
+            string kind =
+                consent.IsBusy ? "asking for consent"
+                : !consent.CanRequestAds ? "not allowed"
+                : ads.Initialisation.Privacy.IsPersonalised ? "personalised"
+                : "non-personalised";
             string sdk =
-                !ads.HasConsent ? "waiting for consent"
+                !ads.Initialisation.HasStarted ? "waiting"
                 : ads.Initialisation.IsInitialised ? "ready"
                 : initialisationFailed ? "failed to start, see the Console"
                 : "starting";
-            return $"LevelPlay: {sdk}   Personalised: {personalised}";
+            return $"Ads: {kind}   LevelPlay: {sdk}";
 #endif
         }
 

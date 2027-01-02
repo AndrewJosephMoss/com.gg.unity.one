@@ -1,0 +1,30 @@
+{
+    "name": "GG.Unity.Advertisement.Ump.Tests",
+    "rootNamespace": "",
+    "references": [
+        "GG.Unity.Advertisement",
+        "GG.Unity.Advertisement.Ump",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS",
+        "GG_UMP"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.google.ads.mobile",
+            "expression": "11.0.0",
+            "define": "GG_UMP"
+        }
+    ],
+    "noEngineReferences": false
+}

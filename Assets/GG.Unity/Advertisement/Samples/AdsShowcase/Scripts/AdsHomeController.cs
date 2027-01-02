@@ -1,4 +1,5 @@
 using System.Threading.Tasks;
+using GG.Unity.Advertisement.Ump;
 using GG.Unity.UserInterface.Panels;
 using UnityEngine.UIElements;
 
@@ -28,7 +29,8 @@ namespace GG.Unity.Advertisement.Showcase
         private static ShowcaseRewardAdFlow RewardFlow =>
             AdsManager.Instance.GetComponent<ShowcaseRewardAdFlow>();
 
-        private static ConsentFlow Consent => AdsManager.Instance.GetComponent<ConsentFlow>();
+        private static UmpConsentFlow Consent =>
+            AdsManager.Instance.GetComponent<UmpConsentFlow>();
 
         protected override void Bind()
         {
@@ -38,10 +40,10 @@ namespace GG.Unity.Advertisement.Showcase
             OnClick("top-banner", ToggleTopBanner);
             OnClick("bottom-banner", ToggleBottomBanner);
             OnClick("shop", OpenShop);
-            OnClick("privacy", () => Consent.ChangeConsent());
+            OnClick("privacy", () => Consent.ShowPrivacyOptions());
             OnClick("no-ads", ToggleNoAds);
             OnClick("offline", ToggleOffline);
-            OnClick("forget-consent", ForgetConsent);
+            OnClick("forget-consent", () => Consent.ResetForTesting());
             OnClick("forget-free", () => Args.ForgetFreeRewards());
 
             Refresh();
@@ -50,12 +52,21 @@ namespace GG.Unity.Advertisement.Showcase
         protected override void OnOpened()
         {
             Args.Changed += Refresh;
+            Consent.Updated += Refresh;
             UpdateBanners(visible: true);
+
+            // For players who were offline at launch: a good moment to ask again. Does nothing if ads
+            // are allowed already, or if the first attempt is still running.
+            Consent.ResolveConsent();
         }
 
         protected override void OnClosed()
         {
             Args.Changed -= Refresh;
+            if (AdsManager.Instance != null)
+            {
+                Consent.Updated -= Refresh;
+            }
             UpdateBanners(visible: false);
         }
 
@@ -169,13 +180,6 @@ namespace GG.Unity.Advertisement.Showcase
             Refresh();
         }
 
-        /// <summary>As if the player started the game for the first time.</summary>
-        private void ForgetConsent()
-        {
-            ConsentStore.Clear();
-            Consent.ResolveConsent();
-        }
-
         // ---- Display ----
 
         private void ShowStatus(string text)
@@ -190,6 +194,11 @@ namespace GG.Unity.Advertisement.Showcase
             Root.Q<Label>("free").text =
                 $"Failed attempts: {Args.FailedAttempts} of {ShowcaseGame.AttemptsForFreeReward}. "
                 + $"Free rewards today: {Args.FreeRewardsToday} of {ShowcaseGame.MaxFreeRewardsPerDay}.";
+
+            // Players must be able to change their choice where UMP says so, e.g. in Europe.
+            Root.Q("privacy-section").style.display = Consent.NeedsPrivacyButton
+                ? DisplayStyle.Flex
+                : DisplayStyle.None;
 
             SetSwitch("top-banner", "Top banner", wantsTopBanner);
             SetSwitch("bottom-banner", "Bottom banner", wantsBottomBanner);

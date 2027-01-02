@@ -5,6 +5,7 @@
         "GG.Unity.Advertisement",
         "GG.Unity.Advertisement.Rewards",
         "GG.Unity.Advertisement.LevelPlay",
+        "GG.Unity.Advertisement.Ump",
         "GG.Unity.Persistence",
         "GG.Unity.Serialization",
         "GG.Unity.Timers",
@@ -19,6 +20,7 @@
     "autoReferenced": true,
     "defineConstraints": [
         "GG_LEVELPLAY",
+        "GG_UMP",
         "UNITY_6000_5_OR_NEWER"
     ],
     "versionDefines": [
@@ -26,6 +28,11 @@
             "name": "com.unity.services.levelplay",
             "expression": "9.5.0",
             "define": "GG_LEVELPLAY"
+        },
+        {
+            "name": "com.google.ads.mobile",
+            "expression": "11.0.0",
+            "define": "GG_UMP"
         }
     ],
     "noEngineReferences": false

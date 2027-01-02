@@ -154,15 +154,13 @@ MonoBehaviour:
   m_GameObject: {fileID: 2678538451728397894}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b5c7c3310bb6d0f44a3950e3124d76b6, type: 3}
+  m_Script: {fileID: 11500000, guid: 736b7fbfcb96420cbc1b8d93b37af45b, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: GG.Unity.Advertisement::GG.Unity.Advertisement.ConsentFlow
-  provider: {fileID: 0}
-  policyVersion: 1
-  reaskAfterDays: 365
+  m_EditorClassIdentifier: 
   childDirected: 0
-  requestIosTrackingAuthorisation: 1
   resolveOnStart: 1
+  debugGeography: 0
+  testDeviceIds: []
 --- !u!114 &5127384960172635841
 MonoBehaviour:
   m_ObjectHideFlags: 0

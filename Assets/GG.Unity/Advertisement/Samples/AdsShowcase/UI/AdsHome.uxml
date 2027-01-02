@@ -17,8 +17,11 @@
                 <ui:Button name="top-banner" class="gg-button home__button" />
                 <ui:Button name="bottom-banner" class="gg-button home__button" />
                 <ui:Button name="shop" text="Open the shop, which has no banners" class="gg-button home__button" />
-                <ui:Label text="Privacy" class="home__heading" />
-                <ui:Button name="privacy" text="Privacy settings" class="gg-button home__button" />
+                <!-- Only shown if UMP requires it. -->
+                <ui:VisualElement name="privacy-section">
+                    <ui:Label text="Privacy" class="home__heading" />
+                    <ui:Button name="privacy" text="Privacy settings" class="gg-button home__button" />
+                </ui:VisualElement>
                 <ui:Label text="Testing" class="home__heading" />
                 <ui:Button name="no-ads" class="gg-button home__button" />
                 <ui:Button name="offline" class="gg-button home__button" />

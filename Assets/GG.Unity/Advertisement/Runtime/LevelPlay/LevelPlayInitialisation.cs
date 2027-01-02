@@ -19,23 +19,27 @@ namespace GG.Unity.Advertisement.LevelPlay
         // Editor and development builds only, so a forgotten tick can't reach players.
         private bool IsTestMode => isTest && Debug.isDebugBuild;
 
-        protected override void ApplyConsent(AdConsent consent)
+        protected override void ApplyPrivacy(AdPrivacy privacy)
         {
-            Debug.Log($"LevelPlay applying {consent}");
+            Debug.Log($"LevelPlay applying {privacy}");
 
-            // GDPR: true = the player consented to personalised ads.
-            LevelPlayPrivacySettings.SetGDPRConsent(consent.PersonalisedAdsAllowed);
+            // One yes or no for all networks. Always sent, so that non-personalised is the default
+            // and an earlier answer can't linger. LevelPlay also reads the choices per partner from
+            // Google UMP; those can't contradict this, because it's only true if nothing was refused.
+            // https://docs.unity.com/en-us/grow/levelplay/sdk/unity/regulation-advanced-settings
+            LevelPlayPrivacySettings.SetGDPRConsent(privacy.IsPersonalised);
 
             // US privacy laws: true = the player opted OUT of the sale/sharing of their data.
-            LevelPlayPrivacySettings.SetCCPA(!consent.PersonalisedAdsAllowed);
+            // LevelPlay doesn't get this one from UMP.
+            LevelPlayPrivacySettings.SetCCPA(privacy.SaleOptOut);
 
             // COPPA: true = treat the player as a child. Must be set before Init().
-            LevelPlayPrivacySettings.SetCOPPA(consent.IsChildDirected);
+            LevelPlayPrivacySettings.SetCOPPA(privacy.IsChildDirected);
 
             // Google Play Families: also keep the Android advertising ID away from the SDK.
             // The app itself must remove the AD_ID permission from its manifest and add the
             // play-services-appset dependency; see LevelPlay's regulation settings page.
-            if (consent.IsChildDirected)
+            if (privacy.IsChildDirected)
             {
                 LP.LevelPlay.SetMetaData("is_deviceid_optout", "true");
             }

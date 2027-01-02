@@ -1,75 +1,75 @@
 using System;
-using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
 
 namespace GG.Unity.Advertisement
 {
-    /// <summary>
-    /// Resolves the player's ad consent (from storage, or by asking through a
-    /// <see cref="ConsentProvider"/>), then hands it to <see cref="AdsManager.SetConsent"/>.
-    /// The ad SDK is not initialised until this has run, so no ad request is ever made
-    /// before consent is known.
-    /// </summary>
-    public class ConsentFlow : MonoBehaviour
+    /// <summary>What a consent platform says after asking the player, or deciding not to.</summary>
+    public readonly struct ConsentState
     {
-        public event Action<AdConsent> ConsentResolved;
+        /// <summary>Ads may be requested. Not the same as "accepted": a player who declined gets
+        /// non-personalised ads.</summary>
+        public bool CanRequestAds { get; }
 
+        /// <summary>The player must be able to reach the privacy options, e.g. in your settings.</summary>
+        public bool NeedsPrivacyButton { get; }
+
+        /// <summary>See <see cref="AdPrivacy.SaleOptOut"/>.</summary>
+        public bool SaleOptOut { get; }
+
+        /// <summary>Every permission for personalised ads is there, or none is needed here.</summary>
+        public bool AllowsPersonalised { get; }
+
+        public ConsentState(
+            bool canRequestAds,
+            bool needsPrivacyButton,
+            bool saleOptOut,
+            bool allowsPersonalised = false
+        )
+        {
+            AllowsPersonalised = allowsPersonalised;
+            CanRequestAds = canRequestAds;
+            NeedsPrivacyButton = needsPrivacyButton;
+            SaleOptOut = saleOptOut;
+        }
+    }
+
+    /// <summary>
+    /// Asks a consent platform whether ads may be requested, and only then starts them through
+    /// <see cref="AdsManager.SetPrivacy"/>. Belongs on the ads object. The platform decides whether
+    /// and what to ask, and remembers the answer; this class stores nothing.
+    /// UmpConsentFlow is the implementation for Google UMP.
+    /// </summary>
+    public abstract class ConsentFlow : MonoBehaviour
+    {
         [
             SerializeField,
-            Tooltip("How the player is asked. E.g. PanelConsentProvider for your own popup.")
-        ]
-        private ConsentProvider provider;
-
-        [
-            SerializeField,
-            Min(1),
             Tooltip(
-                "Bump to ask everyone again, e.g. when your privacy policy or ad partners change."
-            )
-        ]
-        private int policyVersion = 1;
-
-        [
-            SerializeField,
-            Min(0),
-            Tooltip(
-                "Ask again after this many days. 0 = a decision never expires. Check the right value with your legal counsel."
-            )
-        ]
-        private int reaskAfterDays = 365;
-
-        [
-            SerializeField,
-            Tooltip(
-                "Treat every player as a child (COPPA / Google Play Families). Skips the prompt; personalised ads are always off."
+                "Treat every player as a child (COPPA / Google Play Families) who can't be asked for consent."
             )
         ]
         private bool childDirected;
 
         [
             SerializeField,
-            Tooltip(
-                "On iOS, show the App Tracking Transparency prompt after the player accepts personalised ads."
-            )
-        ]
-        private bool requestIosTrackingAuthorisation = true;
-
-        [
-            SerializeField,
-            Tooltip(
-                "Resolve consent (and so initialise ads) in Start. Turn off if another script calls ResolveConsent()."
-            )
+            Tooltip("Ask on Start. Turn off if another script calls ResolveConsent().")
         ]
         private bool resolveOnStart = true;
 
-        private CancellationTokenSource lifetime;
+        /// <summary>Asking has finished, or the player has closed the privacy options.</summary>
+        public event Action Updated;
 
+        /// <summary>A form is open or on its way.</summary>
         public bool IsBusy { get; private set; }
-        public bool HasResolved { get; private set; }
-        public AdConsent Current { get; private set; } = AdConsent.Restrictive();
 
-        private void Awake() => lifetime = new CancellationTokenSource();
+        /// <summary>False until the consent platform allows ads.</summary>
+        public bool CanRequestAds { get; private set; }
+
+        /// <summary>
+        /// Show a button that calls <see cref="ShowPrivacyOptions"/> while this is true. Check it
+        /// again after every <see cref="Updated"/>.
+        /// </summary>
+        public bool NeedsPrivacyButton { get; private set; }
 
         private void Start()
         {
@@ -79,150 +79,97 @@ namespace GG.Unity.Advertisement
             }
         }
 
-        private void OnDestroy()
+        /// <summary>
+        /// Asks the player if necessary, then starts ads if allowed. Does nothing if ads are allowed
+        /// already, so you can call it again at a good moment, such as opening the main menu, for
+        /// players who were offline at launch.
+        /// </summary>
+        public void ResolveConsent()
         {
-            lifetime.Cancel();
-            lifetime.Dispose();
+            if (!CanRequestAds)
+            {
+                AskAgain();
+            }
         }
 
-        /// <summary>Use the stored decision if there is a valid one, otherwise ask. Then initialise ads.</summary>
-        public void ResolveConsent() => _ = RunAsync(forcePrompt: false);
+        /// <summary>Lets the player change their choice. Call it from your privacy button.</summary>
+        public void ShowPrivacyOptions() => _ = RunAsync(ShowPrivacyOptionsAsync);
 
-        /// <summary>Always ask, e.g. from a "Privacy settings" button. Dismissing keeps the current choice.</summary>
-        public void ChangeConsent() => _ = RunAsync(forcePrompt: true);
+        /// <summary>Like <see cref="ResolveConsent"/>, even if ads are allowed already.</summary>
+        protected void AskAgain() => _ = RunAsync(() => AskIfRequiredAsync(childDirected));
 
-        private async Task RunAsync(bool forcePrompt)
+        /// <summary>
+        /// Update the consent information and show a form if the platform requires one. If that fails,
+        /// log why and return what the platform still knows from earlier sessions.
+        /// </summary>
+        /// <param name="childDirected">The player is a child and must not be asked.</param>
+        protected abstract Task<ConsentState> AskIfRequiredAsync(bool childDirected);
+
+        /// <summary>Show the platform's privacy options and wait until they're closed.</summary>
+        protected abstract Task<ConsentState> ShowPrivacyOptionsAsync();
+
+        private async Task RunAsync(Func<Task<ConsentState>> ask)
         {
             if (IsBusy)
             {
                 return;
             }
 
-            CancellationToken token = lifetime.Token;
-            AdConsent? consent = null;
-
             IsBusy = true;
             try
             {
-                consent = await ResolveAsync(forcePrompt, token);
-            }
-            catch (OperationCanceledException) when (token.IsCancellationRequested)
-            {
-                // Destroyed mid-flow (e.g. scene unloaded). Nothing to apply.
+                ConsentState state = await ask();
+                if (this != null) // destroyed while the form was open
+                {
+                    Apply(state);
+                }
             }
             catch (Exception e)
             {
-                Debug.LogException(e, this);
-                // A broken consent UI must not leave the game without ads, and must not
-                // assume consent: fall back to the most restrictive settings.
-                if (!forcePrompt)
-                {
-                    consent = AdConsent.Restrictive(childDirected);
-                }
+                // Without an answer nothing changes: ads that weren't allowed stay off.
+                Debug.LogException(e);
             }
             finally
             {
                 IsBusy = false;
             }
 
-            // Outside the try: an ad SDK error in here says nothing about the player's choice,
-            // so it must never replace that choice with the fallback above.
-            if (consent.HasValue && !token.IsCancellationRequested)
+            if (this != null)
             {
-                Apply(consent.Value);
+                NotifyUpdated();
             }
         }
 
-        private async Task<AdConsent?> ResolveAsync(bool forcePrompt, CancellationToken token)
+        private void Apply(ConsentState state)
         {
-            if (childDirected)
-            {
-                // Children can't opt in to personalised ads, so there is nothing to ask.
-                return AdConsent.Restrictive(isChildDirected: true);
-            }
-
-            // A certified CMP must be consulted on every launch and keeps its own record.
-            bool useStore = provider == null || !provider.ManagesOwnConsent;
-
-            bool? decision;
-            if (
-                useStore
-                && !forcePrompt
-                && ConsentStore.TryLoad(policyVersion, reaskAfterDays, out bool stored)
-            )
-            {
-                decision = stored;
-            }
-            else
-            {
-                decision = await AskAsync(forcePrompt, token);
-
-                if (decision.HasValue && useStore)
-                {
-                    ConsentStore.Save(policyVersion, decision.Value);
-                }
-                else if (!decision.HasValue && forcePrompt)
-                {
-                    return null; // dismissed from settings: keep the current choice
-                }
-
-                // Dismissed on first run without choosing: no personalised ads this session,
-                // nothing stored, so we ask again next launch.
-            }
-
-            bool personalised = decision == true;
-            bool tracking =
-                personalised
-                && await TrackingAuthorisation.ResolveAsync(requestIosTrackingAuthorisation, token);
-
-            return new AdConsent(
-                personalised,
-                isChildDirected: false,
-                trackingAuthorised: tracking
+            CanRequestAds = state.CanRequestAds;
+            NeedsPrivacyButton = state.NeedsPrivacyButton;
+            Debug.Log(
+                $"[ConsentFlow] Ads allowed: {state.CanRequestAds}, personalised: {state.AllowsPersonalised}, sale opt-out: {state.SaleOptOut}"
             );
-        }
 
-        private async Task<bool?> AskAsync(bool isChange, CancellationToken token)
-        {
-            if (provider == null)
-            {
-                Debug.LogError(
-                    $"{name}:{GetType().Name} has no ConsentProvider; treating as declined.",
-                    this
-                );
-                return null;
-            }
-            return isChange
-                ? await provider.ChangeConsentAsync(token)
-                : await provider.RequestConsentAsync(token);
-        }
-
-        private void Apply(AdConsent consent)
-        {
-            Current = consent;
-            HasResolved = true;
-            Debug.Log($"[ConsentFlow] Resolved {consent}");
-
-            var ads = AdsManager.Instance;
+            AdsManager ads = AdsManager.Instance;
             if (ads == null)
             {
-                Debug.LogError("[ConsentFlow] No AdsManager found; ads will not initialise.", this);
+                Debug.LogError("[ConsentFlow] No AdsManager found; ads will not start.", this);
+            }
+            else if (state.CanRequestAds)
+            {
+                ads.SetPrivacy(
+                    new AdPrivacy(childDirected, state.SaleOptOut, state.AllowsPersonalised)
+                );
             }
             else
             {
-                try
-                {
-                    ads.SetConsent(consent);
-                }
-                catch (Exception e)
-                {
-                    Debug.LogException(e, this);
-                }
+                ads.StopRequestingAds();
             }
+        }
 
+        private void NotifyUpdated()
+        {
             try
             {
-                ConsentResolved?.Invoke(consent);
+                Updated?.Invoke();
             }
             catch (Exception e)
             {

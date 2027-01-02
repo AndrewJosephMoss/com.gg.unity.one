@@ -2,8 +2,7 @@
     "name": "GG.Unity.Advertisement",
     "rootNamespace": "",
     "references": [
-        "GUID:8d56708ff9df9b94a900222478f4abfb",
-        "Unity.Advertisement.IosSupport"
+        "GUID:8d56708ff9df9b94a900222478f4abfb"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
@@ -12,12 +11,6 @@
     "precompiledReferences": [],
     "autoReferenced": true,
     "defineConstraints": [],
-    "versionDefines": [
-        {
-            "name": "com.unity.ads.ios-support",
-            "expression": "",
-            "define": "GG_IOS_ATT"
-        }
-    ],
+    "versionDefines": [],
     "noEngineReferences": false
 }

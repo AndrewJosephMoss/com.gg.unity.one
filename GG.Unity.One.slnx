@@ -1,5 +1,6 @@
 ﻿<Solution>
   <Project Path="GG.Unity.Advertisement.csproj" />
+  <Project Path="GG.Unity.Advertisement.Tests.csproj" />
   <Project Path="GG.Unity.Advertisement.Rewards.csproj" />
   <Project Path="GG.Unity.UserInterface.Panels.csproj" />
   <Project Path="Assembly-CSharp-Editor.csproj" />
@@ -9,7 +10,6 @@
   <Project Path="GG.Unity.IAP.UnityPurchasing.csproj" />
   <Project Path="GG.Unity.IAP.Tests.Editor.csproj" />
   <Project Path="GG.Unity.UserInterface.Panels.Tests.csproj" />
-  <Project Path="GG.Unity.Advertisement.Tests.csproj" />
   <Project Path="GG.Unity.Advertisement.LevelPlay.csproj" />
   <Project Path="GG.Unity.Persistence.csproj" />
   <Project Path="GG.Unity.UserInterface.Samples.PanelShowcase.csproj" />
@@ -17,8 +17,9 @@
   <Project Path="GG.Unity.IAP.csproj" />
   <Project Path="GG.Unity.Timers.csproj" />
   <Project Path="GG.Unity.Clickable.csproj" />
+  <Project Path="GG.Unity.Advertisement.Ump.csproj" />
+  <Project Path="GG.Unity.Advertisement.Ump.Tests.csproj" />
   <Project Path="GG.Unity.Persistence.Tests.csproj" />
-  <Project Path="GG.Unity.Advertisement.Editor.csproj" />
   <Project Path="GG.Unity.Obfuscation.csproj" />
   <Project Path="GG.Unity.UserInterface.Panels.Editor.Tests.csproj" />
   <Project Path="GG.Unity.Persistence.Samples.csproj" />

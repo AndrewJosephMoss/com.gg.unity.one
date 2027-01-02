@@ -7,7 +7,7 @@ namespace GG.Unity.Advertisement
     /// <summary>
     /// Singleton for access to advertisement scripts.
     /// Owns the initialisation order: consent → SDK init → ad formats.
-    /// Nothing initialises until <see cref="SetConsent"/> is called (normally by <see cref="ConsentFlow"/>).
+    /// Nothing initialises until <see cref="SetPrivacy"/> is called (normally by <see cref="ConsentFlow"/>).
     /// </summary>
     [DefaultExecutionOrder(-50)]
     public class AdsManager : MonoBehaviour
@@ -33,6 +33,7 @@ namespace GG.Unity.Advertisement
         public RewardAds RewardAds => rewardAds;
 
         private bool formatsInitialised;
+        private bool adsAllowed;
 
         /// <summary>Raised on the main thread for every paid impression, in any ad format.</summary>
         public event Action<AdRevenue> RevenueReported;
@@ -40,10 +41,6 @@ namespace GG.Unity.Advertisement
         // Ad SDKs report revenue on background threads, where Unity's API is off limits.
         private static readonly ConcurrentQueue<AdRevenue> pendingRevenue =
             new ConcurrentQueue<AdRevenue>();
-
-        /// <summary>The consent the SDK was last configured with. Restrictive until <see cref="SetConsent"/> runs.</summary>
-        public AdConsent Consent { get; private set; } = AdConsent.Restrictive();
-        public bool HasConsent { get; private set; }
 
         private static AdsManager _instance;
         public static AdsManager Instance
@@ -111,19 +108,14 @@ namespace GG.Unity.Advertisement
         }
 
         /// <summary>
-        /// Configure the SDK's privacy settings. The first call starts SDK initialisation;
-        /// later calls (the player changed their choice) update the privacy settings and
-        /// replace any ads that were loaded under the old ones. If the SDK fails to take the new
-        /// settings, no more ads are requested until a later call succeeds.
+        /// Ads are allowed, with these privacy settings. The first call starts SDK initialisation.
+        /// Later calls mean that the player changed their choice: every loaded ad is replaced, because
+        /// it was requested with the old one. If the SDK fails to take the settings, no ads are
+        /// requested until a later call succeeds.
         /// </summary>
-        public void SetConsent(AdConsent consent)
+        public void SetPrivacy(AdPrivacy privacy)
         {
-            bool changed =
-                consent.PersonalisedAdsAllowed != Consent.PersonalisedAdsAllowed
-                || consent.IsChildDirected != Consent.IsChildDirected;
-
-            Consent = consent;
-            HasConsent = true;
+            adsAllowed = true;
 
             if (initialisation == null)
             {
@@ -134,7 +126,7 @@ namespace GG.Unity.Advertisement
                 return;
             }
 
-            RunIsolated(() => initialisation.BeginInitialisation(consent));
+            RunIsolated(() => initialisation.BeginInitialisation(privacy));
 
             if (!formatsInitialised)
             {
@@ -142,20 +134,30 @@ namespace GG.Unity.Advertisement
             }
 
             // Before discarding, so nothing is requested with the player's old choice.
-            if (!initialisation.IsConsentApplied)
+            if (!initialisation.IsPrivacyApplied)
             {
                 SetSuspended(true);
             }
 
-            // The SDK applies new settings to future requests only.
-            if (changed)
-            {
-                DiscardLoadedAds();
-            }
+            DiscardLoadedAds();
 
-            if (initialisation.IsConsentApplied)
+            if (initialisation.IsPrivacyApplied)
             {
                 SetSuspended(false);
+            }
+        }
+
+        /// <summary>
+        /// Ads aren't allowed (any more). Loaded ads are thrown away, and no new ones are requested
+        /// until <see cref="SetPrivacy"/> is called. An ad that is on screen can finish.
+        /// </summary>
+        public void StopRequestingAds()
+        {
+            adsAllowed = false;
+            if (formatsInitialised)
+            {
+                SetSuspended(true);
+                DiscardLoadedAds();
             }
         }
 
@@ -216,7 +218,7 @@ namespace GG.Unity.Advertisement
             }
 
             formatsInitialised = true;
-            SetSuspended(!initialisation.IsConsentApplied);
+            SetSuspended(!adsAllowed || !initialisation.IsPrivacyApplied);
 
             if (rewardAds != null)
             {

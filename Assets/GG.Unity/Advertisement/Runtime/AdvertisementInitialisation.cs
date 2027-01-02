@@ -6,8 +6,8 @@ using UnityEngine.Events;
 namespace GG.Unity.Advertisement
 {
     /// <summary>
-    /// Initialises the ad SDK once consent is known. Nothing happens on Start any more:
-    /// <see cref="AdsManager.SetConsent"/> (normally called by <see cref="ConsentFlow"/>)
+    /// Initialises the ad SDK once ads are allowed. Nothing happens on Start:
+    /// <see cref="AdsManager.SetPrivacy"/> (normally called by <see cref="ConsentFlow"/>)
     /// calls <see cref="BeginInitialisation"/>.
     /// </summary>
     public abstract class AdvertisementInitialisation : MonoBehaviour
@@ -36,21 +36,25 @@ namespace GG.Unity.Advertisement
         /// <summary>True once <see cref="BeginInitialisation"/> has been called.</summary>
         public bool HasStarted => retryTimer != null;
 
-        public AdConsent Consent { get; private set; } = AdConsent.Restrictive();
+        public AdPrivacy Privacy { get; private set; }
 
-        /// <summary>False if the SDK failed to take the current <see cref="Consent"/>.</summary>
-        internal bool IsConsentApplied { get; private set; }
+        /// <summary>False if the SDK failed to take the current <see cref="Privacy"/>.</summary>
+        internal bool IsPrivacyApplied { get; private set; }
 
-        /// <summary>Apply consent, then start initialising the SDK. Later calls only update consent.</summary>
-        public void BeginInitialisation(AdConsent consent)
+        /// <summary>
+        /// Apply the privacy settings, then start initialising the SDK. Later calls only update the
+        /// settings.
+        /// </summary>
+        public void BeginInitialisation(AdPrivacy privacy)
         {
             if (HasStarted)
             {
-                UpdateConsent(consent);
+                Privacy = privacy;
+                ApplyCurrentPrivacy();
                 return;
             }
 
-            Consent = consent;
+            Privacy = privacy;
 
             retryTimer = new BackOffTimer(
                 this,
@@ -63,18 +67,11 @@ namespace GG.Unity.Advertisement
             AttemptInitialise();
         }
 
-        /// <summary>The player changed their choice after initialisation (e.g. from a settings screen).</summary>
-        public void UpdateConsent(AdConsent consent)
+        private void ApplyCurrentPrivacy()
         {
-            Consent = consent;
-            ApplyCurrentConsent();
-        }
-
-        private void ApplyCurrentConsent()
-        {
-            IsConsentApplied = false;
-            ApplyConsent(Consent);
-            IsConsentApplied = true;
+            IsPrivacyApplied = false;
+            ApplyPrivacy(Privacy);
+            IsPrivacyApplied = true;
         }
 
         private void AttemptInitialise()
@@ -88,7 +85,7 @@ namespace GG.Unity.Advertisement
             try
             {
                 // Privacy flags must reach the SDK before its init call.
-                ApplyCurrentConsent();
+                ApplyCurrentPrivacy();
 
                 if (!providerInitialised)
                 {
@@ -107,10 +104,10 @@ namespace GG.Unity.Advertisement
         }
 
         /// <summary>
-        /// Pass the consent to your SDK's privacy API (GDPR consent, "do not sell", child-directed).
-        /// Called before the first <see cref="Initialise"/> and again whenever consent changes.
+        /// Pass the settings to your SDK's privacy API: personalised or not, "do not sell", and
+        /// child-directed. Called before every <see cref="Initialise"/> and again whenever the player changes their choice.
         /// </summary>
-        protected abstract void ApplyConsent(AdConsent consent);
+        protected abstract void ApplyPrivacy(AdPrivacy privacy);
 
         /// <summary>Subscribe to the SDK's init-result events. Called once, before the first attempt.</summary>
         protected abstract void InitialiseProvider();

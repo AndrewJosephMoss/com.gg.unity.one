@@ -8,8 +8,8 @@ namespace GG.Unity.Advertisement.Showcase
 {
     /// <summary>
     /// Starts the sample: loads the save, connects it to the ads, and opens the first panels.
-    /// The Ads object in the scene starts by itself: its ConsentFlow asks the player, then
-    /// initialises LevelPlay.
+    /// The Ads object in the scene starts by itself: its UmpConsentFlow lets Google UMP ask the
+    /// player if necessary, then starts LevelPlay.
     /// </summary>
     public sealed class AdsShowcase : MonoBehaviour
     {
