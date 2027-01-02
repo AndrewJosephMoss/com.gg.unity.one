@@ -71,11 +71,12 @@ namespace GG.Unity.Advertisement.LevelPlay.Tests
             var rewards = item.AddComponent<LevelPlayRewardAds>();
             var interstitials = item.AddComponent<LevelPlayInterstitialAds>();
 
-            rewards.InitialiseRewardAds();
-            interstitials.InitialiseInterstitialAds();
+            ((IAdFormat)rewards).Initialise();
+            ((IAdFormat)interstitials).Initialise();
 
             Assert.That(rewards.IsReady, Is.False);
-            Assert.That(rewards.ShowRewardAd(this), Is.False);
+            Assert.DoesNotThrow(() => rewards.Request(_ => { }));
+            Assert.That(rewards.IsShowing, Is.False);
             Assert.That(interstitials.IsReady, Is.False);
             Assert.DoesNotThrow(() => interstitials.ShowInterstitialAd());
             Assert.That(interstitials.IsShowing, Is.False);

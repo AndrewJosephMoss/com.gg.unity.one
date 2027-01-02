@@ -2,9 +2,9 @@ using System;
 using GG.Unity.Timers;
 using UnityEngine;
 
-namespace GG.Unity.Advertisement
+namespace GG.Unity.Advertisement.Interstitials
 {
-    public abstract class RewardAds : MonoBehaviour
+    public abstract class InterstitialAds : MonoBehaviour, IAdFormat
     {
         [Header("Load retry (exponential backoff)")]
         [SerializeField]
@@ -16,37 +16,38 @@ namespace GG.Unity.Advertisement
         [SerializeField, Range(0f, 0.5f)]
         private float jitterFraction = 0.2f;
 
-        public event Action AdLoaded;
-        public event Action LoadFailed;
+        /// <summary>The ad is on screen: a good moment to pause audio and gameplay.</summary>
+        public event Action AdDisplayed;
 
-        // ShowRewardAd(requester), so only the object that started the ad reacts to its outcome.
-        public event Action<object> ShowFailed;
-        public event Action<object> AdClosed;
-        public event Action<object> AdRewarded;
+        /// <summary>The player closed the ad: resume what you paused on <see cref="AdDisplayed"/>.</summary>
+        public event Action AdClosed;
+
+        /// <summary>
+        /// The ad was started but couldn't be shown, so <see cref="AdClosed"/> won't follow.
+        /// </summary>
+        public event Action ShowFailed;
+
+        /// <summary>The one next to the current <see cref="AdsManager"/>, or null.</summary>
+        public static InterstitialAds Instance
+        {
+            get
+            {
+                AdsManager manager = AdsManager.Instance;
+                return manager != null ? manager.GetComponent<InterstitialAds>() : null;
+            }
+        }
 
         private BackOffTimer loadRetryTimer;
         private bool isLoading;
         private bool isInitialised;
         private bool isSuspended;
-        private bool rewardDelivered;
-
-        private object activeRequester;
-
-        /// <summary>
-        /// Who started the current (or most recent) ad. Kept after the ad ends, because the SDK
-        /// may report the reward before or after the close. Replaced when the next ad starts.
-        /// </summary>
-        public object ActiveRequester => activeRequester;
 
         /// <summary>True from the moment an ad is handed to the SDK until it closes or fails to show.</summary>
         public bool IsShowing { get; private set; }
 
         public abstract bool IsReady { get; }
 
-        /// <summary>Whether the SDK's own frequency cap currently blocks this placement.</summary>
-        public virtual bool IsPlacementCapped(string placementName) => false;
-
-        public void InitialiseRewardAds()
+        void IAdFormat.Initialise()
         {
             if (isInitialised)
             {
@@ -60,17 +61,17 @@ namespace GG.Unity.Advertisement
 
             loadRetryTimer = new BackOffTimer(
                 this,
-                LoadRewardAd,
+                LoadInterstitialAd,
                 baseRetryDelaySeconds,
                 maxRetryDelaySeconds,
                 jitterFraction
             );
 
             isInitialised = true;
-            LoadRewardAd();
+            LoadInterstitialAd();
         }
 
-        public void LoadRewardAd()
+        public void LoadInterstitialAd()
         {
             if (!isInitialised || isSuspended || isLoading || IsShowing || IsReady)
             {
@@ -92,14 +93,18 @@ namespace GG.Unity.Advertisement
             }
         }
 
+        // Both return nothing so they can be picked in the Inspector for a UnityEvent.
+        public void ShowInterstitialAd() => TryShowInterstitialAd();
+
+        public void ShowInterstitialAd(string placementName) =>
+            TryShowInterstitialAd(placementName);
+
         /// <summary>
-        /// Shows the ad if ready. The requester is passed back in ShowFailed, AdClosed and
-        /// AdRewarded so listeners can tell whether the outcome belongs to them.
-        /// Returns true if the ad was handed to the SDK; the outcome then arrives through the
-        /// events, possibly before this method returns. Returns false, and starts loading if
-        /// nothing is loading yet, when there is no ad to show.
+        /// Shows the ad if ready. Returns true if it was handed to the SDK: either
+        /// <see cref="AdClosed"/> or <see cref="ShowFailed"/> then follows, possibly before this
+        /// method returns. Returns false if there is nothing to wait for.
         /// </summary>
-        public bool ShowRewardAd(object requester, string placementName = null)
+        public bool TryShowInterstitialAd(string placementName = null)
         {
             if (!isInitialised || IsShowing)
             {
@@ -108,14 +113,15 @@ namespace GG.Unity.Advertisement
 
             if (!IsReady)
             {
-                // A player is waiting, so don't sit out the rest of a retry delay.
-                LoadRewardAd();
+                // Unlike a rewarded ad nobody is waiting for this one, so leave a pending
+                // retry to its schedule.
+                if (!loadRetryTimer.IsPending)
+                {
+                    LoadInterstitialAd();
+                }
                 return false;
             }
 
-            // Set before ShowAd(): some SDKs can call back synchronously.
-            activeRequester = requester;
-            rewardDelivered = false;
             IsShowing = true;
             try
             {
@@ -129,11 +135,7 @@ namespace GG.Unity.Advertisement
             return true;
         }
 
-        /// <summary>
-        /// Stops requesting ads while the SDK doesn't have the player's current consent choice.
-        /// Ending it requests an ad again.
-        /// </summary>
-        internal void SetSuspended(bool suspended)
+        void IAdFormat.SetSuspended(bool suspended)
         {
             if (isSuspended == suspended)
             {
@@ -143,15 +145,11 @@ namespace GG.Unity.Advertisement
             isSuspended = suspended;
             if (!suspended)
             {
-                LoadRewardAd();
+                LoadInterstitialAd();
             }
         }
 
-        /// <summary>
-        /// Throws away an ad that was requested under an earlier consent choice and requests a
-        /// new one. An ad already on screen is left alone; the next one uses the new choice.
-        /// </summary>
-        public void DiscardLoadedAd()
+        void IAdFormat.DiscardLoadedAds()
         {
             if (!isInitialised || IsShowing || (!isLoading && !IsReady))
             {
@@ -161,7 +159,7 @@ namespace GG.Unity.Advertisement
             DisposeProvider();
             isLoading = false;
             isInitialised = InitialiseProvider();
-            LoadRewardAd();
+            LoadInterstitialAd();
         }
 
         /// <summary>
@@ -183,51 +181,28 @@ namespace GG.Unity.Advertisement
 
         protected void NotifyLoadSucceeded()
         {
-            Debug.Log($"{GetType()}:NotifyLoadSucceeded");
             isLoading = false;
             loadRetryTimer.Reset();
-            SafeInvoke(AdLoaded);
         }
 
         protected void NotifyLoadFailed()
         {
-            Debug.Log($"{GetType()}:NotifyLoadFailed");
             isLoading = false;
             loadRetryTimer.Schedule();
-            SafeInvoke(LoadFailed);
         }
 
         protected void NotifyShowFailed()
         {
-            Debug.Log($"{GetType()}:NotifyShowFailed");
-            object requester = activeRequester;
-            activeRequester = null;
+            // The ad was consumed or invalid; get a fresh one.
             IsShowing = false;
             isLoading = false;
-            LoadRewardAd();
-            SafeInvoke(ShowFailed, requester);
+            LoadInterstitialAd();
+            SafeInvoke(ShowFailed);
         }
 
-        protected void NotifyAdClosed()
+        protected void NotifyAdDisplayed()
         {
-            Debug.Log($"{GetType()}:NotifyAdClosed");
-            IsShowing = false;
-            loadRetryTimer.Reset();
-            LoadRewardAd();
-            SafeInvoke(AdClosed, activeRequester);
-        }
-
-        protected void NotifyAdRewarded()
-        {
-            Debug.Log($"{GetType()}:NotifyAdRewarded");
-            if (rewardDelivered)
-            {
-                return;
-            }
-
-            // activeRequester stays set: AdClosed may still be to come and needs it.
-            rewardDelivered = true;
-            SafeInvoke(AdRewarded, activeRequester);
+            SafeInvoke(AdDisplayed);
         }
 
         private static void SafeInvoke(Action handlers)
@@ -250,24 +225,13 @@ namespace GG.Unity.Advertisement
             }
         }
 
-        private static void SafeInvoke(Action<object> handlers, object requester)
+        protected void NotifyAdClosed()
         {
-            if (handlers == null)
-            {
-                return;
-            }
-
-            foreach (Delegate handler in handlers.GetInvocationList())
-            {
-                try
-                {
-                    ((Action<object>)handler)(requester);
-                }
-                catch (Exception e)
-                {
-                    Debug.LogException(e);
-                }
-            }
+            // Preload the next one right away and start with a fresh backoff.
+            IsShowing = false;
+            loadRetryTimer.Reset();
+            LoadInterstitialAd();
+            SafeInvoke(AdClosed);
         }
 
         private void OnDestroy()
@@ -278,12 +242,9 @@ namespace GG.Unity.Advertisement
                 DisposeProvider();
             }
 
-            activeRequester = null;
-            AdLoaded = null;
-            LoadFailed = null;
-            ShowFailed = null;
+            AdDisplayed = null;
             AdClosed = null;
-            AdRewarded = null;
+            ShowFailed = null;
         }
     }
 }

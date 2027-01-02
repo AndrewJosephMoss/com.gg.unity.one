@@ -4,6 +4,8 @@
 
 using System;
 using System.Collections;
+using GG.Unity.Advertisement.Banners;
+using GG.Unity.Advertisement.Rewards;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -263,10 +265,8 @@ namespace GG.Unity.Advertisement.Tests
         {
             AdsRig rig = CreateRig().ActivateAndInitialise();
             rig.Rewards.FinishLoad();
-            object player = new object();
-            object rewarded = null;
-            rig.Rewards.AdRewarded += requester => rewarded = requester;
-            rig.Rewards.ShowRewardAd(player);
+            var log = new RewardLog();
+            rig.Rewards.Request(log.OnReward, log.OnEnded);
 
             rig.Rewards.Ready = true; // some SDKs still report "ready" while the ad is on screen
             rig.Manager.SetPrivacy(new AdPrivacy(isChildDirected: false, saleOptOut: true));
@@ -276,7 +276,8 @@ namespace GG.Unity.Advertisement.Tests
             rig.Rewards.Reward();
             rig.Rewards.Close();
 
-            Assert.That(rewarded, Is.SameAs(player));
+            Assert.That(log.FromAds, Is.EqualTo(1));
+            Assert.That(log.Ends, Is.EqualTo(new[] { RewardAdEnd.AdClosed }));
             Assert.That(rig.Rewards.LoadCalls, Is.EqualTo(2));
         }
 

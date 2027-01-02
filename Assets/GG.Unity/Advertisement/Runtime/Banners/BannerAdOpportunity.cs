@@ -1,6 +1,6 @@
 using System;
 
-namespace GG.Unity.Advertisement
+namespace GG.Unity.Advertisement.Banners
 {
     /// <summary>Whoever declares this must also rescind it, or the banner stays up.</summary>
     public class BannerAdOpportunity

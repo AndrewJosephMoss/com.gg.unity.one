@@ -1,4 +1,5 @@
 using System.IO;
+using GG.Unity.Advertisement.Interstitials;
 using GG.Unity.Advertisement.Rewards;
 using GG.Unity.Persistence;
 using GG.Unity.UserInterface.Panels;
@@ -37,11 +38,11 @@ namespace GG.Unity.Advertisement.Showcase
 
             ads = AdsManager.Instance;
             ads.RevenueReported += game.RecordRevenue;
-            ads.InterstitialAds.AdDisplayed += PauseSound;
-            ads.InterstitialAds.AdClosed += ResumeSound;
+            InterstitialAds.Instance.AdDisplayed += PauseSound;
+            InterstitialAds.Instance.AdClosed += ResumeSound;
 
             // Without this line, a failed attempt never leads to a free reward.
-            RewardAdFlow.Instance.FreeRewards = game.CreateFreeRewardPolicy();
+            RewardAds.Instance.FreeRewards = game.CreateFreeRewardPolicy();
 
             panelManager.Service.Open(hud, game);
             panelManager.Service.Open(home, game);
@@ -53,9 +54,9 @@ namespace GG.Unity.Advertisement.Showcase
             if (ads != null)
             {
                 ads.RevenueReported -= game.RecordRevenue;
-                ads.InterstitialAds.AdDisplayed -= PauseSound;
-                ads.InterstitialAds.AdClosed -= ResumeSound;
-                ads.GetComponent<RewardAdFlow>().FreeRewards = null;
+                InterstitialAds.Instance.AdDisplayed -= PauseSound;
+                InterstitialAds.Instance.AdClosed -= ResumeSound;
+                RewardAds.Instance.FreeRewards = null;
             }
 
             ResumeSound();

@@ -5,7 +5,7 @@ namespace GG.Unity.Advertisement.Rewards
 {
     /// <summary>
     /// Gives a free reward after several failed attempts to show an ad, up to a daily limit.
-    /// Optional: assign one to <see cref="RewardAdFlow.FreeRewards"/>, or leave that null.
+    /// Optional: assign one to <see cref="RewardAds.FreeRewards"/>, or leave that null.
     ///
     /// Knows nothing about saving. It changes its state only through the function it is given,
     /// so your game decides where the state lives:

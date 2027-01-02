@@ -4,6 +4,7 @@
 
 using System;
 using System.Collections;
+using GG.Unity.Advertisement.Interstitials;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -238,6 +239,22 @@ namespace GG.Unity.Advertisement.Tests
                 .AddComponent<InterstitialAdOpportunity>();
 
             Assert.DoesNotThrow(() => opportunity.DeclareInterstitialAdOpportunity());
+        }
+
+        /// <summary>
+        /// Tests that game code can find both interstitial components through the current
+        /// AdsManager, and gets null in a scene without ads.
+        /// </summary>
+        [Test, Order(12)]
+        public void Instances_AreTheOnesOnTheCurrentAdsManager()
+        {
+            Assert.That(InterstitialAds.Instance == null, Is.True);
+            Assert.That(InterstitialAdsController.Instance == null, Is.True);
+
+            AdsRig rig = CreateRig().Activate();
+
+            Assert.That(InterstitialAds.Instance, Is.SameAs(rig.Interstitials));
+            Assert.That(InterstitialAdsController.Instance, Is.SameAs(rig.InterstitialController));
         }
     }
 }

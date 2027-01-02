@@ -6,6 +6,8 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Threading.Tasks;
+using GG.Unity.Advertisement.Banners;
+using GG.Unity.Advertisement.Interstitials;
 using GG.Unity.Advertisement.Rewards;
 using NUnit.Framework;
 using UnityEngine;
@@ -60,6 +62,10 @@ namespace GG.Unity.Advertisement.Tests
     {
         public bool Ready { get; set; }
         public bool PlacementCapped { get; set; }
+        public bool Online { get; set; } = true;
+
+        /// <summary>Loads succeed before LoadAd returns, as they can with some SDKs.</summary>
+        public bool LoadsAtOnce { get; set; }
         public int LoadCalls { get; set; }
         public int ShowCalls { get; set; }
         public int DisposeCalls { get; set; }
@@ -71,6 +77,8 @@ namespace GG.Unity.Advertisement.Tests
 
         public override bool IsPlacementCapped(string placementName) => PlacementCapped;
 
+        protected override bool IsInternetReachable() => Online;
+
         protected override bool InitialiseProvider()
         {
             if (ThrowOnInitialise != null)
@@ -80,7 +88,14 @@ namespace GG.Unity.Advertisement.Tests
             return true;
         }
 
-        protected override void LoadAd() => LoadCalls++;
+        protected override void LoadAd()
+        {
+            LoadCalls++;
+            if (LoadsAtOnce)
+            {
+                FinishLoad();
+            }
+        }
 
         protected override void ShowAd(string placementName)
         {
@@ -231,13 +246,6 @@ namespace GG.Unity.Advertisement.Tests
             );
     }
 
-    public class FakeRewardAdFlow : RewardAdFlow
-    {
-        public bool Online { get; set; } = true;
-
-        protected override bool IsInternetReachable() => Online;
-    }
-
     /// <summary>Records what one or more reward requests reported.</summary>
     public class RewardLog
     {
@@ -272,7 +280,6 @@ namespace GG.Unity.Advertisement.Tests
         public readonly InterstitialAdsController InterstitialController;
         public readonly FakeBannerAds Banners;
         public readonly FakeConsentFlow Consent;
-        public readonly FakeRewardAdFlow RewardFlow;
 
         /// <summary>The object is still inactive, so a test can configure it before Awake runs.</summary>
         public AdsRig()
@@ -287,16 +294,11 @@ namespace GG.Unity.Advertisement.Tests
             Banners = Root.AddComponent<FakeBannerAds>();
             Consent = Root.AddComponent<FakeConsentFlow>();
             Manager = Root.AddComponent<AdsManager>();
-            RewardFlow = Root.AddComponent<FakeRewardAdFlow>();
 
             Sdk.InitialisationComplete ??= new UnityEvent<AdvertisementInitialisation>();
             Sdk.InitialisationFailed ??= new UnityEvent<AdvertisementInitialisation>();
 
             Fields.Set(Manager, "initialisation", Sdk);
-            Fields.Set(Manager, "rewardAds", Rewards);
-            Fields.Set(Manager, "interstitialAds", Interstitials);
-            Fields.Set(Manager, "interstitialAdsController", InterstitialController);
-            Fields.Set(Manager, "bannerAds", Banners);
             Fields.Set(InterstitialController, "interstitialAds", Interstitials);
             Fields.Set(Consent, "resolveOnStart", false);
 

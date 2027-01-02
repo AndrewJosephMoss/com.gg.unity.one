@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace GG.Unity.Advertisement
+namespace GG.Unity.Advertisement.Interstitials
 {
     public class InterstitialAdOpportunity : MonoBehaviour
     {
@@ -23,16 +23,13 @@ namespace GG.Unity.Advertisement
 
         public void DeclareInterstitialAdOpportunity()
         {
-            AdsManager manager = AdsManager.Instance;
-            if (manager == null || manager.InterstitialAdsController == null)
+            InterstitialAdsController controller = InterstitialAdsController.Instance;
+            if (controller == null)
             {
                 return; // interstitials are optional
             }
 
-            manager.InterstitialAdsController.DeclareInterstitialAdOpportunity(
-                overrideMinWaitTime,
-                placementName
-            );
+            controller.DeclareInterstitialAdOpportunity(overrideMinWaitTime, placementName);
         }
     }
 }

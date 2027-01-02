@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace GG.Unity.Advertisement
+namespace GG.Unity.Advertisement.Interstitials
 {
     /// <summary>A UTC time in PlayerPrefs. Anything unreadable counts as not stored.</summary>
     internal static class StoredTime

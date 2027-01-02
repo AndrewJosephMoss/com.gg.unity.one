@@ -1,6 +1,6 @@
 {
   "name": "com.golderagames.advertisement",
-  "version": "3.1.1",
+  "version": "4.0.0",
   "displayName": "GG Unity Advertisement",
   "description": "Advertisement solutions for Unity, with LevelPlay and Google UMP consent built in. Requires the GG.Unity.Timers package, 1.1.0 or later. LevelPlay support switches on when com.unity.services.levelplay 9.5.0 or later is installed, and then also requires the GG.Unity.Serialization package. Consent switches on when com.google.ads.mobile 11.0.0 or later is installed.",
   "unity": "6000.0",
@@ -12,7 +12,7 @@
     },
     {
       "displayName": "Reward button (uGUI)",
-      "description": "Connects a uGUI button, or anything else that uses UnityEvents, to RewardAdFlow. For UI Toolkit, use the button in Ads Showcase.",
+      "description": "Connects a uGUI button, or anything else that uses UnityEvents, to RewardAds. For UI Toolkit, use the button in Ads Showcase.",
       "path": "Samples/RewardButton"
     }
   ]

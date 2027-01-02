@@ -1,4 +1,4 @@
-using GG.Unity.Advertisement;
+using GG.Unity.Advertisement.Banners;
 using UnityEngine;
 using UnityEngine.UIElements;
 

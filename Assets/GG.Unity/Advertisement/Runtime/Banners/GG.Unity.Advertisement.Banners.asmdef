@@ -1,0 +1,17 @@
+{
+    "name": "GG.Unity.Advertisement.Banners",
+    "rootNamespace": "",
+    "references": [
+        "GG.Unity.Advertisement",
+        "GG.Unity.Timers"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

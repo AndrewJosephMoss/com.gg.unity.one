@@ -1,4 +1,7 @@
 using System.Threading.Tasks;
+using GG.Unity.Advertisement.Banners;
+using GG.Unity.Advertisement.Interstitials;
+using GG.Unity.Advertisement.Rewards;
 using GG.Unity.Advertisement.Ump;
 using GG.Unity.UserInterface.Panels;
 using UnityEngine.UIElements;
@@ -24,10 +27,7 @@ namespace GG.Unity.Advertisement.Showcase
         public AdsHomeController(AdsHomeDefinition panels)
             : base(panels.Toast) => this.panels = panels;
 
-        private static ShowcaseRewardAds RewardAds => (ShowcaseRewardAds)AdsManager.Instance.RewardAds;
-
-        private static ShowcaseRewardAdFlow RewardFlow =>
-            AdsManager.Instance.GetComponent<ShowcaseRewardAdFlow>();
+        private static ShowcaseRewardAds Rewarded => (ShowcaseRewardAds)RewardAds.Instance;
 
         private static UmpConsentFlow Consent =>
             AdsManager.Instance.GetComponent<UmpConsentFlow>();
@@ -90,23 +90,23 @@ namespace GG.Unity.Advertisement.Showcase
 
         private static async Task<bool> ShowInterstitial(bool ignoreGap)
         {
-            AdsManager ads = AdsManager.Instance;
+            InterstitialAds ads = InterstitialAds.Instance;
             var outcome = new TaskCompletionSource<bool>();
             void OnClosed() => outcome.TrySetResult(true);
             void OnFailed() => outcome.TrySetResult(false);
 
             // Before showing, because the outcome can come before TryShowInterstitialAd returns.
-            ads.InterstitialAds.AdClosed += OnClosed;
-            ads.InterstitialAds.ShowFailed += OnFailed;
+            ads.AdClosed += OnClosed;
+            ads.ShowFailed += OnFailed;
             try
             {
-                return ads.InterstitialAdsController.TryShowInterstitialAd(ignoreGap)
+                return InterstitialAdsController.Instance.TryShowInterstitialAd(ignoreGap)
                     && await outcome.Task;
             }
             finally
             {
-                ads.InterstitialAds.AdClosed -= OnClosed;
-                ads.InterstitialAds.ShowFailed -= OnFailed;
+                ads.AdClosed -= OnClosed;
+                ads.ShowFailed -= OnFailed;
             }
         }
 
@@ -165,9 +165,9 @@ namespace GG.Unity.Advertisement.Showcase
 
         private void ToggleNoAds()
         {
-            RewardAds.SimulateNoAds = !RewardAds.SimulateNoAds;
+            Rewarded.SimulateNoAds = !Rewarded.SimulateNoAds;
             ShowStatus(
-                RewardAds.SimulateNoAds
+                Rewarded.SimulateNoAds
                     ? $"Now try for a reward {ShowcaseGame.AttemptsForFreeReward} times."
                     : "Rewarded ads can load again."
             );
@@ -176,7 +176,7 @@ namespace GG.Unity.Advertisement.Showcase
 
         private void ToggleOffline()
         {
-            RewardFlow.SimulateOffline = !RewardFlow.SimulateOffline;
+            Rewarded.SimulateOffline = !Rewarded.SimulateOffline;
             Refresh();
         }
 
@@ -202,8 +202,8 @@ namespace GG.Unity.Advertisement.Showcase
 
             SetSwitch("top-banner", "Top banner", wantsTopBanner);
             SetSwitch("bottom-banner", "Bottom banner", wantsBottomBanner);
-            SetSwitch("no-ads", "Pretend no rewarded ad loads", RewardAds.SimulateNoAds);
-            SetSwitch("offline", "Pretend to be offline", RewardFlow.SimulateOffline);
+            SetSwitch("no-ads", "Pretend no rewarded ad loads", Rewarded.SimulateNoAds);
+            SetSwitch("offline", "Pretend to be offline", Rewarded.SimulateOffline);
         }
 
         private void SetSwitch(string buttonName, string label, bool on)

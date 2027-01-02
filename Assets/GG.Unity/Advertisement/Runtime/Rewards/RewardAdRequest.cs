@@ -32,7 +32,7 @@ namespace GG.Unity.Advertisement.Rewards
         Cancelled,
     }
 
-    /// <summary>One request made through <see cref="RewardAdFlow.Request"/>.</summary>
+    /// <summary>One request made through <see cref="RewardAds.Request"/>.</summary>
     public sealed class RewardAdRequest
     {
         internal enum Stage
@@ -42,7 +42,7 @@ namespace GG.Unity.Advertisement.Rewards
             Ended,
         }
 
-        private readonly RewardAdFlow flow;
+        private readonly RewardAds rewardAds;
 
         internal readonly Action<RewardSource> OnReward;
         internal readonly Action<RewardAdEnd> OnEnded;
@@ -51,13 +51,13 @@ namespace GG.Unity.Advertisement.Rewards
         internal float WaitDeadline;
 
         internal RewardAdRequest(
-            RewardAdFlow flow,
+            RewardAds rewardAds,
             string placementName,
             Action<RewardSource> onReward,
             Action<RewardAdEnd> onEnded
         )
         {
-            this.flow = flow;
+            this.rewardAds = rewardAds;
             PlacementName = placementName;
             OnReward = onReward;
             OnEnded = onEnded;
@@ -72,7 +72,7 @@ namespace GG.Unity.Advertisement.Rewards
         {
             if (IsWaiting)
             {
-                flow.End(this, RewardAdEnd.Cancelled);
+                rewardAds.End(this, RewardAdEnd.Cancelled);
             }
         }
     }

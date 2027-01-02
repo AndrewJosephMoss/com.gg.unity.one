@@ -3,12 +3,15 @@ using GG.Unity.Advertisement.LevelPlay;
 namespace GG.Unity.Advertisement.Showcase
 {
     /// <summary>
-    /// LevelPlay's rewarded ads with a switch that makes loading fail, because LevelPlay's mock ads in
-    /// the Editor never do. Only for this sample: use LevelPlayRewardAds in your game.
+    /// LevelPlay's rewarded ads with two switches for testing: being offline, and loading that
+    /// fails, because LevelPlay's mock ads in the Editor never do. Only for this sample: use
+    /// LevelPlayRewardAds in your game.
     /// </summary>
     public sealed class ShowcaseRewardAds : LevelPlayRewardAds
     {
         private bool simulateNoAds;
+
+        public bool SimulateOffline { get; set; }
 
         public bool SimulateNoAds
         {
@@ -38,6 +41,9 @@ namespace GG.Unity.Advertisement.Showcase
         }
 
         public override bool IsReady => !simulateNoAds && base.IsReady;
+
+        protected override bool IsInternetReachable() =>
+            !SimulateOffline && base.IsInternetReachable();
 
         protected override void LoadAd()
         {

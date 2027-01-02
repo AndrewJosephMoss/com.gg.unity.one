@@ -5,7 +5,7 @@ using UnityEngine.Events;
 namespace GG.Unity.Advertisement.Samples
 {
     /// <summary>
-    /// Connects any UI button to <see cref="RewardAdFlow"/>. Only handles display: the waiting,
+    /// Connects any UI button to <see cref="RewardAds"/>. Only handles display: the waiting,
     /// the free rewards and the saving all happen elsewhere.
     ///
     /// Call <see cref="ShowRewardAd"/> from your button. Use <see cref="LoadingChanged"/> to show a
@@ -31,21 +31,21 @@ namespace GG.Unity.Advertisement.Samples
 
         public void ShowRewardAd()
         {
-            RewardAdFlow flow = RewardAdFlow.Instance;
-            if (flow == null)
+            RewardAds ads = RewardAds.Instance;
+            if (ads == null)
             {
-                Debug.LogWarning($"{name}: no RewardAdFlow found next to the AdsManager.", this);
+                Debug.LogWarning($"{name}: no RewardAds found next to the AdsManager.", this);
                 return;
             }
 
-            if (flow.IsBusy)
+            if (ads.IsBusy)
             {
                 return;
             }
 
             bool gotFreeReward = false;
             SetAdLoadingState(true);
-            request = flow.Request(
+            request = ads.Request(
                 source =>
                 {
                     RewardGranted?.Invoke();

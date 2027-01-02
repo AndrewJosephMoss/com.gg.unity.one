@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace GG.Unity.Advertisement
+namespace GG.Unity.Advertisement.Interstitials
 {
     public class InterstitialAdsController : MonoBehaviour
     {
@@ -13,6 +13,16 @@ namespace GG.Unity.Advertisement
         [SerializeField]
         [Tooltip("Minimum gap between interstitials, in seconds.")]
         private int minSecondsBetweenAds = 16 * 60;
+
+        /// <summary>The one next to the current <see cref="AdsManager"/>, or null.</summary>
+        public static InterstitialAdsController Instance
+        {
+            get
+            {
+                AdsManager manager = AdsManager.Instance;
+                return manager != null ? manager.GetComponent<InterstitialAdsController>() : null;
+            }
+        }
 
         private TimeSpan MinTimeSpan => TimeSpan.FromSeconds(minSecondsBetweenAds);
 

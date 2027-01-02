@@ -5,6 +5,7 @@
 
 using System;
 using System.Collections;
+using GG.Unity.Advertisement.Banners;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;

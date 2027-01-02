@@ -7,6 +7,7 @@ namespace GG.Unity.Advertisement
     /// <summary>
     /// Singleton for access to advertisement scripts.
     /// Owns the initialisation order: consent → SDK init → ad formats.
+    /// The ad formats are the <see cref="IAdFormat"/> components on the same GameObject.
     /// Nothing initialises until <see cref="SetPrivacy"/> is called (normally by <see cref="ConsentFlow"/>).
     /// </summary>
     [DefaultExecutionOrder(-50)]
@@ -15,22 +16,6 @@ namespace GG.Unity.Advertisement
         [SerializeField]
         private AdvertisementInitialisation initialisation;
         public AdvertisementInitialisation Initialisation => initialisation;
-
-        [SerializeField]
-        private BannerAds bannerAds;
-        public BannerAds BannerAds => bannerAds;
-
-        [SerializeField]
-        private InterstitialAds interstitialAds;
-        public InterstitialAds InterstitialAds => interstitialAds;
-
-        [SerializeField]
-        private InterstitialAdsController interstitialAdsController;
-        public InterstitialAdsController InterstitialAdsController => interstitialAdsController;
-
-        [SerializeField]
-        private RewardAds rewardAds;
-        public RewardAds RewardAds => rewardAds;
 
         private bool formatsInitialised;
         private bool adsAllowed;
@@ -161,39 +146,17 @@ namespace GG.Unity.Advertisement
             }
         }
 
-        private void SetSuspended(bool suspended)
+        private void SetSuspended(bool suspended) =>
+            ForEachFormat(format => format.SetSuspended(suspended));
+
+        private void DiscardLoadedAds() => ForEachFormat(format => format.DiscardLoadedAds());
+
+        private void ForEachFormat(Action<IAdFormat> action)
         {
-            if (rewardAds != null)
+            // Looked up each time, so a format that was removed since is skipped.
+            foreach (IAdFormat format in GetComponents<IAdFormat>())
             {
-                RunIsolated(() => rewardAds.SetSuspended(suspended));
-            }
-
-            if (interstitialAds != null)
-            {
-                RunIsolated(() => interstitialAds.SetSuspended(suspended));
-            }
-
-            if (bannerAds != null)
-            {
-                RunIsolated(() => bannerAds.SetSuspended(suspended));
-            }
-        }
-
-        private void DiscardLoadedAds()
-        {
-            if (rewardAds != null)
-            {
-                RunIsolated(rewardAds.DiscardLoadedAd);
-            }
-
-            if (interstitialAds != null)
-            {
-                RunIsolated(interstitialAds.DiscardLoadedAd);
-            }
-
-            if (bannerAds != null)
-            {
-                RunIsolated(bannerAds.DiscardLoadedAds);
+                RunIsolated(() => action(format));
             }
         }
 
@@ -220,20 +183,7 @@ namespace GG.Unity.Advertisement
             formatsInitialised = true;
             SetSuspended(!adsAllowed || !initialisation.IsPrivacyApplied);
 
-            if (rewardAds != null)
-            {
-                RunIsolated(rewardAds.InitialiseRewardAds);
-            }
-
-            if (interstitialAds != null)
-            {
-                RunIsolated(interstitialAds.InitialiseInterstitialAds);
-            }
-
-            if (bannerAds != null)
-            {
-                RunIsolated(bannerAds.InitialiseBannerAds);
-            }
+            ForEachFormat(format => format.Initialise());
         }
 
         // Static fields survive between play sessions if domain reload is turned off in the Editor.
@@ -254,38 +204,6 @@ namespace GG.Unity.Advertisement
                     this
                 );
                 initialisation = GetComponent<AdvertisementInitialisation>();
-            }
-            if (bannerAds == null)
-            {
-                Debug.LogWarning(
-                    $"{gameObject.name}:{GetType()} has null bannerAds, attempting to assign it.",
-                    this
-                );
-                bannerAds = GetComponent<BannerAds>();
-            }
-            if (interstitialAds == null)
-            {
-                Debug.LogWarning(
-                    $"{gameObject.name}:{GetType()} has null interstitialAds, attempting to assign it.",
-                    this
-                );
-                interstitialAds = GetComponent<InterstitialAds>();
-            }
-            if (rewardAds == null)
-            {
-                Debug.LogWarning(
-                    $"{gameObject.name}:{GetType()} has null rewardAds, attempting to assign it.",
-                    this
-                );
-                rewardAds = GetComponent<RewardAds>();
-            }
-            if (interstitialAdsController == null)
-            {
-                Debug.LogWarning(
-                    $"{gameObject.name}:{GetType()} has null interstitialAdsController, attempting to assign it.",
-                    this
-                );
-                interstitialAdsController = GetComponent<InterstitialAdsController>();
             }
         }
         #endregion

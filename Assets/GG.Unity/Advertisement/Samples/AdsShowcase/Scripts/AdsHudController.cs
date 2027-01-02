@@ -1,3 +1,5 @@
+using GG.Unity.Advertisement.Interstitials;
+using GG.Unity.Advertisement.Rewards;
 using GG.Unity.UserInterface.Panels;
 using UnityEngine.UIElements;
 
@@ -45,8 +47,8 @@ namespace GG.Unity.Advertisement.Showcase
             Root.Q<Label>("coins").text = $"{Args.Coins} coins";
             Root.Q<Label>("ads").text = DescribeSdk(ads);
             Root.Q<Label>("formats").text =
-                $"Rewarded: {DescribeAd(ads.RewardAds.IsReady)}   "
-                + $"Interstitial: {DescribeAd(ads.InterstitialAds.IsReady)}";
+                $"Rewarded: {DescribeAd(RewardAds.Instance.IsReady)}   "
+                + $"Interstitial: {DescribeAd(InterstitialAds.Instance.IsReady)}";
             Root.Q<Label>("revenue").text = Args.LastRevenue is AdRevenue revenue
                 ? $"Last ad: {revenue.Format}, {revenue.Network}, ${revenue.RevenueUsd ?? 0:0.0000}"
                 : "Last ad: none yet";

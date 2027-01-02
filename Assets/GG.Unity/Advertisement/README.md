@@ -83,10 +83,10 @@ Worth copying into your game: `RewardAdButton` and `BannerSpace`.
 
 ## Rewarded ads
 
-`RewardAdFlow` sits next to `AdsManager` (it's already on the LevelPlayAds prefab) and handles one request at a time:
+`RewardAds` sits next to `AdsManager` (`LevelPlayRewardAds` is already on the LevelPlayAds prefab) and handles one request at a time:
 
 ```csharp
-RewardAdFlow.Instance.Request(
+RewardAds.Instance.Request(
     onReward: source => wallet.AddCoins(50),   // at most once, for an ad or a free reward
     onEnded: end => spinner.Hide(),            // the player is back in the game
     placementName: "shop");
@@ -104,7 +104,7 @@ public class SharedData
     public FreeRewardState freeRewards = new FreeRewardState();
 }
 
-RewardAdFlow.Instance.FreeRewards = new FreeRewardPolicy(
+RewardAds.Instance.FreeRewards = new FreeRewardPolicy(
     attemptsRequired: 3,
     maxPerDay: 3,
     updateState: change => shared.Update(data => change(data.freeRewards)));
@@ -129,12 +129,33 @@ Banners are drawn over your UI. To make room, listen to `BannerAds.VisibilityCha
 ## Interstitials
 
 ```csharp
-if (!AdsManager.Instance.InterstitialAdsController.TryShowInterstitialAd())
+if (!InterstitialAdsController.Instance.TryShowInterstitialAd())
 {
     LoadNextLevel();   // nothing to wait for
 }
 // Otherwise continue on InterstitialAds.AdClosed or InterstitialAds.ShowFailed.
 ```
+
+## Assemblies
+
+Each ad format has its own assembly and namespace. If your code is in an assembly definition, reference the ones you use.
+
+| Assembly and namespace | Contains |
+|---|---|
+| `GG.Unity.Advertisement` | `AdsManager`, SDK start, consent, revenue, `IAdFormat` |
+| `GG.Unity.Advertisement.Rewards` | `RewardAds`, free rewards |
+| `GG.Unity.Advertisement.Banners` | `BannerAds`, `BannerAdOpportunity` |
+| `GG.Unity.Advertisement.Interstitials` | `InterstitialAds`, `InterstitialAdsController`, `InterstitialAdOpportunity` |
+| `GG.Unity.Advertisement.LevelPlay` | LevelPlay's version of each of them |
+
+To add a format, implement `IAdFormat` on a component and put it on the same GameObject as `AdsManager`, which finds it there.
+
+## Upgrading from 3.1
+
+- `RewardAdFlow` is now part of `RewardAds`: use `RewardAds.Instance` instead of `RewardAdFlow.Instance`, with the same `Request` and `FreeRewards`. Remove the `RewardAdFlow` component from your ads object and set **Max Wait Seconds** on the rewarded ads component. The prefab is already updated.
+- `RewardAds.ShowRewardAd()` and the events of `RewardAds` are gone. Use the callbacks of `Request`.
+- `AdsManager` no longer has properties for the ad formats. Use `RewardAds.Instance`, `BannerAds.Instance`, `InterstitialAds.Instance` and `InterstitialAdsController.Instance`. All of them must be on the same GameObject as `AdsManager`.
+- Add `using` lines and assembly references for the formats you use; see **Assemblies**.
 
 ## Upgrading from 3.0
 
@@ -156,6 +177,5 @@ LevelPlay moved from a sample into the package, with the same file IDs, so refer
 ## Upgrading from 1.0
 
 - `RewardAdButton` is no longer in the main assembly. Import the "Reward button (uGUI)" sample and use `GG.Unity.Advertisement.Samples.RewardAdButton`. Its events, `ShowRewardAd()` and `SetAdLoadingState(bool)` are unchanged; the attempt and daily-limit settings moved to `FreeRewardPolicy`. Other methods you could override are gone, apart from `OnDisable`.
-- If you don't use the LevelPlayAds prefab, add `RewardAdFlow` to your AdsManager object.
 - Failed attempts and free rewards already counted in PlayerPrefs are not carried over.
 - After a failed load, a banner is now only requested again when its retry delay is over.

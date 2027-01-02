@@ -59,7 +59,6 @@ namespace GG.Unity.Advertisement
         /// <summary>Asking has finished, or the player has closed the privacy options.</summary>
         public event Action Updated;
 
-        /// <summary>A form is open or on its way.</summary>
         public bool IsBusy { get; private set; }
 
         /// <summary>False until the consent platform allows ads.</summary>

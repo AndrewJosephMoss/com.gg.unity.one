@@ -9,7 +9,7 @@ namespace GG.Unity.Advertisement.Showcase
     /// <summary>
     /// A UI Toolkit button that shows a rewarded ad. It displays a spinner until the player is back
     /// in the game. Everything else (waiting for an ad, giving up, free rewards) is up to
-    /// <see cref="RewardAdFlow"/>.
+    /// <see cref="RewardAds"/>.
     /// </summary>
     [UxmlElement]
     public partial class RewardAdButton : LoadingButton
@@ -40,21 +40,21 @@ namespace GG.Unity.Advertisement.Showcase
 
         private void Show()
         {
-            RewardAdFlow flow = RewardAdFlow.Instance;
-            if (flow == null)
+            RewardAds ads = RewardAds.Instance;
+            if (ads == null)
             {
-                Debug.LogWarning($"{name}: no RewardAdFlow found next to the AdsManager.");
+                Debug.LogWarning($"{name}: no RewardAds found next to the AdsManager.");
                 return;
             }
 
-            if (flow.IsBusy)
+            if (ads.IsBusy)
             {
                 return; // another button's ad is on its way
             }
 
             // First, because the request can end before Request returns.
             IsLoading = true;
-            request = flow.Request(source => Rewarded?.Invoke(source), OnEnded, PlacementName);
+            request = ads.Request(source => Rewarded?.Invoke(source), OnEnded, PlacementName);
         }
 
         private void OnEnded(RewardAdEnd end)

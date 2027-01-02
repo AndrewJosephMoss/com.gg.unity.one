@@ -3,6 +3,9 @@
     "rootNamespace": "",
     "references": [
         "GG.Unity.Advertisement",
+        "GG.Unity.Advertisement.Banners",
+        "GG.Unity.Advertisement.Interstitials",
+        "GG.Unity.Advertisement.Rewards",
         "GG.Unity.Advertisement.LevelPlay",
         "GG.Unity.Serialization",
         "UnityEngine.TestRunner",

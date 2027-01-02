@@ -16,7 +16,6 @@ GameObject:
   - component: {fileID: 2506788223778239022}
   - component: {fileID: 7736148947964106939}
   - component: {fileID: 8570223536908625095}
-  - component: {fileID: 5127384960172635841}
   m_Layer: 0
   m_Name: LevelPlayAds
   m_TagString: Untagged
@@ -52,10 +51,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: GG.Unity.Advertisement::AdsManager
   initialisation: {fileID: 1902046962944526367}
-  bannerAds: {fileID: 3604596694260189581}
-  interstitialAds: {fileID: 6833211533745578458}
-  interstitialAdsController: {fileID: 7736148947964106939}
-  rewardAds: {fileID: 2506788223778239022}
 --- !u!114 &1902046962944526367
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -126,6 +121,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9282cc426088312459d77368d8e7a232, type: 3}
   m_Name: 
   m_EditorClassIdentifier: GG.Unity.Advertisement.LevelPlay::GG.Unity.Advertisement.LevelPlay.LevelPlayRewardAds
+  maxWaitSeconds: 10
   baseRetryDelaySeconds: 2
   maxRetryDelaySeconds: 45
   jitterFraction: 0.2
@@ -142,7 +138,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ab2ceaf385bebf44e94cd876681fdb79, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: GG.Unity.Advertisement::GG.Unity.Advertisement.InterstitialAdsController
+  m_EditorClassIdentifier: GG.Unity.Advertisement.Interstitials::GG.Unity.Advertisement.Interstitials.InterstitialAdsController
   interstitialAds: {fileID: 6833211533745578458}
   minSecondsBetweenAds: 960
 --- !u!114 &8570223536908625095
@@ -161,16 +157,3 @@ MonoBehaviour:
   resolveOnStart: 1
   debugGeography: 0
   testDeviceIds: []
---- !u!114 &5127384960172635841
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2678538451728397894}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cb8613a2b3514ac4baa71faa78c751de, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: GG.Unity.Advertisement.Rewards::GG.Unity.Advertisement.Rewards.RewardAdFlow
-  maxWaitSeconds: 10

@@ -1,4 +1,5 @@
 ﻿<Solution>
+  <Project Path="GG.Unity.Timers.csproj" />
   <Project Path="GG.Unity.Advertisement.csproj" />
   <Project Path="GG.Unity.Advertisement.Tests.csproj" />
   <Project Path="GG.Unity.Advertisement.Rewards.csproj" />
@@ -15,10 +16,11 @@
   <Project Path="GG.Unity.UserInterface.Samples.PanelShowcase.csproj" />
   <Project Path="GG.Unity.IAP.Tests.Runtime.csproj" />
   <Project Path="GG.Unity.IAP.csproj" />
-  <Project Path="GG.Unity.Timers.csproj" />
+  <Project Path="GG.Unity.Advertisement.Banners.csproj" />
   <Project Path="GG.Unity.Clickable.csproj" />
   <Project Path="GG.Unity.Advertisement.Ump.csproj" />
   <Project Path="GG.Unity.Advertisement.Ump.Tests.csproj" />
+  <Project Path="GG.Unity.Advertisement.Interstitials.csproj" />
   <Project Path="GG.Unity.Persistence.Tests.csproj" />
   <Project Path="GG.Unity.Obfuscation.csproj" />
   <Project Path="GG.Unity.UserInterface.Panels.Editor.Tests.csproj" />

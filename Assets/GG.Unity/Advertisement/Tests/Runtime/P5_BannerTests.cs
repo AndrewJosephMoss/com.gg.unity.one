@@ -6,10 +6,11 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using GG.Unity.Advertisement.Banners;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
-using Placement = GG.Unity.Advertisement.BannerAds.Placement;
+using Placement = GG.Unity.Advertisement.Banners.BannerAds.Placement;
 
 namespace GG.Unity.Advertisement.Tests
 {

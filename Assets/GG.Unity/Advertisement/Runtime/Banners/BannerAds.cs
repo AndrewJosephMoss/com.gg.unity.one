@@ -3,14 +3,14 @@ using System.Collections.Generic;
 using GG.Unity.Timers;
 using UnityEngine;
 
-namespace GG.Unity.Advertisement
+namespace GG.Unity.Advertisement.Banners
 {
     /// <summary>
     /// Keeps each banner in step with the declared <see cref="BannerAdOpportunity"/>s. A banner is
     /// loaded when it is first needed, retried if that load fails, and shown only once loaded.
     /// </summary>
     [DefaultExecutionOrder(-50)]
-    public abstract class BannerAds : MonoBehaviour
+    public abstract class BannerAds : MonoBehaviour, IAdFormat
     {
         public enum Placement
         {
@@ -82,8 +82,8 @@ namespace GG.Unity.Advertisement
             }
         }
 
-        /// <summary>Call once the SDK is ready. Opportunities declared earlier are picked up here.</summary>
-        public void InitialiseBannerAds()
+        /// <summary>Opportunities declared earlier are picked up here.</summary>
+        void IAdFormat.Initialise()
         {
             if (isInitialised)
             {
@@ -165,11 +165,7 @@ namespace GG.Unity.Advertisement
         public float GetHeight(Placement placement) =>
             IsVisible(placement) ? MeasureHeight(placement) : 0f;
 
-        /// <summary>
-        /// Throws away banners that were requested under an earlier consent choice. Those still
-        /// needed are requested again straight away.
-        /// </summary>
-        public void DiscardLoadedAds()
+        void IAdFormat.DiscardLoadedAds()
         {
             foreach (KeyValuePair<Placement, Banner> entry in banners)
             {
@@ -187,11 +183,7 @@ namespace GG.Unity.Advertisement
             }
         }
 
-        /// <summary>
-        /// Stops requesting banners while the SDK doesn't have the player's current consent choice.
-        /// Ending it requests the banners that are needed.
-        /// </summary>
-        internal void SetSuspended(bool suspended)
+        void IAdFormat.SetSuspended(bool suspended)
         {
             if (isSuspended == suspended)
             {

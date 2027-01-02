@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace GG.Unity.Advertisement
+namespace GG.Unity.Advertisement.Banners
 {
     public class BannerAdOpportunityBehaviour : MonoBehaviour
     {
